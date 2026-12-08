@@ -132,7 +132,7 @@
     ['.departure-dossier', 'departure'], ['.departure-dialog *', 'departure'], ['.trip-native-dates *', 'departure'],
     ['.trip-team-contact', 'trip_info'], ['.group-fit-contact', 'trip_info'],
     ['.trip-summary *', 'trip_info'], ['.dossier-link', 'trip_info'],
-    ['.rg-whatsapp', 'registration'],
+    ['.rg-whatsapp', 'registration'], ['.am-whatsapp', 'registration'],
     ['[data-guide-enquiry]', 'levels'], ['#nivel *', 'levels'],
     ['.hp-filter-empty *', 'help'], ['#catalog-empty *', 'help'], ['.hp-how *', 'help'], ['.ct-help *', 'help'],
     ['.faq-help *', 'faq'], ['.hp-close *', 'closing'], ['footer *', 'footer']

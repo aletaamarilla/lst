@@ -130,3 +130,7 @@ body.catalog-page .lst-footer{border-top:0}
  .ct-month-trips:has(>.ct-ticket:not([hidden])~.ct-ticket:not([hidden])) .ct-offer{order:1;margin:6px 0 4px}
  body.hp-page .ct-month-trips:has(>.ct-ticket:not([hidden])~.ct-ticket:not([hidden])) .ct-price{margin:0;text-align:center}
 }
+
+/* Viajes a medida: una salida para grupos y empresas al final de la ayuda y en el aviso sin resultados. */
+body.hp-page .ct-help .ct-custom{margin-top:20px;font-size:15px}
+body.hp-page .ct-custom a,body.hp-page #catalog-empty p a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--hp-orange);text-decoration-thickness:2px;text-underline-offset:4px}

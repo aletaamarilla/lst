@@ -492,3 +492,22 @@ body.hp-page .lp-hero-sub{max-width:34ch;margin:12px auto 0;font-size:17px;line-
 /* Early bird */
 .hp-price .eb-was{font:400 20px/1 var(--hp-display);color:rgba(255,250,231,.6)}
 .hp-offer.eb-line{font-weight:600}
+
+/* VIAJES A MEDIDA (nov 2026): antes del cierre, dos puertas de papel a las páginas de grupos y de creadores.
+   Bordes de 2 px y nombre en Aura, como las puertas de esas páginas; en el móvil, una debajo de otra. */
+.hp-custom{padding-block:48px;background:var(--hp-paper-2)}
+.hp-custom-in{display:grid;gap:22px}
+body.hp-page .hp-custom .hp-h2{font-size:clamp(36px,9vw,52px)}
+.hp-custom-doors{display:grid;gap:10px}
+body.hp-page .hp-custom-door{display:grid;gap:6px;padding:18px 18px 16px;border:2px solid var(--hp-ink);border-radius:4px;background:var(--hp-paper);color:var(--hp-ink);text-decoration:none;transition:box-shadow .15s}
+body.hp-page .hp-custom-door:hover{box-shadow:inset 0 -5px 0 var(--hp-orange);text-decoration:none}
+body.hp-page .hp-custom-door:focus-visible{outline:3px solid var(--hp-orange);outline-offset:3px}
+.hp-custom-name{font:400 28px/.92 var(--hp-display);text-transform:uppercase}
+.hp-custom-sub{font-size:15px;line-height:1.4;color:var(--hp-muted)}
+@media (max-width:719px){.hp-custom-in{text-align:center}}
+@media (min-width:720px){
+  .hp-custom{padding-block:64px}
+  .hp-custom-in{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+  .hp-custom-doors{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.hp-custom-door{transition:none}}

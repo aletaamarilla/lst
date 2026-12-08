@@ -10,7 +10,8 @@ export function analyticsConfig(env = process.env, site = siteConfig(env)) {
   return Object.freeze({id, host: new URL(site.origin).hostname});
 }
 
-const STATIC_TYPES = {'/': 'home', '/viajes/': 'catalog', '/niveles/': 'levels', '/conocenos/': 'about', '/preguntas-frecuentes/': 'faq'};
+const STATIC_TYPES = {'/': 'home', '/viajes/': 'catalog', '/niveles/': 'levels', '/conocenos/': 'about', '/preguntas-frecuentes/': 'faq',
+  '/organiza-tu-viaje/': 'custom_creators', '/grupos-y-empresas/': 'custom_groups'};
 
 // Controlled values only: page type and the published trip that owns the route (never a departure).
 export function analyticsPage(route, trips) {

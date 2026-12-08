@@ -36,7 +36,25 @@ nav.querySelectorAll('a').forEach(link => {
   span.textContent = note;
   link.append(span);
 });
+// «Viajes» opens its three ways to travel. A press opens and closes it everywhere; on the desktop bar
+// it also opens while the pointer is over it (CSS), and closes when focus or a click goes elsewhere.
+const trips = nav.querySelector('.nav-trips');
+const tripsToggle = trips?.querySelector('.nav-trips-toggle');
+const setTrips = open => tripsToggle?.setAttribute('aria-expanded', String(open));
+tripsToggle?.addEventListener('click', () => setTrips(tripsToggle.getAttribute('aria-expanded') !== 'true'));
+trips?.addEventListener('focusout', event => {
+  if (!mobileMenu.matches && !trips.contains(event.relatedTarget)) setTrips(false);
+});
+document.addEventListener('click', event => {
+  if (trips && !trips.contains(event.target)) setTrips(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || tripsToggle?.getAttribute('aria-expanded') !== 'true' || nav.classList.contains('is-open')) return;
+  setTrips(false);
+  tripsToggle.focus({preventScroll: true});
+});
 function setMenu(open) {
+  if (!open) setTrips(false);
   toggle.setAttribute('aria-expanded', String(open));
   toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
   // The panel starts right under the header, wherever the header is at that moment.
@@ -67,7 +85,7 @@ mobileMenu.addEventListener('change', () => {
   const focused = document.activeElement;
   setMenu(false);
   if (mobileMenu.matches && nav.contains(focused)) toggle.focus({preventScroll: true});
-  else if (!mobileMenu.matches && focused === toggle) nav.querySelector('a').focus({preventScroll: true});
+  else if (!mobileMenu.matches && focused === toggle) nav.querySelector('a, button').focus({preventScroll: true});
 });
 
 const levelData={

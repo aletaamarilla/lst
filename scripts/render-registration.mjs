@@ -5,6 +5,7 @@ import {earlyBirdUntilShort} from './trip-pricing.mjs';
 import {surfLevelOptions} from './trip-decision.mjs';
 import {sizedPhoto} from './photo.mjs';
 import {siteFooter} from './legal.mjs';
+import {tripsMenu} from './site-nav.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const error = name => `<span class="entry__error entry__error--primary" id="error-${name}"></span>`;
@@ -55,7 +56,7 @@ function ticket(trip, departures, selected) {
 }
 
 // The same header as every other page; «Hablamos» opens a question about this registration.
-const header = trip => `<header class="site-header"><a class="brand" href="/" aria-label="Let’s Surf Together, inicio"><img class="brand-light" src="/assets/brand/logo-white.svg" alt="Let’s Surf Together" width="774" height="126"><img class="brand-dark" src="/assets/brand/logo-black.svg" alt="" width="774" height="126" aria-hidden="true"></a><a class="lst-header-trip" href="/viajes/">Ver viajes</a><button class="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span></button><nav id="main-nav" aria-label="Navegación principal"><a class="lst-nav-trip" href="/viajes/">Ver viajes</a><a href="/niveles/">Niveles</a><a href="/conocenos/">Conócenos</a><a href="/preguntas-frecuentes/">FAQs</a><a class="lst-nav-contact" data-whatsapp="${escape(trip.id)}" href="${whatsapp(trip)}" target="_blank" rel="noopener noreferrer">Hablamos</a></nav></header>`;
+const header = trip => `<header class="site-header"><a class="brand" href="/" aria-label="Let’s Surf Together, inicio"><img class="brand-light" src="/assets/brand/logo-white.svg" alt="Let’s Surf Together" width="774" height="126"><img class="brand-dark" src="/assets/brand/logo-black.svg" alt="" width="774" height="126" aria-hidden="true"></a><a class="lst-header-trip" href="/viajes/">Ver viajes</a><button class="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span></button><nav id="main-nav" aria-label="Navegación principal">${tripsMenu()}<a href="/niveles/">Niveles</a><a href="/conocenos/">Conócenos</a><a href="/preguntas-frecuentes/">FAQs</a><a class="lst-nav-contact" data-whatsapp="${escape(trip.id)}" href="${whatsapp(trip)}" target="_blank" rel="noopener noreferrer">Hablamos</a></nav></header>`;
 
 export function renderRegistration(trip, routeSlug = trip.slug) {
   const departures = registrationDepartures(trip);

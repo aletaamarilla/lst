@@ -70,7 +70,7 @@ try{
    if(width<1000){
     const toggle=page.locator('.menu-toggle');await toggle.focus();await page.keyboard.press('Enter');
     check(tag+' keyboard opens menu',await toggle.getAttribute('aria-expanded')==='true'&&await page.locator('#main-nav').isVisible());
-    await page.keyboard.press('Tab');check(tag+' next focus is Viajes',await page.locator('#main-nav a').first().evaluate(e=>e===document.activeElement));
+    await page.keyboard.press('Tab');check(tag+' next focus is Viajes',await page.locator('#main-nav .nav-trips-toggle').evaluate(e=>e===document.activeElement));
     if(mode==='normal'&&width===390)await page.screenshot({path:path.join(out,'capturas','menu-390.png')});
     await page.keyboard.press('Escape');check(tag+' Escape closes and restores focus',await toggle.getAttribute('aria-expanded')==='false'&&await toggle.evaluate(e=>e===document.activeElement));
     await toggle.click();await page.locator('#main-nav a[href="/niveles/"]').click();await page.waitForURL(base+'/niveles/');
@@ -116,6 +116,9 @@ try{
    check(`${width} page fits ${route}`,await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    if(links.includes(route)){
     if(width<1000)await page.locator('.menu-toggle').click();
+    // The catalogue sits inside «Viajes», with the two custom-trip pages.
+    await page.locator('#main-nav .nav-trips-toggle').click();
+    for(const href of ['/organiza-tu-viaje/','/grupos-y-empresas/'])check(`${width} trips menu ${route} -> ${href}`,await page.locator(`#main-nav a[href="${href}"]`).isVisible());
     for(const href of links)check(`${width} header link ${route} -> ${href}`,await page.locator(`#main-nav a[href="${href}"]`).isVisible());
     check(`${width} logo home ${route}`,await page.locator('.site-header .brand').getAttribute('href')==='/');
    }

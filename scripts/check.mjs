@@ -14,6 +14,7 @@ import {llmsTxt} from './llms.mjs';
 import {TRIP_BUNDLE, tripBundle} from './trip-styles.mjs';
 import {siteConfig, pageMeta, applySiteMeta, robotsTxt, sitemapXml, routeOf} from './site-meta.mjs';
 import {analyticsConfig, analyticsPage, applyAnalytics} from './analytics.mjs';
+import {CUSTOM_TRIP_ROUTES, previewProblem} from './custom-trips.mjs';
 const site=siteConfig();
 // Generated pages carry the GA4 block when this deployment measures, as build.mjs writes them.
 const analytics=analyticsConfig(process.env,site);
@@ -31,6 +32,8 @@ execFileSync(process.execPath,['--check',root+'/trip.js']);
 execFileSync(process.execPath,['--check',root+'/levels.js']);
 execFileSync(process.execPath,['--check',root+'/catalog.js']);
 execFileSync(process.execPath,['--check',root+'/catalog-filter.js']);
+execFileSync(process.execPath,['--check',root+'/a-medida.js']);
+execFileSync(process.execPath,['--check',root+'/a-medida-core.js']);
 for(const [file,render] of [['index.html',renderHomeTrips],['viajes/index.html',renderCatalog],['niveles/index.html',renderLevelTrips]]){
  const current=await readFile(path.join(root,file),'utf8');
  if(render(current,trips)!==current)errors.push(`Generated view out of date: ${file}`);
@@ -48,13 +51,16 @@ for(const file of files.filter(f=>f.endsWith('.html'))){
  if((html.match(/<h1\b/g)||[]).length!==1)errors.push(`Expected one page heading: ${file}`);
  for(const route of legalRoutes)if(!html.includes(`href="${route}"`))errors.push(`Missing legal link ${route}: ${file}`);
  if(site.indexable&&html.includes('[PENDIENTE'))errors.push(`Pending legal text cannot be published as indexable: ${file}`);
+ {const problem=previewProblem(html,site);if(problem)errors.push(`${problem}: ${file}`);}
  if(applySiteMeta(html,pageMeta(routeOf(path.relative(root,file)),trips,site),site)!==html)errors.push(`Robots/canonical out of date for this deployment: ${file}`);
  {const route=routeOf(path.relative(root,file)),meta=pageMeta(route,trips,site),ld=/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
   if(meta.canonical===route){if(!ld)errors.push(`Missing structured data: ${file}`);else{try{const data=JSON.parse(ld[1]);if(!data['@graph']?.some(n=>n['@type']==='Organization'))errors.push(`Structured data without organization: ${file}`);}catch{errors.push(`Invalid structured data: ${file}`);}}if(!/<meta property="og:image" content="https:/.test(html))errors.push(`Missing og:image: ${file}`);
    // Hand-written pages only (trip names come from the CMS): longer texts are cut in search results.
    if(!/^\/viajes\/[^/]+\/$/.test(route)){const pageTitle=/<title>([^<]*)<\/title>/.exec(html)?.[1]??'',pageDescription=/<meta name="description" content="([^"]*)"/.exec(html)?.[1]??'';if(pageTitle.length>60)errors.push(`Title over 60 characters (${pageTitle.length}): ${file}`);if(pageDescription.length>160)errors.push(`Description over 160 characters (${pageDescription.length}): ${file}`);}}
   else if(ld)errors.push(`Structured data on a non-canonical page: ${file}`);}
- if((!file.startsWith(path.join(root,'inscripciones')+path.sep)&&/<form\b|type="email"/.test(html))||/mailto:|data-details=/.test(html))errors.push(`Legacy form or modal trip action: ${file}`);
+ // Forms only where people ask for something: a trip's registration and the two custom-trip requests.
+ const formRoute=file.startsWith(path.join(root,'inscripciones')+path.sep)||CUSTOM_TRIP_ROUTES.includes(routeOf(path.relative(root,file)));
+ if((!formRoute&&/<form\b|type="email"/.test(html))||/mailto:|data-details=/.test(html))errors.push(`Legacy form or modal trip action: ${file}`);
  const contacts=[...html.matchAll(/data-whatsapp="([^"]+)" href="([^"]+)"/g)];
  if(!contacts.length)errors.push(`Missing contact: ${file}`);
  for(const m of contacts){const u=new URL(m[2]);if(u.origin!=='https://wa.me'||u.pathname!=='/34648189257'||!u.searchParams.get('text'))errors.push(`Invalid WhatsApp: ${file}`);}
@@ -80,7 +86,7 @@ for(const [name,expected] of [[TRIP_BUNDLE,await tripBundle(root)],['robots.txt'
  if(current!==expected)errors.push(`${name} missing or out of date for this deployment`);
 }
 // Route expectations grow with trip data; retain all per-page checks above.
-const routes=['/', '/niveles/', '/conocenos/', '/viajes/', '/preguntas-frecuentes/', ...legalRoutes, ...trips.flatMap(t=>[`/viajes/${t.slug}/`,`/inscripciones/${t.slug}/`])];
+const routes=['/', '/niveles/', '/conocenos/', '/viajes/', '/preguntas-frecuentes/', ...CUSTOM_TRIP_ROUTES, ...legalRoutes, ...trips.flatMap(t=>[`/viajes/${t.slug}/`,`/inscripciones/${t.slug}/`])];
 for(const route of routes){if(!pages.has(path.join(root,route,'index.html')))errors.push(`Missing expected route ${route}`);}
 const guide=pages.get(path.join(root,'niveles/index.html'));
 if(guide){
@@ -137,11 +143,22 @@ if(faq){
  if(!faq.html.includes('El mensaje inicia una consulta.'))errors.push('FAQ must distinguish enquiry from confirmation');
  if([...faq.html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].some(m=>!['/app.js','/analytics.js'].includes(m[1])))errors.push('FAQ must not need additional JavaScript');
 }
-for(const route of ['/niveles/','/conocenos/','/viajes/','/preguntas-frecuentes/']){
+for(const route of ['/niveles/','/conocenos/','/viajes/','/preguntas-frecuentes/',...CUSTOM_TRIP_ROUTES]){
  const html=pages.get(path.join(root,route,'index.html'))?.html??'';
  const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0]??'';
- for(const link of ['/viajes/','/niveles/','/conocenos/','/preguntas-frecuentes/'])if(!header.includes(`href="${link}"`))errors.push(`Missing primary link ${link} on ${route}`);
+ for(const link of ['/viajes/',...CUSTOM_TRIP_ROUTES,'/niveles/','/conocenos/','/preguntas-frecuentes/'])if(!header.includes(`href="${link}"`))errors.push(`Missing primary link ${link} on ${route}`);
  if(!html.includes('aria-label="Navegación sin JavaScript"'))errors.push(`Missing native navigation fallback on ${route}`);
+}
+// The custom trips are reachable from where people already are: every footer, every trip (with its destination
+// marked in the groups ticket) and the main content of the home, the catalogue and the FAQs.
+for(const [file,{html}] of pages){
+ const links=html.match(/<nav class="lst-footer-links"[\s\S]*?<\/nav>/)?.[0];
+ if(links&&!CUSTOM_TRIP_ROUTES.every(route=>links.includes(`href="${route}"`)))errors.push(`Footer without the custom trips: ${file}`);
+}
+for(const t of trips){const page=pages.get(path.join(root,'viajes',t.slug,'index.html'));if(page&&!page.html.includes(`href="/grupos-y-empresas/?destino=${t.slug}#billete"`))errors.push(`Trip without its group request: ${t.slug}`);}
+for(const route of ['/','/viajes/','/preguntas-frecuentes/']){
+ const main=pages.get(path.join(root,route,'index.html'))?.html.match(/<main[\s\S]*?<\/main>/)?.[0]??'';
+ for(const custom of route==='/viajes/'?['/grupos-y-empresas/']:CUSTOM_TRIP_ROUTES)if(!main.includes(`href="${custom}`))errors.push(`Missing ${custom} in the content of ${route}`);
 }
 const homeFaq=home.match(/<section class="faq\b[\s\S]*?<\/section>/)?.[0]??'';
 if(!homeFaq.includes('href="/preguntas-frecuentes/"')||(homeFaq.match(/<details>/g)??[]).length>3)errors.push('Keep a short home FAQ summary with a link to all questions');

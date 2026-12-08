@@ -92,6 +92,32 @@ GA4 y un informe de Data Studio propios de LST. Eventos, anuncios y panel: `docs
 
 Todas las tarjetas de la home enlazan a la página correspondiente. «Ver viaje» y «Ver destino» navegan dentro de la web; WhatsApp queda en las páginas de detalle y en los puntos de ayuda de la home. Se han retirado los paneles de detalle de las revisiones anteriores.
 
+## Menú «Viajes» y viajes a medida · 26/11/2026 (rama `development`)
+
+Propuesta del cliente (PDF «Propuesta de menú y formularios»), en versión de un solo nivel:
+
+- **Menú:** «Ver viajes» pasa a ser el botón **Viajes**, que abre *Viajes organizados* (`/viajes/`), *Organiza tu propio viaje* y *Grupos y empresas*. El marcado sale de `scripts/site-nav.mjs`: las fichas y las inscripciones lo pintan al generarse, y las páginas escritas a mano de `dist/` lo llevan ya puesto (`applyTripsMenu`, idempotente). Estilos al final de `dist/home.css` (tras editarlo, regenerar `trip-bundle.css`); comportamiento en `dist/app.js`. En el móvil el enlace corto «Ver viajes» de la cabecera sigue llevando al catálogo de un toque.
+- **Páginas nuevas:** `/organiza-tu-viaje/` (creadores y especialistas) y `/grupos-y-empresas/`. Diseño en `docs/superpowers/specs/2026-11-26-viajes-a-medida-embudo-design.md`.
+  - **El formulario es la portada:** en el móvil empieza en la primera pantalla, bajo el titular; tres pasos que cambian en el mismo sitio. Debajo, solo confianza (team building para empresas con `data-for`, niveles, destinos con fotos reales, dudas) y un cierre que vuelve al formulario (`data-to-form`) o a WhatsApp. `?destino=<viaje>` escribe «Nos interesa …» en «¿Algo más?».
+  - **El billete:** cuatro pasos dentro de un billete sobre el mar, con su matriz escribiéndose a cada respuesta, taladros de avance, la fila de surfistas de /niveles/ y el sello «Solicitado».
+  - **Archivos:** `dist/a-medida.css`, `dist/a-medida.js` (comportamiento, por atributos `data-*`) y `dist/a-medida-core.js` (lógica pura, probada en `scripts/a-medida.test.mjs`).
+  - **Enlaces con respuesta marcada:** `?grupo=empresa` y `?haces=yoga` marcan el primer paso; `?destino=<viaje>` marca el destino.
+  - **GA4:** su `page_type` es `custom_groups` y `custom_creators`; el «Mándanos esto por WhatsApp» del billete (`.am-whatsapp`, con las respuestas en el mensaje) cuenta como `registration`.
+- **Accesos:**
+  - Ficha de viaje, en «Puedes venir por tu cuenta»: enlace a grupos con el destino ya marcado.
+  - Catálogo: en la ayuda y en el aviso sin resultados.
+  - Pie de todas las páginas.
+  - Dos preguntas en FAQs («Ir en grupo»).
+  - Franja de dos puertas en la home, antes del cierre.
+  - `llms.txt`.
+  - `scripts/check.mjs` falla si falta alguno.
+- **Formularios en vista previa:** validan cada paso y enseñan el gracias con el sello, pero **no envían nada** (lo dice el propio mensaje). Antes de publicarlos en `main` falta:
+  - el correo de destino que confirme LST;
+  - crear los dos formularios en Brevo y conectarlos, como la inscripción;
+  - el aviso automático a quien escribe;
+  - un evento propio por formulario en GA4;
+  - una línea en `/privacidad/` que cubra estas consultas.
+
 ## Datos y estados comerciales
 
 Solo El Salvador tiene una salida futura con datos verificados: 25/10–01/11/2026, siete noches, niveles II–III con autonomía y tarifa general de 1.499 € por persona en habitación compartida. Programa y dossier revisados el 09/10/2026. Disponibilidad por consultar; no se anuncian plazas restantes ni early bird sin confirmar su vigencia.

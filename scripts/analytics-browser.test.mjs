@@ -354,6 +354,8 @@ const PLACE_CASES = [
   ['dist/viajes/maldivas/index.html', 'a.departure-enquiry', 'departure'],
   ['dist/viajes/maldivas/index.html', 'button.trip-header-cta', 'header'],
   ['dist/inscripciones/maldivas/index.html', 'a.rg-whatsapp', 'registration'],
+  ['dist/grupos-y-empresas/index.html', 'a.am-whatsapp', 'registration'], // The custom-trip ticket is a form too
+  ['dist/organiza-tu-viaje/index.html', 'a.am-whatsapp', 'registration'],
   ['dist/niveles/index.html', 'a[data-guide-enquiry]', 'levels'],
   ['dist/index.html', '.hp-how a[data-whatsapp]', 'help'],
   ['dist/index.html', '.hp-close a[data-whatsapp]', 'closing'],

@@ -23,6 +23,8 @@ Precios por persona. Lo que incluye cada salida está en su ficha. El seguro de 
 
 ${trips.map(trip => tripLine(trip, site)).join('\n')}
 ${page('Todos los viajes', '/viajes/', 'catálogo con fechas, niveles y precios')}
+${page('Grupos y empresas', '/grupos-y-empresas/', 'viajes de surf a medida para empresas (team building), colegios, universidades, clubs, amigos y familias')}
+${page('Organiza tu propio viaje', '/organiza-tu-viaje/', 'viajes de surf diseñados con creadores de contenido y especialistas para su comunidad')}
 
 ## Información
 

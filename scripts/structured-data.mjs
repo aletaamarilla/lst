@@ -21,6 +21,7 @@ const DEFAULT_IMAGE = '/assets/og-default.jpg';
 const PAGE_IMAGES = {'/': '/assets/og-home.jpg'};
 const sections = {
   '/viajes/': 'Viajes', '/niveles/': 'Niveles', '/conocenos/': 'Conócenos', '/preguntas-frecuentes/': 'Preguntas frecuentes',
+  '/organiza-tu-viaje/': 'Organiza tu propio viaje', '/grupos-y-empresas/': 'Grupos y empresas',
   '/aviso-legal/': 'Aviso legal', '/condiciones/': 'Condiciones', '/privacidad/': 'Privacidad', '/cookies/': 'Cookies',
 };
 const availability = {available: 'InStock', last_places: 'LimitedAvailability', full: 'SoldOut', enquiry: 'InStock'};
