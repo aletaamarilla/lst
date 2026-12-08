@@ -37,11 +37,14 @@ function sourceToRegExp(source) {
   return new RegExp(`^${pattern}$`);
 }
 
-// What Vercel would add to a response for this request path.
-function headersFor(route) {
+// What Vercel would add to a response for this request path, on this host (the public domain by default).
+// Only `has` conditions on the host are understood; anything else fails loudly.
+function headersFor(route, host = 'www.letsurftogether.com') {
   const applied = new Map();
   for (const rule of rules) {
     if (!sourceToRegExp(rule.source).test(route)) continue;
+    for (const condition of rule.has ?? []) assert.equal(condition.type, 'host', `${rule.source}: unsupported has condition ${condition.type}`);
+    if ((rule.has ?? []).some(condition => condition.value !== host)) continue;
     for (const {key, value} of rule.headers) {
       const name = key.toLowerCase();
       if (applied.has(name)) assert.equal(applied.get(name), value, `${route}: two rules disagree on ${key}`);
@@ -142,6 +145,13 @@ test('the content security policy cannot block GA4 or the Brevo form', async () 
     if (directive === 'script-src') assert.ok(allowed.includes("'unsafe-inline'"), 'the page configures GA4 with an inline script');
   }
   for (const forbidden of ['require-trusted-types-for', 'sandbox']) assert.ok(!(forbidden in directives), forbidden);
+});
+
+test('staging is never indexed: every response there says noindex, and the public domain never does', () => {
+  for (const route of routes) {
+    assert.equal(headersFor(route, 'staging.letsurftogether.com').get('x-robots-tag'), 'noindex, nofollow', route);
+    assert.equal(headersFor(route).get('x-robots-tag'), undefined, route);
+  }
 });
 
 test('the redirects are still there', () => {

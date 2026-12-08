@@ -46,6 +46,13 @@
         {"key": "x-vercel-enable-rewrite-caching", "value": "1"},
         {"key": "X-Content-Type-Options", "value": "nosniff"}
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [{"type": "host", "value": "staging.letsurftogether.com"}],
+      "headers": [
+        {"key": "X-Robots-Tag", "value": "noindex, nofollow"}
+      ]
     }
   ],
   "redirects": [
