@@ -1,0 +1,122 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {BrevoError, brevoRequest, giftListName, findOrCreateGiftList, readContact, saveContact, trackGiftEvent, sendGiftEmail} from './gift-brevo.mjs';
+import {fakeFetch} from './gift-fake-fetch.mjs';
+
+const ctxFor = fetchImpl => ({apiKey: 'k', fetchImpl});
+
+test('giftListName aplica el prefijo opcional', () => {
+  assert.equal(giftListName('guia'), 'Regalo · guia');
+  assert.equal(giftListName('guia', 'PRUEBA · '), 'PRUEBA · Regalo · guia');
+});
+
+test('la lista se encuentra en la segunda página y no se duplica', async () => {
+  const page = (from, n) => Array.from({length: n}, (_, i) => ({id: from + i, name: 'Otra ' + (from + i)}));
+  const f = fakeFetch({
+    'GET /v3/contacts/lists?limit=50&offset=0&sort=desc': {status: 200, json: {count: 51, lists: page(100, 50)}},
+    'GET /v3/contacts/lists?limit=50&offset=50&sort=desc': {status: 200, json: {count: 51, lists: [{id: 7, name: 'Regalo · guia'}]}},
+  });
+  assert.equal(await findOrCreateGiftList('guia', {folderId: 12, prefix: ''}, ctxFor(f)), 7);
+  assert.ok(f.calls.every(c => c.method === 'GET'));
+  assert.equal(f.calls[0].headers['api-key'], 'k');
+  assert.equal(f.calls[0].headers.accept, 'application/json');
+});
+
+test('la lista se crea con el prefijo de pruebas cuando no existe', async () => {
+  const f = fakeFetch({
+    'GET /v3/contacts/lists?limit=50&offset=0&sort=desc': {status: 200, json: {count: 0, lists: []}},
+    'POST /v3/contacts/lists': {status: 201, json: {id: 31}},
+  });
+  assert.equal(await findOrCreateGiftList('guia', {folderId: 12, prefix: 'PRUEBA · '}, ctxFor(f)), 31);
+  assert.deepEqual(f.calls.at(-1).body, {name: 'PRUEBA · Regalo · guia', folderId: 12});
+  assert.equal(f.calls.at(-1).headers['content-type'], 'application/json');
+});
+
+test('un nombre parecido no cuenta como la lista', async () => {
+  const f = fakeFetch({
+    'GET /v3/contacts/lists?limit=50&offset=0&sort=desc': {status: 200, json: {count: 1, lists: [{id: 5, name: 'Regalo · guia 2'}]}},
+    'POST /v3/contacts/lists': {status: 201, json: {id: 6}},
+  });
+  assert.equal(await findOrCreateGiftList('guia', {folderId: 1}, ctxFor(f)), 6);
+});
+
+test('readContact lee listas y bloqueo con GET y el email codificado', async () => {
+  const f = fakeFetch({'GET /v3/contacts/a%40b.es': {status: 200, json: {listIds: [3, 4], emailBlacklisted: true}}});
+  assert.deepEqual(await readContact('a@b.es', ctxFor(f)), {exists: true, listIds: [3, 4], blocked: true});
+  assert.equal(f.calls[0].method, 'GET');
+  assert.equal(f.calls[0].path, '/v3/contacts/a%40b.es');
+  assert.equal(f.calls[0].headers['api-key'], 'k');
+});
+
+test('readContact: un contacto sin bloqueo ni listas', async () => {
+  const f = fakeFetch({'GET /v3/contacts/a%40b.es': {status: 200, json: {}}});
+  assert.deepEqual(await readContact('a@b.es', ctxFor(f)), {exists: true, listIds: [], blocked: false});
+});
+
+test('readContact: 404 es un contacto que no existe', async () => {
+  const f = fakeFetch({'GET /v3/contacts/a%40b.es': {status: 404, json: {code: 'document_not_found'}}});
+  assert.deepEqual(await readContact('a@b.es', ctxFor(f)), {exists: false, listIds: [], blocked: false});
+});
+
+test('saveContact envía updateEnabled y listIds solo si hay lista', async () => {
+  const f = fakeFetch({'POST /v3/contacts': {status: 201, json: {id: 1}}});
+  await saveContact({email: 'a@b.es', attributes: {NOMBRE: 'Ana'}, listId: 9}, ctxFor(f));
+  assert.equal(f.calls[0].method, 'POST');
+  assert.deepEqual(f.calls[0].body, {email: 'a@b.es', attributes: {NOMBRE: 'Ana'}, updateEnabled: true, listIds: [9]});
+  await saveContact({email: 'a@b.es', attributes: {}, listId: null}, ctxFor(f));
+  assert.deepEqual(f.calls[1].body, {email: 'a@b.es', attributes: {}, updateEnabled: true});
+});
+
+test('saveContact acepta 204', async () => {
+  const f = fakeFetch({'POST /v3/contacts': {status: 204}});
+  await saveContact({email: 'a@b.es', attributes: {}, listId: 2}, ctxFor(f));
+  assert.equal(f.calls.length, 1);
+});
+
+test('trackGiftEvent envía el evento y devuelve true con 204', async () => {
+  const f = fakeFetch({'POST /v3/events': {status: 204}});
+  assert.equal(await trackGiftEvent({email: 'a@b.es', regalo: 'guia', origen: 'instagram'}, ctxFor(f)), true);
+  assert.deepEqual(f.calls[0].body, {event_name: 'regalo_pedido', identifiers: {email_id: 'a@b.es'}, event_properties: {regalo: 'guia', origen: 'instagram'}});
+});
+
+test('trackGiftEvent devuelve false con un 500 y cuando fetch lanza', async () => {
+  const ev = {email: 'a@b.es', regalo: 'guia', origen: 'instagram'};
+  assert.equal(await trackGiftEvent(ev, ctxFor(fakeFetch({'POST /v3/events': {status: 500, json: {}}}))), false);
+  assert.equal(await trackGiftEvent(ev, ctxFor(async () => { throw Error('red caída'); })), false);
+});
+
+test('sendGiftEmail envía la plantilla y omite name si nombre está vacío', async () => {
+  const f = fakeFetch({'POST /v3/smtp/email': {status: 201, json: {messageId: 'x'}}});
+  await sendGiftEmail({email: 'a@b.es', nombre: 'Ana', templateId: 9, params: {LINK: 'u'}}, ctxFor(f));
+  await sendGiftEmail({email: 'a@b.es', nombre: '', templateId: 9, params: {}}, ctxFor(f));
+  assert.deepEqual(f.calls[0].body, {templateId: 9, to: [{email: 'a@b.es', name: 'Ana'}], params: {LINK: 'u'}});
+  assert.deepEqual(f.calls[1].body, {templateId: 9, to: [{email: 'a@b.es'}], params: {}});
+});
+
+test('un fallo de Brevo lanza BrevoError sin el cuerpo de la respuesta', async () => {
+  const f = fakeFetch({'POST /v3/smtp/email': {status: 402, json: {message: 'secreto interno'}}});
+  await assert.rejects(sendGiftEmail({email: 'a@b.es', nombre: '', templateId: 9, params: {}}, ctxFor(f)),
+    e => e instanceof BrevoError && e.status === 402 && !String(e.message).includes('secreto'));
+});
+
+test('un fallo de red o un timeout es BrevoError con status 0', async () => {
+  const boom = async () => { throw Error('ECONNRESET a@b.es'); };
+  await assert.rejects(brevoRequest('/contacts', {}, ctxFor(boom)),
+    e => e instanceof BrevoError && e.status === 0 && !String(e.message).includes('a@b.es'));
+});
+
+test('brevoRequest no llama a json() con un 204 y respeta allow', async () => {
+  const f = fakeFetch({'GET /v3/x': {status: 204}, 'GET /v3/y': {status: 409, json: {}}});
+  assert.deepEqual(await brevoRequest('/x', {}, ctxFor(f)), {status: 204, data: undefined});
+  assert.deepEqual(await brevoRequest('/y', {allow: [409]}, ctxFor(f)), {status: 409, data: undefined});
+  const call = f.calls[0];
+  assert.equal(call.url, 'https://api.brevo.com/v3/x');
+});
+
+test('fakeFetch acepta URL y una clave sin query casa con cualquier query; lo no listado lanza', async () => {
+  const f = fakeFetch({'GET /v3/x': {status: 200, json: {ok: 1}}});
+  const r = await f(new URL('https://api.brevo.com/v3/x?a=1'), {headers: {'API-Key': 'k'}});
+  assert.deepEqual(await r.json(), {ok: 1});
+  assert.equal(f.calls[0].headers['api-key'], 'k');
+  await assert.rejects(f('https://api.brevo.com/v3/z'), /GET \/v3\/z/);
+});
