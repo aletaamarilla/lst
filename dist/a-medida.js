@@ -206,7 +206,9 @@ function builder(form) {
     if (phone) {
       const {code, number} = brevoPhone(phone.value, phoneCode?.value, codes);
       phone.value = number;
-      if (phoneCode) phoneCode.value = code;
+      // Several countries share a prefix (+34: Canarias, Ceuta y Melilla, España): the list only moves
+      // when a typed prefix says another one, or «+34 ES» would turn into the first «+34» on the list.
+      if (phoneCode && phoneCode.value !== code) phoneCode.value = code;
     }
     const data = new FormData(form);
     for (const field of form.querySelectorAll('[data-empty]')) if (!String(data.get(field.name) ?? '').trim()) data.set(field.name, field.dataset.empty);
