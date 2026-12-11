@@ -16,8 +16,9 @@ export async function brevoRequest(path, {method = 'GET', body, allow = []} = {}
   } catch { throw new BrevoError(0, 'No se pudo conectar con Brevo.'); }
   if (!response.ok && !allow.includes(response.status)) throw new BrevoError(response.status, `Brevo HTTP ${response.status}.`);
   if (!response.ok || response.status === 204) return {status: response.status, data: undefined};
+  // Brevo has already acted on a 2xx: an empty or unreadable body means no data, not failure.
   try { return {status: response.status, data: await response.json()}; }
-  catch { throw new BrevoError(response.status, 'Brevo devolvió una respuesta JSON inválida.'); }
+  catch { return {status: response.status, data: undefined}; }
 }
 
 export const giftListName = (slug, prefix = '') => `${prefix}Regalo · ${slug}`;
@@ -30,7 +31,8 @@ export async function findOrCreateGiftList(slug, {folderId, prefix = ''}, ctx) {
     if (found) return found.id;
     count = data?.count ?? 0;
   }
-  const {data} = await brevoRequest('/contacts/lists', {method: 'POST', body: {name, folderId}}, ctx);
+  const {status, data} = await brevoRequest('/contacts/lists', {method: 'POST', body: {name, folderId}}, ctx);
+  if (typeof data?.id !== 'number') throw new BrevoError(status, 'Brevo no devolvió el identificador de la lista.');
   return data.id;
 }
 

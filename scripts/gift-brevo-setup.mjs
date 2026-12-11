@@ -6,13 +6,8 @@ const ATTRIBUTES = ['ULTIMO_REGALO', 'ORIGEN_REGALO', 'NOMBRE_INSTAGRAM'];
 const FOLDER_NAME = 'Regalos';
 const PAGE = 50;
 
-async function createAttribute(name, ctx) {
-  try { await brevoRequest(`/contacts/attributes/normal/${name}`, {method: 'POST', body: {type: 'text'}}, ctx); }
-  catch (error) {
-    // Brevo answers 201 with an empty body; the client reports that as invalid JSON.
-    if (!(error instanceof BrevoError && error.status === 201)) throw error;
-  }
-}
+const createAttribute = (name, ctx) =>
+  brevoRequest(`/contacts/attributes/normal/${name}`, {method: 'POST', body: {type: 'text'}}, ctx);
 
 async function findFolder(ctx) {
   for (let offset = 0, count = Infinity; offset < count; offset += PAGE) {
@@ -36,7 +31,9 @@ export async function setupBrevoForGifts({apiKey, fetchImpl = fetch}) {
   }
   let folderId = await findFolder(ctx);
   if (folderId === null) {
-    ({data: {id: folderId}} = await brevoRequest('/contacts/folders', {method: 'POST', body: {name: FOLDER_NAME}}, ctx));
+    const {status, data} = await brevoRequest('/contacts/folders', {method: 'POST', body: {name: FOLDER_NAME}}, ctx);
+    if (typeof data?.id !== 'number') throw new BrevoError(status, 'Brevo no devolvió el identificador de la carpeta.');
+    folderId = data.id;
     created.push(`carpeta ${FOLDER_NAME}`);
   }
   return {folderId, created};

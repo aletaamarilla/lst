@@ -69,3 +69,12 @@ test('un 201 sin cuerpo al crear un campo cuenta como creado', async () => {
   });
   assert.deepEqual(await run(f), {folderId: 4, created: ['ULTIMO_REGALO']});
 });
+
+test('crear la carpeta sin id rechaza con BrevoError', async () => {
+  const f = fakeFetch({
+    'GET /v3/contacts/attributes': {json: {attributes: ['ULTIMO_REGALO', 'ORIGEN_REGALO', 'NOMBRE_INSTAGRAM'].map(attr)}},
+    [FOLDERS]: {json: {count: 0, folders: []}},
+    'POST /v3/contacts/folders': {status: 201},
+  });
+  await assert.rejects(run(f), e => e instanceof BrevoError && e.status === 201);
+});

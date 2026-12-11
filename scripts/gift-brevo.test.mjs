@@ -120,3 +120,22 @@ test('fakeFetch acepta URL y una clave sin query casa con cualquier query; lo no
   assert.equal(f.calls[0].headers['api-key'], 'k');
   await assert.rejects(f('https://api.brevo.com/v3/z'), /GET \/v3\/z/);
 });
+
+test('un 2xx con cuerpo vacío devuelve data undefined', async () => {
+  const f = fakeFetch({'POST /v3/x': {status: 201}});
+  assert.deepEqual(await brevoRequest('/x', {method: 'POST', body: {}}, ctxFor(f)), {status: 201, data: undefined});
+});
+
+test('sendGiftEmail se resuelve si Brevo contesta 201 sin cuerpo', async () => {
+  const f = fakeFetch({'POST /v3/smtp/email': {status: 201}});
+  await sendGiftEmail({email: 'a@b.es', nombre: '', templateId: 1, params: {}}, ctxFor(f));
+  assert.equal(f.calls.length, 1);
+});
+
+test('findOrCreateGiftList rechaza con BrevoError si crear no devuelve id', async () => {
+  const f = fakeFetch({
+    'GET /v3/contacts/lists?limit=50&offset=0&sort=desc': {status: 200, json: {count: 0, lists: []}},
+    'POST /v3/contacts/lists': {status: 201},
+  });
+  await assert.rejects(findOrCreateGiftList('guia', {folderId: 1}, ctxFor(f)), e => e instanceof BrevoError && e.status === 201);
+});
