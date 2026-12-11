@@ -40,15 +40,40 @@ export function lineup(count) {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
-const PHONE = /^[\d\s().-]{6,20}$/;
+const PHONE = /^\+?[\d\s().-]+$/;
 
-export function fieldProblem({type, required, value = '', checked = false, missing}) {
+// Brevo joins the prefix chosen in the list and the number, and takes 6 to 19 digits in all, with no
+// + or 0 in front. Spaces, dashes, a trunk 0 and a typed prefix (+33, 0033) go; a typed prefix also picks
+// the country, the longest one that fits.
+export function brevoPhone(raw, code = '', codes = []) {
+  const typed = String(raw ?? '').trim();
+  let digits = typed.replace(/\D/g, '');
+  let prefix = String(code ?? '');
+  if (/^(\+|00)/.test(typed)) {
+    if (typed.startsWith('00')) digits = digits.slice(2);
+    const match = codes.map(c => [c, c.replace(/\D/g, '')]).filter(([, d]) => d && digits.startsWith(d)).sort((a, b) => b[1].length - a[1].length)[0];
+    if (match) [prefix, digits] = [match[0], digits.slice(match[1].length)];
+  }
+  digits = digits.replace(/^0+/, '');
+  const total = prefix.replace(/\D/g, '').length + digits.length;
+  return {code: prefix, number: digits, ok: digits.length > 0 && total >= 6 && total <= 19};
+}
+
+export function fieldProblem({type, required, value = '', checked = false, missing, code = '', codes = []}) {
   const answer = type === 'checkbox' ? checked : String(value).trim();
   if (required && !answer) return missing || 'Rellena este campo.';
   if (!answer || type === 'checkbox') return '';
   if (type === 'email' && !EMAIL.test(answer)) return 'Revisa el correo: tiene que ser como nombre@gmail.com.';
-  if (type === 'tel' && (!PHONE.test(answer) || answer.replace(/\D/g, '').length < 6)) return 'Revisa el teléfono: solo números, sin el prefijo.';
+  if (type === 'tel' && (!PHONE.test(answer) || !brevoPhone(answer, code, codes).ok)) return 'Revisa el teléfono: elige el prefijo en la lista y escribe el número.';
   return '';
+}
+
+// Brevo names the answers it refuses in `errors`, or only at the start of its message («WHATSAPP: revisa…»).
+// Only this form's own names count; the prefix and the number are one answer.
+export function refusedFields(result, names) {
+  const named = Object.keys(result?.errors ?? {});
+  if (typeof result?.message === 'string') named.push(...[...result.message.matchAll(/\b([A-Z][A-Z0-9_]*)\s*:/g)].map(([, name]) => name));
+  return [...new Set(named.map(name => name === 'WHATSAPP__COUNTRY_CODE' ? 'WHATSAPP' : name))].filter(name => names.includes(name));
 }
 
 // «España, Senegal o Maldivas»: the last two joined with the word given; without one, just commas.

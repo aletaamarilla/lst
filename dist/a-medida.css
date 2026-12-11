@@ -107,6 +107,11 @@ body.hp-page .am-error{margin:8px 0 0;font-size:14.5px;font-weight:700;line-heig
 body.hp-page .am-note{margin:10px 0 0;font-size:14px;color:var(--hp-muted);text-align:right}
 body.hp-page .am-alt{margin:14px 0 0;font-size:15px;line-height:1.4}
 body.hp-page .am-noscript{margin:12px 0 0;padding:10px 12px;border:2px dashed rgba(27,27,27,.3);border-radius:2px;font-size:14px;font-weight:600}
+body.hp-page .am-send-error{margin:0 0 14px;padding:10px 12px;border-left:4px solid #a1221a;background:#fbe9e6;font-size:15px;font-weight:700;line-height:1.4;color:#7d1a13}
+.am-send-error:focus{outline:3px solid var(--hp-ink);outline-offset:2px}
+body.hp-page .am-legal{margin:0;font-size:12.5px;line-height:1.45;color:var(--hp-muted)}
+.am-legal a{color:inherit;text-decoration:underline}
+.am-ticket .am-trap{display:none}
 .am-alt-after,.am-ticket.is-done .am-alt-before{display:none}
 .am-ticket.is-done .am-alt-after{display:inline}
 /* Sin JavaScript: un formulario normal, con los pasos seguidos. */
@@ -115,9 +120,8 @@ body.hp-page .am-noscript{margin:12px 0 0;padding:10px 12px;border:2px dashed rg
 /* Enviado: cae el sello «Solicitado» y aparece el gracias. */
 .am-ticket.is-done .am-progress,.am-ticket.is-done .am-step,.am-ticket.is-done .am-nav,.am-ticket.is-js.is-done .am-note{display:none}
 .am-done{outline:0;padding-right:96px}
-body.hp-page .am-done h3{margin:12px 0 10px;font:400 clamp(40px,10vw,56px)/.9 var(--hp-display);text-transform:uppercase;letter-spacing:0}
+body.hp-page .am-done .am-done-title{margin:12px 0 10px;font:400 clamp(40px,10vw,56px)/.9 var(--hp-display);text-transform:uppercase;letter-spacing:0}
 body.hp-page .am-done p{max-width:44ch;margin:0;font-size:17px;line-height:1.45}
-body.hp-page .am-done .am-preview-note{padding:8px 10px;border:2px dashed rgba(27,27,27,.3);border-radius:2px;font-size:13.5px;font-weight:600}
 .am-stamp{position:absolute;z-index:2;top:14px;right:12px;display:grid;place-items:center;align-content:center;gap:3px;width:104px;height:104px;margin:0;
   border:5px double var(--hp-orange);border-radius:50%;background:rgba(255,250,231,.7);color:var(--hp-orange);text-align:center;transform:rotate(-12deg);pointer-events:none}
 .am-stamp span{font:400 19px/1 var(--hp-display);text-transform:uppercase}

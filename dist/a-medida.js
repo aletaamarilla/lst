@@ -1,8 +1,8 @@
-// El billete a medida («Grupos y empresas», «Organiza tu propio viaje»): cuatro pasos cortos, la matriz
-// que se va escribiendo, la fila de surfistas, las puertas de la portada y el sello al enviar.
-// VISTA PREVIA: no envía nada. Conectarlo a Brevo (y avisar a GA4) es el paso siguiente, cuando LST
-// confirme el correo de destino. Sin JavaScript, la página es un formulario normal con todos los pasos.
-import {presetFromUrl, clampCount, lineup, fieldProblem, whatsappText, joinList} from './a-medida-core.js';
+// El billete a medida («Grupos y empresas», «Organiza tu propio viaje»): tres pasos cortos, la fila de
+// surfistas y el sello al enviar. Cada página manda las respuestas a su formulario de Brevo (action), con
+// los nombres de campo de Brevo, y avisa a la medición solo de hechos: aceptada, o por qué falló.
+// Un formulario con data-am-preview no envía nada (solo para pruebas; check.mjs no lo deja publicar).
+import {presetFromUrl, clampCount, lineup, fieldProblem, whatsappText, joinList, brevoPhone, refusedFields} from './a-medida-core.js';
 
 const WHATSAPP = 'https://wa.me/34648189257?text=';
 const form = document.querySelector('[data-builder]');
@@ -19,7 +19,10 @@ function builder(form) {
   let current = 1;
   let reached = 1;
   let done = false;
+  let sending = false;
   let waLink = '';
+  const phoneCode = form.querySelector('[name="WHATSAPP__COUNTRY_CODE"]');
+  const codes = [...(phoneCode?.options ?? [])].map(option => option.value);
   form.classList.add('is-js');
   form.noValidate = true; // Our own words under each answer; without JavaScript the browser's apply.
   // The send button ships disabled: without JavaScript this preview cannot POST anybody's details anywhere.
@@ -111,7 +114,7 @@ function builder(form) {
     const fields = choice ? group(field.name) : [field];
     const message = choice
       ? fieldProblem({type: 'checkbox', required: fields.some(f => f.required), checked: fields.some(f => f.checked), missing: fields[0].dataset.missing})
-      : fieldProblem({type: field.type, required: field.required, value: field.value, checked: field.checked, missing: field.dataset.missing});
+      : fieldProblem({type: field.type, required: field.required, value: field.value, checked: field.checked, missing: field.dataset.missing, code: phoneCode?.value, codes});
     const error = choice ? form.querySelector(`[data-error-for="${field.name}"]`) : document.getElementById(`${field.id}-error`);
     if (error) error.textContent = message;
     for (const f of fields) {
@@ -184,6 +187,7 @@ function builder(form) {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (sending || done) return;
     if (current < steps.length) return next();
     for (const [i, step] of steps.entries()) {
       const wrong = problemsIn(step);
@@ -191,13 +195,99 @@ function builder(form) {
       show(i + 1, {focus: false});
       return wrong[0].focus();
     }
-    finish();
+    if (form.hasAttribute('data-am-preview') || !form.getAttribute('action')) return finish();
+    send();
   });
+
+  // What Brevo receives: its own field names, as its form sends them. A question people may skip goes as
+  // «—» (data-empty), the head count as a whole number, the phone as the prefix and only the number.
+  const phone = form.querySelector('[name="WHATSAPP"]');
+  function brevoData() {
+    if (phone) {
+      const {code, number} = brevoPhone(phone.value, phoneCode?.value, codes);
+      phone.value = number;
+      if (phoneCode) phoneCode.value = code;
+    }
+    const data = new FormData(form);
+    for (const field of form.querySelectorAll('[data-empty]')) if (!String(data.get(field.name) ?? '').trim()) data.set(field.name, field.dataset.empty);
+    if (counter) data.set(counter.name, String(clampCount(counter.value)));
+    return data;
+  }
+
+  // Brevo says yes, or names the answers it refuses, or cannot be reached. The person keeps everything
+  // they wrote; nothing is sent again on its own. Its own messages talk about trip sign-ups: ours are used.
+  const sendError = form.querySelector('[data-send-error]');
+  const submit = form.querySelector('[data-submit]');
+  const submitLabel = submit?.textContent;
+  const REFUSED = {
+    EMAIL: 'No hemos podido usar este correo. Revisa que esté bien escrito, como nombre@gmail.com.',
+    WHATSAPP: 'Revisa el teléfono: elige el prefijo en la lista y escribe el número.',
+  };
+  const control = name => {
+    const found = form.elements.namedItem(name);
+    return found instanceof RadioNodeList ? found[0] : found;
+  };
+  function say(message, focus = true) {
+    if (!sendError) return;
+    sendError.textContent = message;
+    sendError.hidden = false;
+    if (focus) sendError.focus();
+  }
+  function refuse(name, own) {
+    const field = control(name);
+    const message = typeof own === 'string' && own.trim() ? own.trim() : REFUSED[name] ?? 'Revisa esta respuesta: no se ha podido enviar.';
+    const error = isChoice(field) ? form.querySelector(`[data-error-for="${name}"]`) : document.getElementById(`${field.id}-error`);
+    if (error) error.textContent = message;
+    field.setAttribute('aria-invalid', 'true');
+  }
+  async function send() {
+    sending = true;
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    submit.textContent = 'Enviando…';
+    if (sendError) sendError.hidden = true;
+    // Facts for the measurement script (only heard with consent): never messages or answers.
+    const failed = detail => document.dispatchEvent(new CustomEvent('lst:custom-trip-failed', {detail}));
+    let status = null;
+    try {
+      const endpoint = new URL(form.getAttribute('action'));
+      endpoint.searchParams.set('isAjax', '1');
+      const response = await fetch(endpoint, {method: 'POST', body: brevoData(), credentials: 'omit', signal: AbortSignal.timeout(30000)});
+      if (!response.ok) { status = response.status; throw Error('Brevo HTTP error'); }
+      const result = await response.json();
+      if (result?.success !== true) {
+        const names = [...new Set([...form.querySelectorAll('.am-step [name]')].map(field => field.name))];
+        const refused = refusedFields(result, names);
+        failed(refused.length ? {fields: true, field: refused[0]} : {fields: false});
+        if (!refused.length) return say('No hemos podido enviar la solicitud. Inténtalo de nuevo en unos minutos, o mándanosla por WhatsApp aquí debajo.');
+        for (const name of refused) refuse(name, result.errors?.[name]);
+        say('No se ha enviado: revisa la respuesta marcada y vuelve a enviarla.', false);
+        const first = control(refused[0]);
+        show(Number(first.closest('.am-step')?.dataset.step ?? steps.length), {focus: false});
+        first.focus();
+        return;
+      }
+      document.dispatchEvent(new CustomEvent('lst:custom-trip-accepted'));
+      finish();
+    } catch (problem) {
+      failed(status ? {status} : {error: problem?.name});
+      say('No hemos podido confirmar el envío. Comprueba tu conexión y vuelve a intentarlo, o mándanos la solicitud por WhatsApp aquí debajo.');
+    } finally {
+      sending = false;
+      submit.removeAttribute('aria-busy');
+      if (!done) {
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+      }
+    }
+  }
+
   function finish() {
     done = true;
     const today = new Intl.DateTimeFormat('es-ES', {day: 'numeric', month: 'short', year: 'numeric'}).format(new Date());
     for (const node of form.querySelectorAll('[data-today]')) node.textContent = today;
     form.classList.add('is-done');
+    if (sendError) sendError.hidden = true;
     form.querySelector('.am-stamp')?.removeAttribute('hidden');
     const thanks = form.querySelector('[data-done]');
     thanks.hidden = false;

@@ -10,7 +10,7 @@ export const organization = Object.freeze({
   locality: 'Bilbao',
   country: 'ES',
   sameAs: ['https://www.instagram.com/letsurftogether/'],
-  description: 'Let’s Surf Together (LST) organiza viajes de surf en grupo por niveles, de iniciación a avanzado, con clases, coaching, videoanálisis y convivencia. Con base en Bilbao, en marcha desde finales de 2024.',
+  description: 'Let’s Surf Together (LST) organiza viajes de surf en grupo por niveles, de iniciación a avanzado, con clases, coaching, videoanálisis y convivencia. También diseña viajes de surf a medida para empresas, colegios, grupos de amigos y familias, y con creadores de contenido y especialistas para su comunidad. Con base en Bilbao, en marcha desde finales de 2024.',
   // From Conócenos: Lucas started LST, which launched at the end of 2024.
   founder: 'Lucas',
   foundingDate: '2024',
@@ -33,11 +33,31 @@ const absolute = (url, site) => /^https?:\/\//.test(url) ? url : `${site.origin}
 const title = html => plain(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? '');
 const description = html => decode(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '');
 
-// FAQs are written as <details><summary>Question<span>+</span></summary>Answer</details>.
+// FAQs are written as <details><summary>Question<span>+</span></summary>Answer</details>,
+// or, on the custom-trip landings, as chat bubbles: <dl class="am-qa"><dt>Question</dt><dd>Answer</dd></dl>.
 export function faqsFrom(html) {
-  return [...html.matchAll(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
-    .map(([, q, a]) => [plain(q.replace(/<span[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, '')), plain(a)])
-    .filter(([q, a]) => q.endsWith('?') && a);
+  const folded = [...html.matchAll(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
+    .map(([, q, a]) => [q.replace(/<span[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, ''), a]);
+  const bubbles = [...html.matchAll(/<dl class="am-qa">([\s\S]*?)<\/dl>/g)]
+    .flatMap(([, list]) => [...list.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)].map(([, q, a]) => [q, a]));
+  return [...folded, ...bubbles].map(([q, a]) => [plain(q), plain(a)]).filter(([q, a]) => q.endsWith('?') && a);
+}
+
+// The custom-trip landings sell a service, not a dated trip: what it is and for whom.
+// Where it can go is read from the page itself, so the schema never promises a place the page doesn't show.
+const services = {
+  '/grupos-y-empresas/': {name: 'Viajes de surf a medida para grupos y empresas', serviceType: 'Viaje de surf a medida para grupos',
+    audience: ['Empresas (team building)', 'Colegios y universidades', 'Clubs', 'Grupos de amigos', 'Familias']},
+  '/organiza-tu-viaje/': {name: 'Viajes de surf organizados con creadores y especialistas', serviceType: 'Viaje de surf a medida para comunidades',
+    audience: ['Creadores de contenido', 'Profesores de yoga y de respiración', 'Especialistas en nutrición y entrenamiento', 'Fotógrafos y videógrafos', 'Escuelas de surf']},
+};
+const placesFrom = html => [...html.matchAll(/<li class="am-place">[\s\S]*?<span class="am-place-name">([\s\S]*?)<\/span>/g)].map(([, name]) => plain(name));
+
+function serviceNode(route, html, site) {
+  const {name, serviceType, audience} = services[route];
+  return {'@type': 'Service', '@id': `${site.origin}${route}#servicio`, name, serviceType, description: description(html), url: `${site.origin}${route}`,
+    provider: {'@id': `${site.origin}/#organization`}, audience: audience.map(audienceType => ({'@type': 'Audience', audienceType})),
+    areaServed: placesFrom(html).map(place => ({'@type': 'Place', name: place}))};
 }
 
 function organizationNode(site) {
@@ -81,6 +101,7 @@ export function structuredData(route, html, trips, site) {
   const trip = slug && trips.find(t => t.slug === slug);
   if (trip) graph.push(tripNode(trip, route, html, site), breadcrumb(route, trip.name, site));
   else if (sections[route]) graph.push(breadcrumb(route, sections[route], site));
+  if (services[route]) graph.push(serviceNode(route, html, site));
   // Trip pages also use <details> for other blocks: take their FAQs from Sanity.
   const faqs = trip ? (trip.faqs ?? []).map(([q, a]) => [plain(q), plain(a)]).filter(([q, a]) => q && a) : faqsFrom(html);
   if (faqs.length) graph.push({'@type': 'FAQPage', '@id': `${site.origin}${route}#faq`, url: `${site.origin}${route}`,

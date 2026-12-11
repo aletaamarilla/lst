@@ -434,6 +434,7 @@ test('reaching a later step of the form is reported with a controlled step numbe
 // A renamed fact would silently stop being measured: both sides must use the same name.
 const ANNOUNCED = {
   'dist/registration.js': ['lst:registration-step', 'lst:registration-accepted', 'lst:registration-failed'],
+  'dist/a-medida.js': ['lst:custom-trip-accepted', 'lst:custom-trip-failed'],
   'dist/home.js': ['lst:level-test'], 'dist/levels.js': ['lst:level-test']
 };
 test('the pages announce facts with the names this script listens for', async () => {
@@ -467,10 +468,34 @@ test('a field Brevo refused is reported by its form name, from a closed list', (
     fields.map((field, i) => ['validation', i < 3 ? field : undefined]));
 });
 
-test('every field of the published form can be reported when Brevo refuses it', async () => {
-  const html = await readFile('dist/inscripciones/el-palmar/index.html', 'utf8');
-  const names = new Set([...html.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([A-Z][A-Z0-9_]*)"/g)].map(([, name]) => name));
-  names.delete('WHATSAPP__COUNTRY_CODE'); // Reported as WHATSAPP: the prefix and the number are one answer.
-  assert.ok(names.has('EMAIL') && names.has('FECHADENACIMIENTO'));
-  for (const name of names) assert.ok(source.includes(`'${name}'`), `analytics.js must list ${name}`);
+test('every field of the published forms can be reported when Brevo refuses it', async () => {
+  for (const file of ['dist/inscripciones/el-palmar/index.html', 'dist/grupos-y-empresas/index.html', 'dist/organiza-tu-viaje/index.html']) {
+    const html = await readFile(file, 'utf8');
+    const names = new Set([...html.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([A-Z][A-Z0-9_]*)"/g)].map(([, name]) => name));
+    names.delete('WHATSAPP__COUNTRY_CODE'); // Reported as WHATSAPP: the prefix and the number are one answer.
+    assert.ok(names.has('EMAIL') && names.has('WHATSAPP'), file);
+    for (const name of names) assert.ok(source.includes(`'${name}'`), `analytics.js must list ${name} (${file})`);
+  }
+});
+
+// --- Custom-trip requests (groups and creators) -------------------------------------------------
+test('a custom-trip request Brevo accepts is a lead of its page; a failed one says why, from the same closed lists', () => {
+  for (const page_type of ['custom_groups', 'custom_creators']) {
+    const site = open({page: {page_type}});
+    site.dispatch('lst:custom-trip-accepted');
+    site.dispatch('lst:custom-trip-failed', {status: 503});
+    site.dispatch('lst:custom-trip-failed', {fields: true, field: 'NOMBRE_GRUPO'});
+    site.dispatch('lst:custom-trip-failed', {fields: true, field: 'ana@example.com'});
+    site.dispatch('lst:custom-trip-failed', {error: 'TimeoutError'});
+    assert.deepEqual(site.events().map(e => [e.name, e.page_type, e.trip_id, e.error_category, e.error_field]), [
+      ['generate_lead', page_type, undefined, undefined, undefined],
+      ['registration_error', page_type, undefined, 'provider_unavailable', undefined],
+      ['registration_error', page_type, undefined, 'validation', 'NOMBRE_GRUPO'],
+      ['registration_error', page_type, undefined, 'validation', undefined],
+      ['registration_error', page_type, undefined, 'timeout', undefined]]);
+  }
+  const elsewhere = open({page: {page_type: 'trip', destination_slug: 'senegal'}});
+  elsewhere.dispatch('lst:custom-trip-accepted');
+  elsewhere.dispatch('lst:custom-trip-failed', {status: 503});
+  assert.deepEqual(elsewhere.events(), [], 'only the two request pages announce these');
 });

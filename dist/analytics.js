@@ -189,12 +189,23 @@
   const FIELDS = new Set(['VIAJE_SURF', 'NOMBRE', 'APELLIDOS', 'EMAIL', 'WHATSAPP', 'FECHADENACIMIENTO', 'DNI',
     'DIRECCION', 'CIUDAD', 'CODIGO_POSTAL', 'PAIS', 'NIVEL_SURF', 'MATERIAL', 'MATERIAL_MEDIDAS', 'CONQUIENVIAJO',
     'ACOMPANANTES', 'TALLA_CAMISETA', 'ALERGIAS_INTOLERANCIAS', 'ENFERMEDAD_PROBLEMA', 'MOTIVA', 'CONOCIDO',
-    'CONSENTIMIENTO_IMAGEN', 'OPT_IN']);
-  document.addEventListener('lst:registration-failed', event => {
-    if (!page.destination_slug) return;
-    const detail = event.detail ?? {};
+    'CONSENTIMIENTO_IMAGEN', 'OPT_IN',
+    // The custom-trip requests: groups, then creators.
+    'CON_QUIEN_VENDRIAS', 'CUANDO', 'CUANTAS_PERSONAS', 'NOMBRE_GRUPO', 'CUENTANOS', 'QUE_DEDICAS', 'INSTAGRAM', 'SEGUIDORES', 'IDEA']);
+  function reportFailure(detail = {}) {
     const field = FIELDS.has(detail.field) ? {error_field: detail.field} : {};
     send('registration_error', {error_category: failure(detail), ...field});
+  }
+  document.addEventListener('lst:registration-failed', event => {
+    if (page.destination_slug) reportFailure(event.detail ?? {});
+  });
+  // A custom-trip request (groups, creators) is a lead too: page_type says which, and it has no trip_id.
+  const CUSTOM = ['custom_groups', 'custom_creators'];
+  document.addEventListener('lst:custom-trip-accepted', () => {
+    if (CUSTOM.includes(page.page_type)) send('generate_lead', {});
+  });
+  document.addEventListener('lst:custom-trip-failed', event => {
+    if (CUSTOM.includes(page.page_type)) reportFailure(event.detail ?? {});
   });
 
   // Consent notice: two equal choices, no pre-ticked analytics, always reachable from the cookie page.
