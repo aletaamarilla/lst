@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile, access} from 'node:fs/promises';
 import {DOSSIER_HOST, DOSSIER_PATH} from './dossier-url.mjs';
 
 const config = JSON.parse(await readFile('vercel.json', 'utf8'));
@@ -21,4 +21,10 @@ test('PDF responses do not carry the page content security policy, but are still
   const pdf = config.headers.find(h => h.source === DOSSIER_PATH + '/(.*)');
   assert.ok(pdf.headers.some(h => h.key === 'X-Content-Type-Options' && h.value === 'nosniff'));
   assert.ok(!pdf.headers.some(h => h.key === 'Content-Security-Policy'));
+});
+
+test('nothing in vercel.json captures the gift function, and its file exists', async () => {
+  const route = '/api/regalo/';
+  for (const rule of [...config.redirects, ...config.rewrites]) assert.ok(!new RegExp('^' + rule.source.replace(/:path\*/g, '.*') + '$').test(route), rule.source);
+  await access('api/regalo.mjs');
 });
