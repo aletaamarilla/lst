@@ -67,11 +67,11 @@ function parse(html) {
 
 // --- A page with consent already given, unless told otherwise ---------------------------------
 // `session` stands for the tab's session storage: share one Map between pages of the same visit; null blocks it.
-function open({page = {page_type: 'home'}, html = '', hostname = HOST, cookie = '', consent = true, url = `https://${hostname}/`, referrer = '', session = new Map()} = {}) {
+function open({page = {page_type: 'home'}, html = '', hostname = HOST, cookie = '', consent = true, version = 2, url = `https://${hostname}/`, referrer = '', session = new Map()} = {}) {
   const blocked = () => { throw Error('blocked'); };
   const listeners = {};
   const listen = (type, fn) => (listeners[type] ??= []).push(fn);
-  const store = new Map(consent === null ? [] : [['lst-consent', JSON.stringify({analytics: consent, version: 1, date: '2026-11-21'})]]);
+  const store = new Map(consent === null ? [] : [['lst-consent', JSON.stringify({analytics: consent, version, date: '2026-11-21'})]]);
   const elements = parse(html);
   const consentButton = {hidden: true, addEventListener: (type, fn) => { consentButton.click = fn; }};
   let notice = null;
@@ -101,6 +101,9 @@ function open({page = {page_type: 'home'}, html = '', hostname = HOST, cookie = 
     elements,
     cookie: () => window.document.cookie,
     address: () => window.location.href,
+    asked: () => notice !== null,
+    // What reached Meta's pixel, in order, before its own script takes the queue.
+    meta: () => Array.from(window.fbq?.queue ?? [], args => [...args]),
     config: () => ({...calls().find(([command, id]) => command === 'config' && id === ID)?.[2]}),
     // What the visitor did; the view a trip's page reports on loading is read apart, with views().
     events: () => sent().filter(event => event.name !== 'trip_page_view'),
@@ -177,6 +180,41 @@ test('the team link does not stay in the address, so it cannot be passed on by c
   assert.equal(marked.address(), `https://${HOST}/viajes/?nivel=2#mes`);
   assert.equal(open({url: `https://${HOST}/?equipo=0`}).address(), `https://${HOST}/`);
   assert.equal(open({url: `https://${HOST}/?equipo=si`}).address(), `https://${HOST}/?equipo=si`);
+});
+
+// --- Meta's pixel -------------------------------------------------------------------------------
+const PIXEL = '1123353203408084';
+
+test('Meta\'s pixel counts the page view only once the visitor accepts', () => {
+  assert.deepEqual(open().meta(), [['init', PIXEL], ['track', 'PageView']]);
+  assert.deepEqual(open({page: trip}).meta(), [['init', PIXEL], ['track', 'PageView']]);
+  assert.deepEqual(open({consent: false}).meta(), []);
+  const later = open({consent: null});
+  assert.deepEqual(later.meta(), []);
+  later.choose('accept');
+  assert.deepEqual(later.meta(), [['init', PIXEL], ['track', 'PageView']]);
+});
+
+test('withdrawing consent stops Meta, and accepting again resumes it without a second view', () => {
+  const site = open({consent: null});
+  site.choose('accept');
+  site.choose('reject');
+  site.choose('accept');
+  assert.deepEqual(site.meta(), [['init', PIXEL], ['track', 'PageView'], ['consent', 'revoke'], ['consent', 'grant']]);
+});
+
+test('Meta\'s pixel only loads on real visits to the public domain, never for previews or the team', () => {
+  for (const hostname of ['lst-sepia.vercel.app', 'staging.letsurftogether.com', 'localhost']) assert.deepEqual(open({hostname}).meta(), [], hostname);
+  assert.deepEqual(open({cookie: 'lst_analytics_internal=1'}).meta(), []);
+  assert.deepEqual(open({hostname: 'letssurftogether.com'}).meta(), [['init', PIXEL], ['track', 'PageView']]);
+});
+
+test('a choice made before Meta joined is asked again, and loads nothing until then', () => {
+  const site = open({version: 1});
+  assert.equal(site.asked(), true);
+  assert.deepEqual(site.meta(), []);
+  assert.equal(site.config().page_type, undefined);
+  assert.equal(open().asked(), false);
 });
 
 // --- Where the visit came from, kept until the visitor chooses ---------------------------------

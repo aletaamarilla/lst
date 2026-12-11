@@ -1,11 +1,15 @@
-// GA4 for LST's own Data Studio report. Nothing loads from Google until the visitor accepts.
+// GA4 for LST's own Data Studio report, and Meta's pixel for the Instagram and Facebook ads.
+// Nothing loads from Google or Meta until the visitor accepts.
 // No personal data is ever sent: every value below comes from a closed list or a catalogue code.
 (() => {
   const config = window.lstAnalytics;
   if (!config?.id) return;
   const {id, host, page} = config;
+  const META_PIXEL = '1123353203408084';
   const STORE = 'lst-consent';
-  const VERSION = 1; // Of the stored choice, not of the measurement standard.
+  // Of the stored choice, not of the measurement standard. 2: Meta's pixel joined Google Analytics,
+  // so a choice made before it is asked again.
+  const VERSION = 2;
   const storage = {
     get() { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } },
     set(value) { try { localStorage.setItem(STORE, JSON.stringify(value)); } catch { /* Choice lasts this visit only. */ } }
@@ -98,21 +102,39 @@
       gtag('config', id, {...common, ...origin()});
     }
     granted = true;
+    loadMeta();
     // The Google tag GA4 serves for this ID sends its own page view and ignores what this config adds
     // ("ignore duplicate instances of on-page configuration"; pausing that tag stops all measurement).
     // Events keep their parameters, so each page of a trip reports its view once, with the trip.
     if (first && page.destination_slug) send('trip_page_view', {});
   }
+  // Meta's pixel, with the same consent. Only real visits to the public domain reach the ads account:
+  // previews, staging and the team's marked browsers never load it. It reports page views only.
+  function loadMeta() {
+    if (!external) return;
+    if (window.fbq) { window.fbq('consent', 'grant'); return; } // Accepted again after withdrawing: no second view.
+    const fbq = window.fbq = window._fbq = function () {
+      if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments); else fbq.queue.push(arguments);
+    };
+    Object.assign(fbq, {push: fbq, loaded: true, version: '2.0', queue: []});
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.append(script);
+    fbq('init', META_PIXEL);
+    fbq('track', 'PageView');
+  }
   function revoke() {
     granted = false;
     window[`ga-disable-${id}`] = true;
     gtag('consent', 'update', {analytics_storage: 'denied'});
-    // Remove the cookies GA4 may have set on this domain and its parents.
+    window.fbq?.('consent', 'revoke');
+    // Remove the cookies GA4 and Meta may have set on this domain and its parents.
     const host = location.hostname.split('.');
     const domains = host.map((_, i) => host.slice(i).join('.')).filter(d => d.includes('.'));
     for (const cookie of document.cookie.split(';')) {
       const name = cookie.split('=')[0].trim();
-      if (!/^_ga/.test(name)) continue;
+      if (!/^_ga|^_fb[pc]$/.test(name)) continue;
       document.cookie = `${name}=; Max-Age=0; path=/`;
       for (const domain of domains) document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
     }
@@ -221,9 +243,9 @@
     if (notice) { notice.querySelector('button').focus(); return; }
     notice = document.createElement('section');
     notice.className = 'consent-notice';
-    notice.setAttribute('aria-label', 'Cookies de medición');
+    notice.setAttribute('aria-label', 'Cookies de medición y publicidad');
     notice.innerHTML = '<p class="consent-title">¿Nos dejas contar las visitas?</p>'
-      + '<p>Con Google Analytics vemos qué viajes interesan y por dónde llega la gente. Solo se activa si aceptas. <a href="/cookies/">Más información</a></p>'
+      + '<p>Con Google Analytics vemos qué viajes interesan y por dónde llega la gente. Con el píxel de Meta sabemos qué anuncios de Instagram y Facebook te trajeron. Solo se activan si aceptas. <a href="/cookies/">Más información</a></p>'
       + '<div class="consent-actions"><button type="button" class="button consent-choice" data-consent="reject">Rechazar</button>'
       + '<button type="button" class="button consent-choice" data-consent="accept">Aceptar</button></div>';
     notice.addEventListener('click', event => {
