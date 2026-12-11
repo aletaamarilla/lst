@@ -94,6 +94,14 @@ test('bloqueada: no envía, guarda el contacto en la lista', async () => {
   noPersonalData(logs);
 });
 
+test('bloqueada que ya está en la lista: sigue siendo envio, nunca repetido', async () => {
+  const {f, logs, run} = setup({table: {'GET /v3/contacts/ana%40ejemplo.com': {status: 200, json: {listIds: [7], emailBlacklisted: true}}}});
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+  assert.equal(post(f, '/v3/smtp/email'), undefined);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'bloqueada'}]);
+  noPersonalData(logs);
+});
+
 test('Brevo falla al enviar: el contacto se guarda sin lista', async () => {
   const {f, logs, run} = setup({table: {'POST /v3/smtp/email': {status: 402, json: {message: 'x'}}}});
   assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});

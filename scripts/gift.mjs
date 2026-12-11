@@ -55,8 +55,8 @@ export async function deliverGift(body, {env = process.env, fetchImpl = fetch, l
     const repeated = contact.exists && contact.listIds.includes(listId);
     let result = 'enviado';
     let sendFailed = false;
-    if (repeated) result = 'repetido';
-    else if (contact.blocked) result = 'bloqueada';
+    if (contact.blocked) result = 'bloqueada';
+    else if (repeated) result = 'repetido';
     else {
       try {
         await sendGiftEmail({email, nombre, templateId, params: {
