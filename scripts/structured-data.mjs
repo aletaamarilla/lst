@@ -18,7 +18,11 @@ export const organization = Object.freeze({
 
 const DEFAULT_IMAGE = '/assets/og-default.jpg';
 // Pages whose preview should be their own hero photo, cropped to 1200×630.
-const PAGE_IMAGES = {'/': '/assets/og-home.jpg'};
+const PAGE_IMAGES = {
+  '/': '/assets/og-home.jpg',
+  '/grupos-y-empresas/': '/assets/og-grupos-y-empresas.jpg',
+  '/organiza-tu-viaje/': '/assets/og-organiza-tu-viaje.jpg',
+};
 const sections = {
   '/viajes/': 'Viajes', '/niveles/': 'Niveles', '/conocenos/': 'Conócenos', '/preguntas-frecuentes/': 'Preguntas frecuentes',
   '/organiza-tu-viaje/': 'Organiza tu propio viaje', '/grupos-y-empresas/': 'Grupos y empresas',

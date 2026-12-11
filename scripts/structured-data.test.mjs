@@ -32,6 +32,8 @@ test('social tags fill only what is missing and the block is rebuilt idempotentl
   assert.match(socialTags(page, '/preguntas-frecuentes/', site), /og:image" content="https:\/\/www.example.com\/assets\/og-default.jpg"/);
   assert.doesNotMatch(socialTags('<meta property="og:image" content="x">', '/', site), /og-default/);
   assert.match(socialTags(page, '/', site), /og:image" content="https:\/\/www.example.com\/assets\/og-home.jpg"/);
+  assert.match(socialTags(page, '/grupos-y-empresas/', site), /og:image" content="https:\/\/www.example.com\/assets\/og-grupos-y-empresas.jpg"/);
+  assert.match(socialTags(page, '/organiza-tu-viaje/', site), /og:image" content="https:\/\/www.example.com\/assets\/og-organiza-tu-viaje.jpg"/);
   const once = applyStructuredData(page, '/preguntas-frecuentes/', [], site, {public: true});
   assert.equal(applyStructuredData(once, '/preguntas-frecuentes/', [], site, {public: true}), once);
   assert.equal(applyStructuredData(once, '/preguntas-frecuentes/', [], site, {public: false}), page);
