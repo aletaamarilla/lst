@@ -78,3 +78,21 @@ test('crear la carpeta sin id rechaza con BrevoError', async () => {
   });
   await assert.rejects(run(f), e => e instanceof BrevoError && e.status === 201);
 });
+
+test('un 200 ilegible al leer las carpetas rechaza y no crea nada', async () => {
+  const f = fakeFetch({
+    'GET /v3/contacts/attributes': {json: {attributes: ['ULTIMO_REGALO', 'ORIGEN_REGALO', 'NOMBRE_INSTAGRAM'].map(attr)}},
+    [FOLDERS]: {status: 200},
+    'POST /v3/contacts/folders': {status: 201, json: {id: 1}},
+  });
+  await assert.rejects(run(f), e => e instanceof BrevoError);
+  assert.ok(f.calls.every(c => c.method === 'GET'));
+});
+
+test('un 200 ilegible o sin attributes al leer los campos rechaza y no crea nada', async () => {
+  for (const entry of [{status: 200}, {status: 200, json: {}}]) {
+    const f = fakeFetch({'GET /v3/contacts/attributes': entry, 'POST /v3/contacts/attributes/normal/ULTIMO_REGALO': {status: 201}});
+    await assert.rejects(run(f), e => e instanceof BrevoError);
+    assert.ok(f.calls.every(c => c.method === 'GET'));
+  }
+});

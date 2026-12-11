@@ -7,6 +7,7 @@ export class BrevoError extends Error {
 }
 
 // The single place that talks to Brevo. Errors never carry response bodies, emails or keys.
+// A 2xx without readable JSON is an error for GET (a read must not fail open) and "no data" for writes.
 export async function brevoRequest(path, {method = 'GET', body, allow = []} = {}, {apiKey, fetchImpl = fetch}) {
   let response;
   try {
@@ -16,9 +17,21 @@ export async function brevoRequest(path, {method = 'GET', body, allow = []} = {}
   } catch { throw new BrevoError(0, 'No se pudo conectar con Brevo.'); }
   if (!response.ok && !allow.includes(response.status)) throw new BrevoError(response.status, `Brevo HTTP ${response.status}.`);
   if (!response.ok || response.status === 204) return {status: response.status, data: undefined};
-  // Brevo has already acted on a 2xx: an empty or unreadable body means no data, not failure.
   try { return {status: response.status, data: await response.json()}; }
-  catch { return {status: response.status, data: undefined}; }
+  catch {
+    if (method === 'GET') throw new BrevoError(response.status, 'Brevo devolvió una respuesta JSON inválida.');
+    return {status: response.status, data: undefined};
+  }
+}
+
+export const unexpectedAnswer = status => new BrevoError(status, 'Brevo devolvió una respuesta inesperada.');
+
+// One page of a paginated read: {items, count}; the array may be missing only when count is 0.
+export function readPage(data, key, status) {
+  const count = data?.count;
+  const items = data?.[key] ?? (count === 0 ? [] : null);
+  if (!Array.isArray(items) || typeof count !== 'number') throw unexpectedAnswer(status);
+  return {items, count};
 }
 
 export const giftListName = (slug, prefix = '') => `${prefix}Regalo · ${slug}`;
@@ -26,10 +39,11 @@ export const giftListName = (slug, prefix = '') => `${prefix}Regalo · ${slug}`;
 export async function findOrCreateGiftList(slug, {folderId, prefix = ''}, ctx) {
   const name = giftListName(slug, prefix);
   for (let offset = 0, count = Infinity; offset < count; offset += PAGE) {
-    const {data} = await brevoRequest(`/contacts/lists?limit=${PAGE}&offset=${offset}&sort=desc`, {}, ctx);
-    const found = (data?.lists ?? []).find(list => list.name === name);
+    const {status, data} = await brevoRequest(`/contacts/lists?limit=${PAGE}&offset=${offset}&sort=desc`, {}, ctx);
+    const page = readPage(data, 'lists', status);
+    const found = page.items.find(list => list.name === name);
     if (found) return found.id;
-    count = data?.count ?? 0;
+    count = page.count;
   }
   const {status, data} = await brevoRequest('/contacts/lists', {method: 'POST', body: {name, folderId}}, ctx);
   if (typeof data?.id !== 'number') throw new BrevoError(status, 'Brevo no devolvió el identificador de la lista.');
@@ -39,7 +53,8 @@ export async function findOrCreateGiftList(slug, {folderId, prefix = ''}, ctx) {
 export async function readContact(email, ctx) {
   const {status, data} = await brevoRequest(`/contacts/${encodeURIComponent(email)}`, {allow: [404]}, ctx);
   if (status === 404) return {exists: false, listIds: [], blocked: false};
-  return {exists: true, listIds: data?.listIds ?? [], blocked: data?.emailBlacklisted === true};
+  if (!Array.isArray(data?.listIds)) throw unexpectedAnswer(status);
+  return {exists: true, listIds: data.listIds, blocked: data?.emailBlacklisted === true};
 }
 
 export async function saveContact({email, attributes, listId}, ctx) {

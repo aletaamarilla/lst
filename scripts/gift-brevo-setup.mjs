@@ -1,6 +1,6 @@
 // One-off, repeatable: prepares the Brevo account for gifts by email. Node only.
 import {pathToFileURL} from 'node:url';
-import {BrevoError, brevoRequest} from './gift-brevo.mjs';
+import {BrevoError, brevoRequest, readPage, unexpectedAnswer} from './gift-brevo.mjs';
 
 const ATTRIBUTES = ['ULTIMO_REGALO', 'ORIGEN_REGALO', 'NOMBRE_INSTAGRAM'];
 const FOLDER_NAME = 'Regalos';
@@ -11,10 +11,11 @@ const createAttribute = (name, ctx) =>
 
 async function findFolder(ctx) {
   for (let offset = 0, count = Infinity; offset < count; offset += PAGE) {
-    const {data} = await brevoRequest(`/contacts/folders?limit=${PAGE}&offset=${offset}`, {}, ctx);
-    const found = (data?.folders ?? []).find(folder => folder.name === FOLDER_NAME);
+    const {status, data} = await brevoRequest(`/contacts/folders?limit=${PAGE}&offset=${offset}`, {}, ctx);
+    const page = readPage(data, 'folders', status);
+    const found = page.items.find(folder => folder.name === FOLDER_NAME);
     if (found) return found.id;
-    count = data?.count ?? 0;
+    count = page.count;
   }
   return null;
 }
@@ -22,8 +23,9 @@ async function findFolder(ctx) {
 export async function setupBrevoForGifts({apiKey, fetchImpl = fetch}) {
   const ctx = {apiKey, fetchImpl};
   const created = [];
-  const {data} = await brevoRequest('/contacts/attributes', {}, ctx);
-  const present = new Set((data?.attributes ?? []).map(attribute => attribute.name));
+  const {status, data} = await brevoRequest('/contacts/attributes', {}, ctx);
+  if (!Array.isArray(data?.attributes)) throw unexpectedAnswer(status);
+  const present = new Set(data.attributes.map(attribute => attribute.name));
   for (const name of ATTRIBUTES) {
     if (present.has(name)) continue;
     await createAttribute(name, ctx);

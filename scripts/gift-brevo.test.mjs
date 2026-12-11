@@ -49,7 +49,7 @@ test('readContact lee listas y bloqueo con GET y el email codificado', async () 
 });
 
 test('readContact: un contacto sin bloqueo ni listas', async () => {
-  const f = fakeFetch({'GET /v3/contacts/a%40b.es': {status: 200, json: {}}});
+  const f = fakeFetch({'GET /v3/contacts/a%40b.es': {status: 200, json: {listIds: []}}});
   assert.deepEqual(await readContact('a@b.es', ctxFor(f)), {exists: true, listIds: [], blocked: false});
 });
 
@@ -138,4 +138,27 @@ test('findOrCreateGiftList rechaza con BrevoError si crear no devuelve id', asyn
     'POST /v3/contacts/lists': {status: 201},
   });
   await assert.rejects(findOrCreateGiftList('guia', {folderId: 1}, ctxFor(f)), e => e instanceof BrevoError && e.status === 201);
+});
+
+test('una página de listas ilegible o sin forma rechaza y no crea nada', async () => {
+  for (const entry of [{status: 200}, {status: 200, json: {}}, {status: 200, json: {lists: [], count: 'x'}}]) {
+    const f = fakeFetch({'GET /v3/contacts/lists?limit=50&offset=0&sort=desc': entry, 'POST /v3/contacts/lists': {status: 201, json: {id: 1}}});
+    await assert.rejects(findOrCreateGiftList('guia', {folderId: 1}, ctxFor(f)), e => e instanceof BrevoError);
+    assert.ok(f.calls.every(c => c.method === 'GET'));
+  }
+});
+
+test('un contacto con cuerpo ilegible o sin listIds rechaza', async () => {
+  for (const entry of [{status: 200}, {status: 200, json: {emailBlacklisted: true}}]) {
+    const f = fakeFetch({'GET /v3/contacts/a%40b.es': entry});
+    await assert.rejects(readContact('a@b.es', ctxFor(f)), e => e instanceof BrevoError);
+  }
+});
+
+test('una cuenta sin listas que omite el array con count 0 es válida', async () => {
+  const f = fakeFetch({
+    'GET /v3/contacts/lists?limit=50&offset=0&sort=desc': {status: 200, json: {count: 0}},
+    'POST /v3/contacts/lists': {status: 201, json: {id: 2}},
+  });
+  assert.equal(await findOrCreateGiftList('guia', {folderId: 1}, ctxFor(f)), 2);
 });
