@@ -103,7 +103,8 @@ function open({page = {page_type: 'home'}, html = '', hostname = HOST, cookie = 
     address: () => window.location.href,
     asked: () => notice !== null,
     // What reached Meta's pixel, in order, before its own script takes the queue.
-    meta: () => Array.from(window.fbq?.queue ?? [], args => [...args]),
+    // Copied through JSON: the parameters are objects of another realm.
+    meta: () => JSON.parse(JSON.stringify(Array.from(window.fbq?.queue ?? [], args => [...args]))),
     config: () => ({...calls().find(([command, id]) => command === 'config' && id === ID)?.[2]}),
     // What the visitor did; the view a trip's page reports on loading is read apart, with views().
     events: () => sent().filter(event => event.name !== 'trip_page_view'),
@@ -187,7 +188,6 @@ const PIXEL = '1123353203408084';
 
 test('Meta\'s pixel counts the page view only once the visitor accepts', () => {
   assert.deepEqual(open().meta(), [['init', PIXEL], ['track', 'PageView']]);
-  assert.deepEqual(open({page: trip}).meta(), [['init', PIXEL], ['track', 'PageView']]);
   assert.deepEqual(open({consent: false}).meta(), []);
   const later = open({consent: null});
   assert.deepEqual(later.meta(), []);
@@ -207,6 +207,52 @@ test('Meta\'s pixel only loads on real visits to the public domain, never for pr
   for (const hostname of ['lst-sepia.vercel.app', 'staging.letsurftogether.com', 'localhost']) assert.deepEqual(open({hostname}).meta(), [], hostname);
   assert.deepEqual(open({cookie: 'lst_analytics_internal=1'}).meta(), []);
   assert.deepEqual(open({hostname: 'letssurftogether.com'}).meta(), [['init', PIXEL], ['track', 'PageView']]);
+});
+
+const MAL = {content_ids: ['maldivas'], content_name: 'maldivas'};
+
+test('opening a trip\'s page is a ViewContent for Meta, with the trip; other pages, the form included, are not', () => {
+  assert.deepEqual(open({page: trip}).meta(), [['init', PIXEL], ['track', 'PageView'], ['track', 'ViewContent', MAL]]);
+  for (const page of [{page_type: 'registration', destination_slug: 'maldivas'}, {page_type: 'catalog'}, {page_type: 'trip_unavailable'}])
+    assert.deepEqual(open({page}).meta().filter(([, name]) => name === 'ViewContent'), [], page.page_type);
+  const later = open({page: trip, consent: null});
+  later.choose('accept');
+  later.choose('reject');
+  later.choose('accept');
+  assert.deepEqual(later.meta().filter(([, name]) => name === 'ViewContent').length, 1);
+});
+
+test('every WhatsApp button is a Contact for Meta, with the trip when there is one; other buttons are not', () => {
+  const tripPage = open({page: trip});
+  tripPage.click(el('a', {'data-whatsapp': 'viaje', class: 'reserve-whatsapp'}));
+  tripPage.click(el('a', {'data-registration': '', class: 'trip-registration'}));
+  tripPage.click(el('a', {href: 'https://www.instagram.com/letsurftogether/'}));
+  assert.deepEqual(tripPage.meta().slice(3), [['track', 'Contact', MAL]]);
+  const home = open();
+  home.click(el('a', {'data-whatsapp': 'orientacion', class: 'lst-nav-contact'}));
+  assert.deepEqual(home.meta().slice(2), [['track', 'Contact', {}]]);
+});
+
+test('an accepted registration is a Lead for Meta, with the trip and no personal data', () => {
+  const form = open({page: {page_type: 'registration', destination_slug: 'maldivas'}});
+  form.dispatch('lst:registration-step', {step: 3});
+  form.dispatch('lst:registration-failed', {status: 400, fields: true});
+  form.dispatch('lst:registration-accepted', {start: '2027-03-21', email: 'x@example.com'});
+  assert.deepEqual(form.meta().slice(2), [['track', 'Lead', MAL]]);
+});
+
+test('Meta hears nothing without consent, after withdrawing it, or outside the public domain', () => {
+  const act = site => {
+    site.click(el('a', {'data-whatsapp': 'viaje', class: 'reserve-whatsapp'}));
+    site.dispatch('lst:registration-accepted', {start: '2027-03-21'});
+    return site;
+  };
+  assert.deepEqual(act(open({page: trip, consent: false})).meta(), []);
+  assert.deepEqual(act(open({page: trip, consent: null})).meta(), []);
+  assert.deepEqual(act(open({page: trip, hostname: 'staging.letsurftogether.com'})).meta(), []);
+  const withdrawn = open({page: trip});
+  withdrawn.choose('reject');
+  assert.deepEqual(act(withdrawn).meta().map(([, name]) => name).slice(3), ['revoke']);
 });
 
 test('a choice made before Meta joined is asked again, and loads nothing until then', () => {

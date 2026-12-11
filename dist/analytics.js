@@ -109,7 +109,9 @@
     if (first && page.destination_slug) send('trip_page_view', {});
   }
   // Meta's pixel, with the same consent. Only real visits to the public domain reach the ads account:
-  // previews, staging and the team's marked browsers never load it. It reports page views only.
+  // previews, staging and the team's marked browsers never load it. Besides the page view it reports
+  // three of Meta's standard events, with the trip's code and nothing else: ViewContent when a trip's
+  // page opens, Contact on any WhatsApp button and Lead when a registration is accepted.
   function loadMeta() {
     if (!external) return;
     if (window.fbq) { window.fbq('consent', 'grant'); return; } // Accepted again after withdrawing: no second view.
@@ -123,6 +125,13 @@
     document.head.append(script);
     fbq('init', META_PIXEL);
     fbq('track', 'PageView');
+    if (page.page_type === 'trip') meta('ViewContent', {});
+  }
+  function meta(name, params) {
+    if (granted && external && window.fbq) {
+      const trip = page.destination_slug ? {content_ids: [page.destination_slug], content_name: page.destination_slug} : {};
+      window.fbq('track', name, {...trip, ...params});
+    }
   }
   function revoke() {
     granted = false;
@@ -172,7 +181,7 @@
     const element = event.target.closest('a[data-whatsapp], a[data-registration], [data-open-dates], a.dossier-link');
     if (!element) return;
     const cta_location = locate(element);
-    if (element.matches('a[data-whatsapp]')) send('whatsapp_click', {cta_location});
+    if (element.matches('a[data-whatsapp]')) { send('whatsapp_click', {cta_location}); meta('Contact', {}); }
     else if (!page.destination_slug) return; // Registration, dates and PDF only exist on a trip.
     else if (element.matches('a[data-registration]')) send('registration_click', {cta_location});
     else if (element.matches('[data-open-dates]')) send('dates_open', {cta_location});
@@ -194,6 +203,7 @@
     const start = event.detail?.start;
     const dated = typeof start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(start);
     send('generate_lead', dated ? {trip_id: `${page.destination_slug}-${start}`} : {}); // GA4's own name for a request received.
+    meta('Lead', {});
   });
   // A closed list of error categories. The form reports facts (HTTP status, whether
   // Brevo pointed at fields, the error type); messages and field contents never get here.
