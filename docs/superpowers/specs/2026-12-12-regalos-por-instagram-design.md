@@ -120,7 +120,9 @@ queda en el registro. Toda la petición tiene un plazo de 8 segundos; pasado ese
 `motivo: "envio"`.
 
 Respuesta: siempre 200 con JSON cuando la clave es válida, porque ManyChat no puede leer el
-cuerpo de una respuesta que no sea 200.
+cuerpo de una respuesta que no sea 200. Toda respuesta 200 incluye siempre las cinco claves
+`ok`, `enviado`, `motivo`, `titulo` y `enlace`, vacías (`false` o `""`) cuando no aplican, para que la
+herramienta de chat sobrescriba sus campos en cada petición.
 
 ```json
 {"ok": true, "enviado": true, "titulo": "Guía para el take-off", "enlace": "https://www.letsurftogether.com/descargas/guia-takeoff.pdf"}

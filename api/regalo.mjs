@@ -13,6 +13,9 @@ function authorized(request, secret) {
   return timingSafeEqual(sha256(request.headers.get('authorization') ?? ''), sha256(`Bearer ${secret}`));
 }
 
+// Every 200 answer carries the same five keys, so the chat tool overwrites its fields on every request.
+const withAllKeys = result => ({ok: false, enviado: false, motivo: '', titulo: '', enlace: '', ...result});
+
 export async function handle(request, {env = process.env, fetchImpl = fetch, log = entry => console.log(JSON.stringify(entry)), deadlineMs = 8000} = {}) {
   if (request.method !== 'POST') return reply(405, {ok: false});
   if (!authorized(request, env.REGALOS_SECRET)) return reply(401, {ok: false});
@@ -24,7 +27,7 @@ export async function handle(request, {env = process.env, fetchImpl = fetch, log
   }
   if (body === null) {
     log({resultado: 'peticion'});
-    return reply(200, {ok: false, motivo: 'peticion'});
+    return reply(200, withAllKeys({ok: false, motivo: 'peticion'}));
   }
 
   let timer;
@@ -33,9 +36,9 @@ export async function handle(request, {env = process.env, fetchImpl = fetch, log
     const result = await Promise.race([deliverGift(body, {env, fetchImpl, log}), expired]);
     if (result === null) {
       log({resultado: 'plazo'});
-      return reply(200, {ok: false, motivo: 'envio'});
+      return reply(200, withAllKeys({ok: false, motivo: 'envio'}));
     }
-    return reply(200, result);
+    return reply(200, withAllKeys(result));
   } finally {
     clearTimeout(timer);
   }

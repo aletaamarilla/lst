@@ -52,14 +52,14 @@ Un regalo es un PDF o un enlace (por ejemplo, un grupo de WhatsApp) que mandamos
 
 ### 1. Crear un regalo en Studio
 
-1. En Studio, abre **Regalo** en el menú de la izquierda y pulsa el botón de crear uno nuevo.
+1. En Studio, crea un documento nuevo de tipo **Regalo**.
 2. Rellena los campos:
    - **Nombre del regalo:** es el título del email. Ejemplo: «Guía para el take-off».
    - **Identificador:** la palabra que ManyChat enviará para este regalo, en minúsculas, sin acentos ni espacios (se admiten números y guiones). Ejemplo: `guia`. Máximo 40 caracteres. **No lo cambies después de publicarlo.**
    - **Asunto del email:** lo que verá la persona en su bandeja de entrada.
    - **Texto del email:** dos o tres frases. El saludo y el botón se añaden solos.
    - **Texto del botón:** por ejemplo «Descargar la guía» o «Entrar al grupo».
-   - **Enlace del regalo:** si es un PDF, súbelo como se explica en el paso 3 «Sustituir el PDF» de esta guía (bucket `lst-descargas`) y pega aquí su dirección, que empieza por `https://descargas.letsurftogether.com/`. Si es un grupo de WhatsApp, pega el enlace de invitación. Debe empezar por `https://`.
+   - **Enlace del regalo:** si es un PDF, súbelo como se explica en el paso 3 «Sustituir el PDF» de esta guía (bucket `lst-descargas`) y pega aquí su dirección: debe ser `https://descargas.letsurftogether.com/` seguido del nombre del archivo y terminar en `.pdf` (Studio no la acepta si no). Si es un grupo de WhatsApp, pega el enlace de invitación. Debe empezar por `https://`.
    - **Foto (opcional):** si no pones ninguna, el email lleva la foto general de LST.
 3. Pulsa **Publicar**. Hasta que no esté publicada, la ficha no entrega nada. No hace falta esperar a ningún despliegue de la web: el regalo funciona en cuanto publicas.
 
@@ -74,7 +74,8 @@ Crea un flujo nuevo llamado **Entregar regalo** con estos pasos, en este orden:
 1. **Mensaje con botón.** Escribe un mensaje de bienvenida, por ejemplo «¡Hola! Te mando el regalo por email», con un botón «Quiero mi regalo».
 2. **Pedir el email.** Añade una pregunta que pida el email y guarda la respuesta en el campo de email de ManyChat.
 3. **Pregunta de novedades.** Escribe «¿Quieres que te avisemos de los próximos viajes?» con dos botones, «Sí» y «No». El botón «Sí» guarda `sí` en el campo `novedades`; el botón «No» guarda `no`.
-4. **External Request.** Añade un paso «External Request» y rellénalo así:
+4. **Vaciar los campos de la respuesta.** Añade una acción que vacíe los campos de usuario `ok`, `enviado`, `motivo` y `enlace` (los que rellena el paso 6). Así no queda la respuesta de una vez anterior.
+5. **External Request.** Añade un paso «External Request» y rellénalo así:
    - **Método:** `POST`.
    - **URL:** `https://www.letsurftogether.com/api/regalo/` (con la barra del final).
    - **Cabecera** (header): nombre `Authorization`, valor `Bearer ` (con un espacio después) seguido de la clave que te hemos dado. Esa clave no se comparte con nadie ni se pega en ningún otro sitio.
@@ -90,12 +91,14 @@ Crea un flujo nuevo llamado **Entregar regalo** con estos pasos, en este orden:
      - `<campo regalo>`: el campo `regalo` que has creado.
      - `<campo novedades>`: el campo `novedades` que has creado.
      - `"origen": "instagram"` se queda como está, escrito exactamente así.
-5. **Guardar la respuesta.** En la pestaña de respuesta del paso, asigna estas cuatro partes de la respuesta a campos de usuario de ManyChat (créalos si no existen): `ok`, `enviado`, `motivo` y `enlace`. Ponles nombres claros, por ejemplo con esos mismos nombres.
-6. **Las cuatro salidas.** Añade una condición con estas cuatro ramas, comprobadas en este orden:
-   - Si `enviado` es verdadero: mensaje «Te lo acabo de mandar. Mira también en spam.»
-   - Si `enviado` es falso: mensaje «Ya te lo mandé a ese email. Aquí lo tienes otra vez:» seguido del enlace (el campo `enlace`).
-   - Si `motivo` es `email`: mensaje «Ese email no parece correcto. ¿Me lo escribes otra vez?» y vuelve al paso 2 para pedirlo de nuevo.
-   - Cualquier otro caso: si el campo `enlace` tiene contenido, entrégalo en el chat con un mensaje con ese enlace; si está vacío, escribe «Algo ha fallado. Escríbenos y te lo mandamos.»
+6. **Guardar la respuesta.** En la pestaña de respuesta del paso, asigna estas cuatro partes de la respuesta a campos de usuario de ManyChat (créalos si no existen): `ok`, `enviado`, `motivo` y `enlace`. Ponles nombres claros, por ejemplo con esos mismos nombres.
+7. **Las cuatro salidas.** Añade una condición con estas cuatro ramas, que ManyChat comprueba en este orden:
+   1. `ok` es verdadero y `enviado` es verdadero: mensaje «Te lo acabo de mandar. Mira también en spam.»
+   2. `ok` es verdadero y `enviado` es falso: mensaje «Ya te lo mandé a ese email. Aquí lo tienes otra vez:» seguido del enlace (el campo `enlace`).
+   3. `motivo` es `email`: mensaje «Ese email no parece correcto. ¿Me lo escribes otra vez?» y vuelve al paso 2 para pedirlo de nuevo.
+   4. Cualquier otro caso: si `enlace` no está vacío, entrégalo en el chat con un mensaje con ese enlace; si está vacío, escribe «Algo ha fallado. Escríbenos y te lo mandamos.»
+
+   Si todas tus pruebas acaban en «Algo ha fallado», comprueba que la cabecera tiene la clave exactamente como te la dimos, con `Bearer ` delante.
 
 Cuando el flujo funcione, actívalo y no lo toques más: todos los regalos pasan por aquí.
 

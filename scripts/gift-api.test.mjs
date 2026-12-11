@@ -38,7 +38,7 @@ test('cuerpo que no es JSON, o demasiado grande: 200 con motivo peticion', async
     const logs = [];
     const res = await handle(req({body}), {env: {REGALOS_SECRET: 's3'}, fetchImpl: fakeFetch({}), log: e => logs.push(e)});
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), {ok: false, motivo: 'peticion'});
+    assert.deepEqual(await res.json(), {ok: false, enviado: false, motivo: 'peticion', titulo: '', enlace: ''});
     assert.equal(res.headers.get('cache-control'), 'no-store');
     assert.deepEqual(logs, [{resultado: 'peticion'}]);
   }
@@ -48,7 +48,7 @@ test('el límite se mide en bytes, no en caracteres', async () => {
   const body = JSON.stringify({relleno: 'ñ'.repeat(2100)});
   assert.ok(body.length < 4096 && Buffer.byteLength(body) > 4096);
   const res = await handle(req({body}), {env: {REGALOS_SECRET: 's3'}, fetchImpl: fakeFetch({}), log() {}});
-  assert.deepEqual(await res.json(), {ok: false, motivo: 'peticion'});
+  assert.deepEqual(await res.json(), {ok: false, enviado: false, motivo: 'peticion', titulo: '', enlace: ''});
 });
 
 test('si Sanity no responde a tiempo, contesta dentro del plazo', async () => {
@@ -56,7 +56,7 @@ test('si Sanity no responde a tiempo, contesta dentro del plazo', async () => {
   const logs = [];
   const res = await handle(req(), {env: {REGALOS_SECRET: 's3', SANITY_READ_TOKEN: 't'}, fetchImpl: never, log: e => logs.push(e), deadlineMs: 20});
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), {ok: false, motivo: 'envio'});
+  assert.deepEqual(await res.json(), {ok: false, enviado: false, motivo: 'envio', titulo: '', enlace: ''});
   assert.deepEqual(logs, [{resultado: 'plazo'}]);
 });
 
@@ -73,7 +73,31 @@ test('un envío completo contesta 200 con el JSON, sin caché', async () => {
   const env = {REGALOS_SECRET: 's3', BREVO_API_KEY: 'k', BREVO_REGALO_TEMPLATE_ID: '9', BREVO_REGALOS_FOLDER_ID: '12', SANITY_READ_TOKEN: 't', VERCEL_ENV: 'production'};
   const res = await handle(req(), {env, fetchImpl: f, log() {}});
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), {ok: true, enviado: true, titulo: 'Guía para el take-off', enlace: 'https://www.letsurftogether.com/descargas/guia-takeoff.pdf'});
+  assert.deepEqual(await res.json(), {ok: true, enviado: true, motivo: '', titulo: 'Guía para el take-off', enlace: 'https://www.letsurftogether.com/descargas/guia-takeoff.pdf'});
   assert.equal(res.headers.get('cache-control'), 'no-store');
   assert.equal(res.headers.get('content-type'), JSON_TYPE);
+});
+
+test('toda respuesta 200 lleva siempre las mismas cinco claves', async () => {
+  const PDF = 'https://descargas.letsurftogether.com/guia-takeoff.pdf';
+  const gift = {title: 'Guía', subject: 'Tu guía', body: 'Aquí.', buttonLabel: 'Descargar', url: PDF, image: null};
+  const env = {REGALOS_SECRET: 's3', BREVO_API_KEY: 'k', BREVO_REGALO_TEMPLATE_ID: '9', BREVO_REGALOS_FOLDER_ID: '12', SANITY_READ_TOKEN: 't', VERCEL_ENV: 'production'};
+  const routes = (result, contact) => ({
+    'GET /v2025-02-19/data/query/production': {status: 200, json: {result}},
+    'GET /v3/contacts/lists': {status: 200, json: {count: 1, lists: [{id: 7, name: 'Regalo · guia'}]}},
+    'GET /v3/contacts/a%40b.es': contact,
+    'POST /v3/contacts': {status: 204}, 'POST /v3/events': {status: 204}, 'POST /v3/smtp/email': {status: 201, json: {messageId: 'x'}},
+  });
+  const missing = {status: 404, json: {code: 'document_not_found'}};
+  const known = {status: 200, json: {email: 'a@b.es', emailBlacklisted: false, listIds: [7], attributes: {}}};
+  const cases = [
+    [req(), routes([gift], missing)],
+    [req(), routes([gift], known)],
+    [req(), routes([], missing)],
+    [req({body: 'hola'}), routes([gift], missing)],
+  ];
+  for (const [request, responses] of cases) {
+    const body = await (await handle(request, {env, fetchImpl: fakeFetch(responses), log() {}})).json();
+    assert.deepEqual(Object.keys(body).sort(), ['enlace', 'enviado', 'motivo', 'ok', 'titulo']);
+  }
 });
