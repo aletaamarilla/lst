@@ -241,6 +241,18 @@ test('an accepted registration is a Lead for Meta, with the trip and no personal
   assert.deepEqual(form.meta().slice(2), [['track', 'Lead', MAL]]);
 });
 
+test('a custom-trip request is a Lead for Meta, told apart by the page it comes from', () => {
+  for (const page_type of ['custom_groups', 'custom_creators']) {
+    const site = open({page: {page_type}});
+    site.dispatch('lst:custom-trip-failed', {status: 500});
+    site.dispatch('lst:custom-trip-accepted');
+    assert.deepEqual(site.meta().slice(2), [['track', 'Lead', {content_category: page_type}]], page_type);
+  }
+  const home = open();
+  home.dispatch('lst:custom-trip-accepted');
+  assert.deepEqual(home.meta().slice(2), []);
+});
+
 test('Meta hears nothing without consent, after withdrawing it, or outside the public domain', () => {
   const act = site => {
     site.click(el('a', {'data-whatsapp': 'viaje', class: 'reserve-whatsapp'}));

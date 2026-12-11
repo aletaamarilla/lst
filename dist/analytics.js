@@ -111,7 +111,7 @@
   // Meta's pixel, with the same consent. Only real visits to the public domain reach the ads account:
   // previews, staging and the team's marked browsers never load it. Besides the page view it reports
   // three of Meta's standard events, with the trip's code and nothing else: ViewContent when a trip's
-  // page opens, Contact on any WhatsApp button and Lead when a registration is accepted.
+  // page opens, Contact on any WhatsApp button and Lead when a registration or a custom-trip request is accepted.
   function loadMeta() {
     if (!external) return;
     if (window.fbq) { window.fbq('consent', 'grant'); return; } // Accepted again after withdrawing: no second view.
@@ -234,7 +234,9 @@
   // A custom-trip request (groups, creators) is a lead too: page_type says which, and it has no trip_id.
   const CUSTOM = ['custom_groups', 'custom_creators'];
   document.addEventListener('lst:custom-trip-accepted', () => {
-    if (CUSTOM.includes(page.page_type)) send('generate_lead', {});
+    if (!CUSTOM.includes(page.page_type)) return;
+    send('generate_lead', {});
+    meta('Lead', {content_category: page.page_type}); // A group or a creator asking for a trip of their own.
   });
   document.addEventListener('lst:custom-trip-failed', event => {
     if (CUSTOM.includes(page.page_type)) reportFailure(event.detail ?? {});
