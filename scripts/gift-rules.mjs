@@ -31,9 +31,11 @@ const clean = text => text.replace(/[\u0000-\u001f\u007f-\u009f<>]/g, ' ').repla
 const YES = new Set(['true', 'si', 'sí', '1']);
 
 export function parseGiftRequest(body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || !Object.hasOwn(GIFT_ORIGINS, body.origen))
+  if (!body || typeof body !== 'object' || Array.isArray(body) || typeof body.origen !== 'string' || !Object.hasOwn(GIFT_ORIGINS, body.origen))
     return {ok: false, motivo: 'peticion'};
-  if (typeof body.regalo !== 'string' || giftSlugProblem(body.regalo)) return {ok: false, motivo: 'regalo'};
+  // Typed by hand in the chat tool: "GUIA" or "guia " still names the gift.
+  const regalo = typeof body.regalo === 'string' ? body.regalo.trim().toLowerCase() : null;
+  if (giftSlugProblem(regalo)) return {ok: false, motivo: 'regalo'};
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return {ok: false, motivo: 'email'};
   const handle = typeof body.instagram === 'string' ? body.instagram.trim().replace(/^@/, '') : '';
@@ -42,8 +44,15 @@ export function parseGiftRequest(body) {
     email,
     nombre: typeof body.nombre === 'string' ? clean(body.nombre).slice(0, 80).trim() : '',
     instagram: /^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle : '',
-    regalo: body.regalo,
+    regalo,
     origen: body.origen,
     novedades,
   }};
+}
+
+// The display name is chosen by a stranger: greet with it only when it looks like a name.
+const NAME = /^\p{L}[\p{L}\p{M}'’ -]{0,39}$/u;
+export function greetingName(nombre) {
+  const name = typeof nombre === 'string' ? nombre.trim() : '';
+  return NAME.test(name) ? name : '';
 }

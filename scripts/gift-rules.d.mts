@@ -7,3 +7,4 @@ export type GiftRequest = {email: string; nombre: string; instagram: string; reg
 export function parseGiftRequest(body: unknown):
   | {ok: true; value: GiftRequest}
   | {ok: false; motivo: 'email' | 'regalo' | 'peticion'};
+export function greetingName(nombre: unknown): string;

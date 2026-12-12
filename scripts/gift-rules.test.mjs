@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {giftSlugProblem, giftUrlProblem, giftHref, parseGiftRequest} from './gift-rules.mjs';
+import {giftSlugProblem, giftUrlProblem, giftHref, parseGiftRequest, greetingName} from './gift-rules.mjs';
 
 test('slug', () => {
   assert.equal(giftSlugProblem('guia'), '');
@@ -38,4 +38,19 @@ test('motivos de rechazo', () => {
   assert.deepEqual(parseGiftRequest({...base, regalo: 'Guía'}), {ok: false, motivo: 'regalo'});
   assert.deepEqual(parseGiftRequest({...base, origen: 'web'}), {ok: false, motivo: 'peticion'});
   for (const body of [null, 'x', [], 3]) assert.deepEqual(parseGiftRequest(body), {ok: false, motivo: 'peticion'});
+});
+test('origen tiene que ser texto: una lista no pasa', () => {
+  const base = {email: 'a@b.es', regalo: 'guia'};
+  for (const origen of [['instagram'], {toString: () => 'instagram'}, null]) assert.deepEqual(parseGiftRequest({...base, origen}), {ok: false, motivo: 'peticion'});
+});
+test('regalo se normaliza: espacios y mayúsculas del campo del chat', () => {
+  const base = {email: 'a@b.es', origen: 'instagram'};
+  for (const regalo of ['GUIA', ' guia ', 'Guia\t']) assert.equal(parseGiftRequest({...base, regalo}).value.regalo, 'guia');
+  for (const regalo of [['guia'], 3, null]) assert.deepEqual(parseGiftRequest({...base, regalo}), {ok: false, motivo: 'regalo'});
+});
+test('greetingName: solo saluda con algo que parece un nombre', () => {
+  for (const name of ['María José', 'Ane', 'O’Neill', "D'Angelo", 'Jean-Luc', 'Zoë', 'x'.repeat(40)]) assert.equal(greetingName(name), name);
+  assert.equal(greetingName('  Ana  '), 'Ana');
+  for (const bad of ['Gana 500€ en www.sitio-malo.example/promo ahora', 'Ana2', 'ana.surf', 'a/b', 'ana@b', '🏄‍♀️', '🏄 Ana', 'x'.repeat(41), '', '-Ana', null, undefined, 3])
+    assert.equal(greetingName(bad), '', String(bad));
 });

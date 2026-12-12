@@ -1,7 +1,8 @@
 // Node only. Delivers a gift requested from a chat tool: reads its page, emails it, keeps the contact.
 // Send first, save after: nobody is told "already sent" when nothing went out.
-import {GIFT_SITE, GIFT_ORIGINS, giftSlugProblem, giftUrlProblem, giftHref, parseGiftRequest} from './gift-rules.mjs';
-import {findOrCreateGiftList, readContact, saveContact, trackGiftEvent, sendGiftEmail} from './gift-brevo.mjs';
+// The clock lives here: every request of a delivery shares one deadline, and once it passes nothing new starts.
+import {GIFT_SITE, GIFT_ORIGINS, giftSlugProblem, giftUrlProblem, giftHref, parseGiftRequest, greetingName} from './gift-rules.mjs';
+import {BrevoError, findOrCreateGiftList, readContact, saveContact, trackGiftEvent, sendGiftEmail} from './gift-brevo.mjs';
 import {querySanity} from './sanity.mjs';
 
 const QUERY = '*[_type == "gift" && slug.current == $slug][0...2]{title, subject, body, buttonLabel, url, "image": image.asset->url}';
@@ -17,70 +18,124 @@ export async function readGift(slug, {env = process.env, fetchImpl = fetch} = {}
 // Positive integer or null.
 const integer = value => (/^[1-9]\d*$/.test(String(value ?? '').trim()) ? Number(value) : null);
 
+const SEND_MS = 3000; // the email is not started with less time left than this
+const EVENT_MS = 1000; // nor the event
+
+// A log that throws never changes the answer.
+export const safeLog = log => entry => { try { log(entry); } catch { /* the answer matters more than the log */ } };
+
 // Only values the request validation accepts reach the log; anything else is left out.
 function safeLogFields(body) {
   const fields = {};
   if (typeof body?.regalo === 'string' && !giftSlugProblem(body.regalo)) fields.regalo = body.regalo;
-  if (body && Object.hasOwn(GIFT_ORIGINS, body.origen)) fields.origen = body.origen;
+  if (typeof body?.origen === 'string' && Object.hasOwn(GIFT_ORIGINS, body.origen)) fields.origen = body.origen;
   return fields;
 }
 
-export async function deliverGift(body, {env = process.env, fetchImpl = fetch, log = () => {}} = {}) {
+// fetchImpl bounded by the deadline. It rejects as soon as the deadline passes, even when the fetch ignores
+// its signal (whose late result is then ignored), and the fetch gets a signal that also aborts then, or when
+// the delivery ends. After the deadline no request starts.
+function deadlineFetch(fetchImpl, deadline, now) {
+  const stop = new AbortController();
+  const clock = {expired: false, left: () => deadline - now(), stop: () => stop.abort()};
+  const expire = () => { clock.expired = true; stop.abort(); return Error('Plazo agotado.'); };
+  clock.fetch = (input, options = {}) => {
+    if (clock.expired || clock.left() <= 0) return Promise.reject(expire());
+    const signal = options.signal ? AbortSignal.any([options.signal, stop.signal]) : stop.signal;
+    let pending;
+    try { pending = Promise.resolve(fetchImpl(input, {...options, signal})); } catch (error) { return Promise.reject(error); }
+    pending.catch(() => {});
+    // Measured once the request has started, so the time it took to start counts too.
+    let timer;
+    const expired = new Promise((_, reject) => { timer = setTimeout(() => reject(expire()), Math.max(0, clock.left())); });
+    return Promise.race([pending, expired]).finally(() => clearTimeout(timer));
+  };
+  return clock;
+}
+
+const statusOf = error => (error instanceof BrevoError ? error.status : undefined);
+
+export async function deliverGift(body, {env = process.env, fetchImpl = fetch, log = console.log, budgetMs = 7000, now = Date.now} = {}) {
+  const write = safeLog(log);
   const parsed = parseGiftRequest(body);
   if (!parsed.ok) {
-    log({...safeLogFields(body), resultado: parsed.motivo});
+    write({...safeLogFields(body), resultado: parsed.motivo});
     return {ok: false, motivo: parsed.motivo};
   }
   const {email, nombre, instagram, regalo, origen, novedades} = parsed.value;
-  const done = (resultado, response) => { log({regalo, origen, resultado}); return response; };
+  const clock = deadlineFetch(fetchImpl, now() + budgetMs, now);
+  // paso: where it happened; estado: Brevo's HTTP status (0 for network or deadline), absent when there is none.
+  const note = (resultado, paso, estado) =>
+    write({regalo, origen, resultado, ...(paso ? {paso} : {}), ...(estado === undefined ? {} : {estado})});
   let gift = null;
+  let step = 'ficha';
+  const info = () => (gift ? {titulo: gift.title, enlace: giftHref(gift.url)} : {});
+  const failed = (error, resultado = clock.expired ? 'plazo' : 'envio') => {
+    note(resultado, step, statusOf(error));
+    return {ok: false, motivo: 'envio', ...info()};
+  };
   try {
-    try { gift = await readGift(regalo, {env, fetchImpl}); }
-    catch { return done('envio', {ok: false, motivo: 'envio'}); }
-    if (!gift) return done('regalo', {ok: false, motivo: 'regalo'});
-    const info = {titulo: gift.title, enlace: giftHref(gift.url)};
-    const failed = () => done('envio', {ok: false, motivo: 'envio', ...info});
+    try { gift = await readGift(regalo, {env, fetchImpl: clock.fetch}); }
+    catch (error) { return failed(error); }
+    if (!gift) { note('regalo'); return {ok: false, motivo: 'regalo'}; }
 
+    step = 'config';
     const templateId = integer(env.BREVO_REGALO_TEMPLATE_ID);
     const folderId = integer(env.BREVO_REGALOS_FOLDER_ID);
     if (!env.BREVO_API_KEY || !templateId || !folderId) return failed();
-    const ctx = {apiKey: env.BREVO_API_KEY, fetchImpl};
+    const ctx = {apiKey: env.BREVO_API_KEY, fetchImpl: clock.fetch};
 
-    let listId, contact;
-    try {
-      listId = await findOrCreateGiftList(regalo, {folderId, prefix: env.VERCEL_ENV === 'production' ? '' : 'PRUEBA · '}, ctx);
-      contact = await readContact(email, ctx);
-    } catch { return failed(); }
+    step = 'lista';
+    const listId = await findOrCreateGiftList(regalo, {folderId, prefix: env.VERCEL_ENV === 'production' ? '' : 'PRUEBA · '}, ctx);
+    step = 'contacto';
+    const contact = await readContact(email, ctx);
 
     const repeated = contact.exists && contact.listIds.includes(listId);
     let result = 'enviado';
-    let sendFailed = false;
+    let sendError = null;
     if (contact.blocked) result = 'bloqueada';
     else if (repeated) result = 'repetido';
     else {
+      step = 'enviar';
+      if (clock.left() < SEND_MS) return failed(undefined, 'plazo');
+      const name = greetingName(nombre);
       try {
-        await sendGiftEmail({email, nombre, templateId, params: {
-          asunto: gift.subject, titulo: gift.title, saludo: nombre ? `Hola ${nombre},` : 'Hola,', texto: gift.body,
-          boton: gift.buttonLabel, enlace: info.enlace,
+        await sendGiftEmail({email, nombre: name, templateId, params: {
+          asunto: gift.subject, titulo: gift.title, saludo: name ? `Hola ${name},` : 'Hola,', texto: gift.body,
+          boton: gift.buttonLabel, enlace: giftHref(gift.url),
           foto: gift.image ? `${gift.image}?w=1200&fit=max&auto=format` : `${GIFT_SITE}/assets/og-default.jpg`,
           origen: GIFT_ORIGINS[origen],
         }}, ctx);
-      } catch { result = 'envio'; sendFailed = true; }
+      } catch (error) {
+        if (clock.expired) return failed(error);
+        result = 'envio';
+        sendError = error;
+      }
     }
 
+    // From here the answer is decided: saving and the event can only add a log entry.
+    // The list means "this address was sent this gift".
+    const sent = result === 'enviado' || result === 'repetido';
     try {
-      await saveContact({email, listId: sendFailed ? null : listId, attributes: {
+      await saveContact({email, listId: sent ? listId : null, attributes: {
         ULTIMO_REGALO: regalo, ORIGEN_REGALO: origen,
         ...(nombre ? {NOMBRE_INSTAGRAM: nombre} : {}), ...(instagram ? {INSTAGRAM: instagram} : {}),
         ...(novedades ? {OPT_IN: true} : {}),
       }}, ctx);
-    } catch { log({regalo, origen, resultado: 'contacto'}); }
-    await trackGiftEvent({email, regalo, origen}, ctx);
+    } catch (error) { note('contacto', 'guardar', statusOf(error)); }
+    if (clock.left() >= EVENT_MS) {
+      const event = await trackGiftEvent({email, regalo, origen}, ctx);
+      if (!event.ok) note('evento', 'evento', event.status);
+    }
 
-    if (result === 'enviado' || result === 'repetido') return done(result, {ok: true, enviado: result === 'enviado', ...info});
-    return done(result, {ok: false, motivo: 'envio', ...info});
-  } catch {
+    if (sent) { note(result); return {ok: true, enviado: result === 'enviado', ...info()}; }
+    if (sendError) note(result, 'enviar', statusOf(sendError));
+    else note(result);
+    return {ok: false, motivo: 'envio', ...info()};
+  } catch (error) {
     // Never throws: whatever went wrong, the person gets the link-bearing failure when we know it.
-    return done('envio', {ok: false, motivo: 'envio', ...(gift ? {titulo: gift.title, enlace: giftHref(gift.url)} : {})});
+    return failed(error);
+  } finally {
+    clock.stop();
   }
 }

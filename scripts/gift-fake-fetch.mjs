@@ -1,4 +1,5 @@
 // Test helper: a fetch stand-in driven by a table. Never touches the network.
+// An entry may be a function of the call; it may return a promise (late or never-resolving answers).
 export function fakeFetch(table) {
   const calls = [];
   async function fetchImpl(input, options = {}) {
@@ -9,9 +10,10 @@ export function fakeFetch(table) {
     const key = keyFull in table ? keyFull : keyPath in table ? keyPath : null;
     if (!key) throw Error(`fakeFetch: ruta sin respuesta en la tabla: ${keyFull}`);
     const headers = Object.fromEntries(Object.entries(options.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
-    const call = {method, url: url.href, path: url.pathname, headers, body: options.body === undefined ? undefined : JSON.parse(options.body)};
+    const call = {method, url: url.href, path: url.pathname, headers, body: options.body === undefined ? undefined : JSON.parse(options.body),
+      signal: options.signal, redirect: options.redirect};
     calls.push(call);
-    const entry = typeof table[key] === 'function' ? table[key](call) : table[key];
+    const entry = await (typeof table[key] === 'function' ? table[key](call) : table[key]);
     const {status = 200, json} = entry;
     return {
       ok: status >= 200 && status < 300, status,

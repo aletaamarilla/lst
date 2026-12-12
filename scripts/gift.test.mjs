@@ -11,7 +11,7 @@ const ENV = {BREVO_API_KEY: 'k', BREVO_REGALO_TEMPLATE_ID: '9', BREVO_REGALOS_FO
 const REQ = {email: 'Ana@ejemplo.com', nombre: 'Ana', instagram: 'ana_surf', regalo: 'guia', origen: 'instagram', novedades: true};
 const BARE = {email: 'ana@ejemplo.com', regalo: 'guia', origen: 'instagram'};
 
-function setup({table = {}, env = {}, gifts = [GUIA]} = {}) {
+function setup({table = {}, env = {}, gifts = [GUIA], ...options} = {}) {
   const f = fakeFetch({
     [SANITY]: {status: 200, json: {result: gifts}},
     'GET /v3/contacts/lists': {status: 200, json: {count: 1, lists: [{id: 7, name: 'Regalo · guia'}]}},
@@ -23,14 +23,14 @@ function setup({table = {}, env = {}, gifts = [GUIA]} = {}) {
     ...table,
   });
   const logs = [];
-  return {f, logs, run: body => deliverGift(body, {env: {...ENV, ...env}, fetchImpl: f, log: entry => logs.push(entry)})};
+  return {f, logs, run: body => deliverGift(body, {env: {...ENV, ...env}, fetchImpl: f, log: entry => logs.push(entry), ...options})};
 }
 const post = (f, path) => f.calls.find(c => c.method === 'POST' && c.path === path);
 const brevoCalls = f => f.calls.filter(c => new URL(c.url).host === 'api.brevo.com');
 const noPersonalData = logs => {
   const text = JSON.stringify(logs);
   for (const secret of ['ana@ejemplo.com', 'Ana', 'ana_surf']) assert.ok(!text.includes(secret), secret);
-  for (const entry of logs) assert.deepEqual(Object.keys(entry).filter(k => !['regalo', 'origen', 'resultado'].includes(k)), []);
+  for (const entry of logs) assert.deepEqual(Object.keys(entry).filter(k => !['regalo', 'origen', 'resultado', 'paso', 'estado'].includes(k)), []);
 };
 
 test('contacto nuevo: envía, guarda y registra', async () => {
@@ -85,11 +85,13 @@ test('un contacto de otra lista recibe el regalo', async () => {
   assert.ok(post(f, '/v3/smtp/email'));
 });
 
-test('bloqueada: no envía, guarda el contacto en la lista', async () => {
+test('bloqueada: no envía, guarda el contacto fuera de la lista', async () => {
   const {f, logs, run} = setup({table: {'GET /v3/contacts/ana%40ejemplo.com': {status: 200, json: {listIds: [], emailBlacklisted: true}}}});
   assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
   assert.equal(post(f, '/v3/smtp/email'), undefined);
-  assert.deepEqual(post(f, '/v3/contacts').body.listIds, [7]);
+  const contact = post(f, '/v3/contacts').body;
+  assert.ok(!('listIds' in contact));
+  assert.equal(contact.attributes.NOMBRE_INSTAGRAM, 'Ana');
   assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'bloqueada'}]);
   noPersonalData(logs);
 });
@@ -108,21 +110,22 @@ test('Brevo falla al enviar: el contacto se guarda sin lista', async () => {
   const contact = post(f, '/v3/contacts').body;
   assert.ok(!('listIds' in contact));
   assert.equal(contact.email, 'ana@ejemplo.com');
-  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio'}]);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio', paso: 'enviar', estado: 402}]);
   noPersonalData(logs);
 });
 
 test('el contacto falla tras un envío correcto: la respuesta no cambia', async () => {
   const {logs, run} = setup({table: {'POST /v3/contacts': {status: 500, json: {}}}});
   assert.deepEqual(await run(REQ), {ok: true, enviado: true, titulo: GUIA.title, enlace: ENLACE});
-  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'contacto'}, {regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'contacto', paso: 'guardar', estado: 500}, {regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
   noPersonalData(logs);
 });
 
-test('el evento falla: la respuesta no cambia', async () => {
+test('el evento falla: la respuesta no cambia y el log dice dónde', async () => {
   const {logs, run} = setup({table: {'POST /v3/events': {status: 500, json: {}}}});
   assert.deepEqual(await run(REQ), {ok: true, enviado: true, titulo: GUIA.title, enlace: ENLACE});
-  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'evento', paso: 'evento', estado: 500}, {regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+  noPersonalData(logs);
 });
 
 for (const [name, gifts] of [
@@ -145,7 +148,7 @@ test('Sanity falla al leer: motivo envio sin llamadas a Brevo', async () => {
   const {f, logs, run} = setup({table: {[SANITY]: {status: 500, json: {}}}});
   assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio'});
   assert.deepEqual(brevoCalls(f), []);
-  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio'}]);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio', paso: 'ficha'}]);
 });
 
 test('en preview la lista lleva el prefijo de pruebas', async () => {
@@ -170,7 +173,7 @@ for (const [name, env] of [
     const {f, logs, run} = setup({env});
     assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
     assert.deepEqual(brevoCalls(f), []);
-    assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio'}]);
+    assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio', paso: 'config'}]);
     noPersonalData(logs);
   });
 }
@@ -180,7 +183,7 @@ test('Brevo falla al buscar la lista: envio, sin enviar ni guardar', async () =>
   assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
   assert.equal(post(f, '/v3/smtp/email'), undefined);
   assert.equal(post(f, '/v3/contacts'), undefined);
-  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio'}]);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio', paso: 'lista', estado: 500}]);
 });
 
 test('peticiones no válidas: motivo de la validación y log sin datos sin validar', async () => {
@@ -205,4 +208,162 @@ test('readGift pide la ficha publicada por identificador', async () => {
   assert.equal(url.searchParams.get('$slug'), '"guia"');
   assert.equal(url.searchParams.get('perspective'), 'published');
   assert.equal(f.calls[0].headers.authorization, 'Bearer t');
+});
+
+test('Brevo falla al leer el contacto: envio con enlace, paso y estado', async () => {
+  const {f, logs, run} = setup({table: {'GET /v3/contacts/ana%40ejemplo.com': {status: 401, json: {}}}});
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+  assert.equal(post(f, '/v3/smtp/email'), undefined);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'envio', paso: 'contacto', estado: 401}]);
+});
+
+test('bloqueada en la primera petición y desbloqueada en la segunda: la segunda envía', async () => {
+  const contact = {status: 200, json: {listIds: [], emailBlacklisted: true}};
+  const {f, run} = setup({table: {
+    'GET /v3/contacts/ana%40ejemplo.com': () => contact,
+    'POST /v3/contacts': call => { contact.json = {listIds: call.body.listIds ?? [], emailBlacklisted: contact.json.emailBlacklisted}; return {status: 204}; },
+  }});
+  assert.equal((await run(REQ)).ok, false);
+  contact.json = {...contact.json, emailBlacklisted: false};
+  assert.deepEqual(await run(REQ), {ok: true, enviado: true, titulo: GUIA.title, enlace: ENLACE});
+  assert.equal(f.calls.filter(c => c.path === '/v3/smtp/email').length, 1);
+});
+
+test('un nombre que no parece un nombre no entra en el saludo ni en el destinatario, pero se guarda', async () => {
+  const nombre = 'Gana 500€ en www.sitio-malo.example/promo ahora';
+  const {f, run} = setup();
+  assert.equal((await run({...REQ, nombre})).enviado, true);
+  const mail = post(f, '/v3/smtp/email').body;
+  assert.equal(mail.params.saludo, 'Hola,');
+  assert.deepEqual(mail.to, [{email: 'ana@ejemplo.com'}]);
+  assert.equal(post(f, '/v3/contacts').body.attributes.NOMBRE_INSTAGRAM, nombre);
+});
+
+test('regalo en mayúsculas o con espacios llega como su identificador', async () => {
+  const {f, logs, run} = setup();
+  assert.equal((await run({...REQ, regalo: ' GUIA '})).enviado, true);
+  assert.equal(new URL(f.calls[0].url).searchParams.get('$slug'), '"guia"');
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+});
+
+test('origen en una lista: peticion, y el log no lo recoge', async () => {
+  const {f, logs, run} = setup();
+  assert.deepEqual(await run({...REQ, origen: ['instagram']}), {ok: false, motivo: 'peticion'});
+  assert.equal(f.calls.length, 0);
+  assert.deepEqual(logs, [{regalo: 'guia', resultado: 'peticion'}]);
+});
+
+test('un log que lanza no cambia la respuesta', async () => {
+  const broken = () => { throw Error('log roto'); };
+  for (const table of [{}, {'POST /v3/smtp/email': {status: 500, json: {}}}, {'POST /v3/contacts': {status: 500, json: {}}}, {'POST /v3/events': {status: 500, json: {}}}, {[SANITY]: {status: 500, json: {}}}]) {
+    assert.deepEqual(await setup({table, log: broken}).run(REQ), await setup({table}).run(REQ));
+  }
+  assert.deepEqual(await setup({log: broken}).run({...REQ, email: 'x'}), {ok: false, motivo: 'email'});
+  assert.deepEqual(await setup({log: broken, env: {BREVO_API_KEY: undefined}}).run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+});
+
+// The clock: a fake `now` that a request moves forward, like a slow answer would.
+function clock(start = 1_000_000) {
+  let t = start;
+  return {now: () => t, advance: ms => { t += ms; }};
+}
+const settle = ms => new Promise(resolve => setTimeout(resolve, ms));
+const never = () => new Promise(() => {});
+
+test('se acaba el tiempo leyendo la ficha: envio sin enlace y ninguna llamada a Brevo', async () => {
+  const {f, logs, run} = setup({budgetMs: 15, table: {[SANITY]: never}});
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio'});
+  assert.deepEqual(brevoCalls(f), []);
+  assert.equal(f.calls[0].signal.aborted, true);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'ficha'}]);
+});
+
+test('sin tiempo desde el principio: no empieza ninguna petición', async () => {
+  const {f, logs, run} = setup({budgetMs: 0});
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio'});
+  assert.equal(f.calls.length, 0);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'ficha'}]);
+});
+
+test('la lista tarda: respuesta con enlace, nunca se envía, un único log', async () => {
+  const {f, logs, run} = setup({budgetMs: 15, table: {'GET /v3/contacts/lists': never}});
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+  await settle(30);
+  assert.equal(f.calls.find(c => c.path === '/v3/smtp/email'), undefined);
+  assert.equal(post(f, '/v3/contacts'), undefined);
+  assert.equal(f.calls.at(-1).signal.aborted, true);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'lista', estado: 0}]);
+  noPersonalData(logs);
+});
+
+test('una respuesta que llega tarde se ignora: nada sigue después de contestar', async () => {
+  const late = () => new Promise(resolve => setTimeout(resolve, 25, {status: 200, json: {count: 1, lists: [{id: 7, name: 'Regalo · guia'}]}}));
+  const {f, logs, run} = setup({budgetMs: 10, table: {'GET /v3/contacts/lists': late}});
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+  const calls = f.calls.length;
+  await settle(45);
+  assert.equal(f.calls.length, calls);
+  assert.equal(logs.length, 1);
+});
+
+test('quedan menos de 3 s antes de enviar: no se envía, envio con enlace', async () => {
+  const c = clock();
+  const {f, logs, run} = setup({now: c.now, table: {'GET /v3/contacts/ana%40ejemplo.com': () => { c.advance(4001); return {status: 404, json: {}}; }}});
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+  assert.equal(f.calls.find(c => c.path === '/v3/smtp/email'), undefined);
+  assert.equal(post(f, '/v3/contacts'), undefined);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'enviar'}]);
+});
+
+test('con 3 s justos el envío sí empieza', async () => {
+  const c = clock();
+  const {f, run} = setup({now: c.now, table: {'GET /v3/contacts/ana%40ejemplo.com': () => { c.advance(4000); return {status: 404, json: {}}; }}});
+  assert.equal((await run(REQ)).enviado, true);
+  assert.ok(post(f, '/v3/smtp/email'));
+});
+
+test('el envío tarda: envio con enlace y el contacto no entra en la lista', async () => {
+  const c = clock();
+  const {f, logs, run} = setup({now: c.now, table: {'POST /v3/smtp/email': () => { c.advance(6985); return never(); }}});
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+  await settle(20);
+  assert.ok(!f.calls.some(call => call.path === '/v3/contacts' && call.method === 'POST' && 'listIds' in call.body));
+  assert.equal(post(f, '/v3/smtp/email').signal.aborted, true);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'enviar', estado: 0}]);
+  noPersonalData(logs);
+});
+
+test('guardar el contacto tarda tras enviar: la respuesta sigue siendo enviado', async () => {
+  const c = clock();
+  const {f, logs, run} = setup({now: c.now, table: {'POST /v3/contacts': () => { c.advance(6985); return never(); }}});
+  assert.deepEqual(await run(REQ), {ok: true, enviado: true, titulo: GUIA.title, enlace: ENLACE});
+  assert.equal(post(f, '/v3/events'), undefined);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'contacto', paso: 'guardar', estado: 0}, {regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+});
+
+test('el evento tarda tras enviar y guardar: enviado, sin esperar más del plazo', async () => {
+  const c = clock();
+  const {f, logs, run} = setup({now: c.now, table: {'POST /v3/events': () => { c.advance(6985); return never(); }}});
+  const started = Date.now();
+  assert.deepEqual(await run(REQ), {ok: true, enviado: true, titulo: GUIA.title, enlace: ENLACE});
+  assert.ok(Date.now() - started < 1000);
+  assert.equal(post(f, '/v3/events').signal.aborted, true);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'evento', paso: 'evento', estado: 0}, {regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+});
+
+test('queda menos de 1 s tras guardar: el evento no se intenta', async () => {
+  const c = clock();
+  const {f, logs, run} = setup({now: c.now, table: {'POST /v3/contacts': () => { c.advance(6001); return {status: 204}; }}});
+  assert.deepEqual(await run(REQ), {ok: true, enviado: true, titulo: GUIA.title, enlace: ENLACE});
+  assert.equal(post(f, '/v3/events'), undefined);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+});
+
+test('cada petición lleva una señal que combina la suya con el plazo', async () => {
+  const {f, run} = setup();
+  await run(REQ);
+  for (const call of f.calls) {
+    assert.ok(call.signal instanceof AbortSignal);
+    assert.equal(call.redirect, 'error');
+  }
 });

@@ -62,13 +62,13 @@ export async function saveContact({email, attributes, listId}, ctx) {
     body: {email, attributes, updateEnabled: true, ...(listId === null ? {} : {listIds: [listId]})}}, ctx);
 }
 
-// The only function that swallows errors: a lost event must not undo a delivered gift.
+// The only function that swallows errors: a lost event must not undo a delivered gift. {ok} or {ok: false, status}.
 export async function trackGiftEvent({email, regalo, origen}, ctx) {
   try {
     await brevoRequest('/events', {method: 'POST',
       body: {event_name: 'regalo_pedido', identifiers: {email_id: email}, event_properties: {regalo, origen}}}, ctx);
-    return true;
-  } catch { return false; }
+    return {ok: true};
+  } catch (error) { return {ok: false, status: error instanceof BrevoError ? error.status : 0}; }
 }
 
 export async function sendGiftEmail({email, nombre, templateId, params}, ctx) {

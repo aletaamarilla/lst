@@ -57,7 +57,42 @@ test('si Sanity no responde a tiempo, contesta dentro del plazo', async () => {
   const res = await handle(req(), {env: {REGALOS_SECRET: 's3', SANITY_READ_TOKEN: 't'}, fetchImpl: never, log: e => logs.push(e), deadlineMs: 20});
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), {ok: false, enviado: false, motivo: 'envio', titulo: '', enlace: ''});
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'ficha'}]);
+});
+
+test('el plazo de la entrega es un segundo menos que el de la función', async () => {
+  const seen = [];
+  const deliver = async (body, options) => { seen.push(options.budgetMs); return {ok: false, motivo: 'regalo'}; };
+  for (const deadlineMs of [8000, 500]) await handle(req(), {env: {REGALOS_SECRET: 's3'}, log() {}, deadlineMs, deliver});
+  assert.deepEqual(seen, [7000, 0]);
+});
+
+test('si la entrega no contesta, el plazo propio responde y lo apunta una vez', async () => {
+  const logs = [];
+  const deliver = () => new Promise(() => {});
+  const res = await handle(req(), {env: {REGALOS_SECRET: 's3'}, log: e => logs.push(e), deadlineMs: 15, deliver});
+  assert.deepEqual(await res.json(), {ok: false, enviado: false, motivo: 'envio', titulo: '', enlace: ''});
   assert.deepEqual(logs, [{resultado: 'plazo'}]);
+});
+
+test('una entrega que lanza: 200 con las cinco claves, nunca un 500', async () => {
+  const logs = [];
+  for (const deliver of [() => { throw Error('roto a@b.es'); }, async () => { throw Error('roto a@b.es'); }]) {
+    const res = await handle(req(), {env: {REGALOS_SECRET: 's3'}, log: e => logs.push(e), deliver});
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), {ok: false, enviado: false, motivo: 'envio', titulo: '', enlace: ''});
+  }
+  assert.ok(!JSON.stringify(logs).includes('a@b.es'));
+});
+
+test('un log que lanza no cambia la respuesta ni escapa', async () => {
+  const broken = () => { throw Error('log roto'); };
+  const notJson = await handle(req({body: 'hola'}), {env: {REGALOS_SECRET: 's3'}, log: broken});
+  assert.deepEqual(await notJson.json(), {ok: false, enviado: false, motivo: 'peticion', titulo: '', enlace: ''});
+  const late = await handle(req(), {env: {REGALOS_SECRET: 's3'}, log: broken, deadlineMs: 15, deliver: () => new Promise(() => {})});
+  assert.deepEqual(await late.json(), {ok: false, enviado: false, motivo: 'envio', titulo: '', enlace: ''});
+  const thrown = await handle(req(), {env: {REGALOS_SECRET: 's3'}, log: broken, deliver: () => { throw Error('x'); }});
+  assert.equal(thrown.status, 200);
 });
 
 test('un envío completo contesta 200 con el JSON, sin caché', async () => {

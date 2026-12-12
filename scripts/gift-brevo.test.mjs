@@ -73,16 +73,16 @@ test('saveContact acepta 204', async () => {
   assert.equal(f.calls.length, 1);
 });
 
-test('trackGiftEvent envía el evento y devuelve true con 204', async () => {
+test('trackGiftEvent envía el evento y devuelve ok con 204', async () => {
   const f = fakeFetch({'POST /v3/events': {status: 204}});
-  assert.equal(await trackGiftEvent({email: 'a@b.es', regalo: 'guia', origen: 'instagram'}, ctxFor(f)), true);
+  assert.deepEqual(await trackGiftEvent({email: 'a@b.es', regalo: 'guia', origen: 'instagram'}, ctxFor(f)), {ok: true});
   assert.deepEqual(f.calls[0].body, {event_name: 'regalo_pedido', identifiers: {email_id: 'a@b.es'}, event_properties: {regalo: 'guia', origen: 'instagram'}});
 });
 
-test('trackGiftEvent devuelve false con un 500 y cuando fetch lanza', async () => {
+test('trackGiftEvent devuelve el estado con un 500 y 0 cuando fetch lanza', async () => {
   const ev = {email: 'a@b.es', regalo: 'guia', origen: 'instagram'};
-  assert.equal(await trackGiftEvent(ev, ctxFor(fakeFetch({'POST /v3/events': {status: 500, json: {}}}))), false);
-  assert.equal(await trackGiftEvent(ev, ctxFor(async () => { throw Error('red caída'); })), false);
+  assert.deepEqual(await trackGiftEvent(ev, ctxFor(fakeFetch({'POST /v3/events': {status: 500, json: {}}}))), {ok: false, status: 500});
+  assert.deepEqual(await trackGiftEvent(ev, ctxFor(async () => { throw Error('red caída'); })), {ok: false, status: 0});
 });
 
 test('sendGiftEmail envía la plantilla y omite name si nombre está vacío', async () => {
@@ -161,4 +161,18 @@ test('una cuenta sin listas que omite el array con count 0 es válida', async ()
     'POST /v3/contacts/lists': {status: 201, json: {id: 2}},
   });
   assert.equal(await findOrCreateGiftList('guia', {folderId: 1}, ctxFor(f)), 2);
+});
+
+test('fakeFetch anota signal y redirect, y acepta respuestas que tardan o no llegan', async () => {
+  const late = new Promise(resolve => setTimeout(resolve, 5, {status: 201, json: {id: 1}}));
+  const f = fakeFetch({'GET /v3/late': () => late, 'GET /v3/never': () => new Promise(() => {})});
+  const signal = AbortSignal.timeout(1000);
+  const r = await f('https://api.brevo.com/v3/late', {redirect: 'error', signal});
+  assert.equal(r.status, 201);
+  assert.deepEqual(await r.json(), {id: 1});
+  assert.equal(f.calls[0].signal, signal);
+  assert.equal(f.calls[0].redirect, 'error');
+  const never = await Promise.race([f('https://api.brevo.com/v3/never'), new Promise(resolve => setTimeout(resolve, 10, 'pendiente'))]);
+  assert.equal(never, 'pendiente');
+  assert.equal(f.calls.length, 2);
 });

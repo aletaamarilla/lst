@@ -3,6 +3,8 @@ import {pathToFileURL} from 'node:url';
 import {BrevoError, brevoRequest, readPage, unexpectedAnswer} from './gift-brevo.mjs';
 
 const ATTRIBUTES = ['ULTIMO_REGALO', 'ORIGEN_REGALO', 'NOMBRE_INSTAGRAM'];
+// Written by the function but owned by the account's existing forms: checked, never created.
+const EXPECTED = ['INSTAGRAM', 'OPT_IN'];
 const FOLDER_NAME = 'Regalos';
 const PAGE = 50;
 
@@ -38,16 +40,22 @@ export async function setupBrevoForGifts({apiKey, fetchImpl = fetch}) {
     folderId = data.id;
     created.push(`carpeta ${FOLDER_NAME}`);
   }
-  return {folderId, created};
+  return {folderId, created, missing: EXPECTED.filter(name => !present.has(name))};
+}
+
+export function setupReport({folderId, created, missing}) {
+  return [
+    created.length ? `Creado: ${created.join(', ')}` : 'Brevo ya estaba preparado.',
+    ...(missing.length ? [`Faltan en Brevo los campos: ${missing.join(', ')}. Créalos antes de usar los regalos.`] : []),
+    `BREVO_REGALOS_FOLDER_ID=${folderId}`,
+  ];
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) { console.error('Falta la variable BREVO_API_KEY.'); process.exit(1); }
   try {
-    const {folderId, created} = await setupBrevoForGifts({apiKey});
-    console.log(created.length ? `Creado: ${created.join(', ')}` : 'Brevo ya estaba preparado.');
-    console.log(`BREVO_REGALOS_FOLDER_ID=${folderId}`);
+    for (const line of setupReport(await setupBrevoForGifts({apiKey}))) console.log(line);
   } catch (error) {
     if (!(error instanceof BrevoError)) throw error;
     console.error(`Brevo respondió ${error.status}`);
