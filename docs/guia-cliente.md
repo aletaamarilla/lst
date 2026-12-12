@@ -46,6 +46,94 @@ Una fecha completa, un viaje por anunciar o una salida sin correspondencia en Br
 
 La recepción en la cuenta del cliente y las automatizaciones/listas/confirmaciones configuradas en Brevo requieren una prueba coordinada con el cliente. Las comprobaciones locales interceptan todos los envíos y no crean contactos.
 
+## Regalos por Instagram
+
+Un regalo es un PDF o un enlace (por ejemplo, un grupo de WhatsApp) que mandamos por email a quien lo pide en Instagram. Funciona así: alguien comenta una palabra en una publicación (por ejemplo «GUIA»), ManyChat le escribe por chat, le pide el email y la web le envía el regalo. Tú preparas dos cosas: la ficha del regalo en Studio y la automatización en ManyChat.
+
+### 1. Crear un regalo en Studio
+
+1. En Studio, crea un documento nuevo de tipo **Regalo**.
+2. Rellena los campos:
+   - **Nombre del regalo:** es el título del email. Ejemplo: «Guía para el take-off».
+   - **Identificador:** la palabra que ManyChat enviará para este regalo, en minúsculas, sin acentos ni espacios (se admiten números y guiones). Ejemplo: `guia`. Máximo 40 caracteres. **No lo cambies después de publicarlo.**
+   - **Asunto del email:** lo que verá la persona en su bandeja de entrada.
+   - **Texto del email:** dos o tres frases. El saludo y el botón se añaden solos.
+   - **Texto del botón:** por ejemplo «Descargar la guía» o «Entrar al grupo».
+   - **Enlace del regalo:** si es un PDF, súbelo como se explica en el paso 3 «Sustituir el PDF» de esta guía (bucket `lst-descargas`) y pega aquí su dirección: debe ser `https://descargas.letsurftogether.com/` seguido del nombre del archivo y terminar en `.pdf` (Studio no la acepta si no). Si es un grupo de WhatsApp, pega el enlace de invitación. Debe empezar por `https://`.
+   - **Foto (opcional):** si no pones ninguna, el email lleva la foto general de LST.
+3. Pulsa **Publicar**. Hasta que no esté publicada, la ficha no entrega nada. No hace falta esperar a ningún despliegue de la web: el regalo funciona en cuanto publicas.
+
+### 2. ManyChat, una sola vez: el flujo «Entregar regalo»
+
+Este flujo es común a todos los regalos y lo montas una única vez. El paso «External Request» solo está disponible en los planes de pago de ManyChat.
+
+**Antes de empezar**, crea en ManyChat, todos de una vez, estos seis campos de usuario nuevos:
+
+- `regalo`, de tipo texto: qué regalo ha pedido la persona.
+- `novedades`, de tipo texto: si quiere recibir avisos de próximos viajes.
+- `motivo` y `enlace`, de tipo texto: parte de la respuesta de la web.
+- `ok` y `enviado`, de tipo verdadero/falso (Boolean): el resto de la respuesta.
+
+Así, cuando los pasos siguientes hablen de ellos, ya existen.
+
+Crea un flujo nuevo llamado **Entregar regalo** con estos pasos, en este orden:
+
+1. **Mensaje con botón.** Escribe un mensaje de bienvenida, por ejemplo «¡Hola! Te lo mando por email», con un botón «Quiero recibirlo». Ni el chat ni el email tienen por qué decir «regalo»: escribe lo que mandas (la guía, el enlace al grupo…).
+2. **Pedir el email.** Añade una pregunta que pida el email y guarda la respuesta en el campo de email de ManyChat.
+3. **Pregunta de novedades.** Escribe «¿Quieres que te avisemos de los próximos viajes?» con dos botones, «Sí» y «No». El botón «Sí» guarda `sí` en el campo `novedades`; el botón «No» guarda `no`.
+4. **Vaciar los campos de la respuesta.** Añade una acción que vacíe los campos de usuario `ok`, `enviado`, `motivo` y `enlace` que creaste al principio (los rellena el paso 6). Así no queda la respuesta de una vez anterior.
+5. **External Request.** Añade un paso «External Request» y rellénalo así:
+   - **Método:** `POST`.
+   - **URL:** `https://www.letsurftogether.com/api/regalo/` (con la barra del final).
+   - **Cabecera** (header): nombre `Authorization`, valor `Bearer ` (con un espacio después) seguido de la clave que te hemos dado. Esa clave no se comparte con nadie ni se pega en ningún otro sitio.
+   - **Cuerpo** (body), de tipo JSON. Pega este texto tal cual y sustituye cada valor entre `<` y `>` (incluidos los símbolos `<` y `>`, pero no las comillas) por el campo de ManyChat que indica. Para ello, en ManyChat, coloca el cursor en el valor y elige el campo en el selector de campos:
+
+     ```json
+     {"email": "<email>", "nombre": "<nombre de pila>", "instagram": "<usuario de Instagram>", "regalo": "<campo regalo>", "origen": "instagram", "novedades": "<campo novedades>"}
+     ```
+
+     - `<email>`: el email que ha escrito la persona.
+     - `<nombre de pila>`: su nombre de pila.
+     - `<usuario de Instagram>`: su usuario de Instagram.
+     - `<campo regalo>`: el campo `regalo` que has creado.
+     - `<campo novedades>`: el campo `novedades` que has creado.
+     - `"origen": "instagram"` se queda como está, escrito exactamente así.
+6. **Guardar la respuesta.** En la pestaña de respuesta del paso, asigna estas cuatro partes de la respuesta a los campos de usuario del mismo nombre que creaste al principio: `ok`, `enviado`, `motivo` y `enlace`.
+7. **Las cuatro salidas.** Añade una condición con estas cuatro ramas, que ManyChat comprueba en este orden:
+   1. `ok` es verdadero y `enviado` es verdadero: mensaje «Te lo acabo de mandar. Mira también en spam.»
+   2. `ok` es verdadero y `enviado` es falso: mensaje «Ya te lo mandé a ese email. Aquí lo tienes otra vez:» seguido del enlace (el campo `enlace`).
+   3. `motivo` es `email`: mensaje «Ese email no parece correcto. ¿Me lo escribes otra vez?» y vuelve al paso 2 para pedirlo de nuevo.
+   4. Cualquier otro caso: si `enlace` no está vacío, entrégalo en el chat con un mensaje con ese enlace; si está vacío, escribe «Algo ha fallado. Escríbenos y te lo mandamos.»
+
+   Si todas tus pruebas acaban en «Algo ha fallado», comprueba que la cabecera tiene la clave exactamente como te la dimos, con `Bearer ` delante.
+
+Cuando el flujo funcione, actívalo y no lo toques más: todos los regalos pasan por aquí.
+
+### 3. ManyChat, por cada regalo nuevo
+
+1. Duplica la automatización de un regalo anterior (o crea una nueva con el mismo esquema).
+2. Cambia la palabra que escucha, por ejemplo «GUIA».
+3. Añade un paso que fije el campo `regalo` con el **Identificador** exacto de la ficha de Studio (por ejemplo `guia`).
+4. Haz que la automatización salte al flujo común **Entregar regalo**.
+5. Elige dónde escucha. Hay dos maneras:
+   - **Palabra que solo usas para este regalo** (por ejemplo, GUIA no se usa en ningún otro). Puede escuchar «cualquier publicación o reel» y también los mensajes directos. Funciona en cualquier publicación, historia o mensaje.
+   - **Palabra que se repite en otras publicaciones.** Limita el disparador a esta publicación concreta. Nunca lo pongas en «cualquier publicación» y no añadas el disparador por mensaje directo, porque un mensaje directo no dice de qué publicación viene.
+
+### 4. Palabras repetidas y contenido nuevo
+
+- Puedes repetir una misma palabra en varios regalos solo si cada automatización escucha en su propia publicación. Si alguna automatización con esa palabra escucha en «cualquier publicación», ManyChat ejecuta siempre la más antigua y los demás regalos no se entregan.
+- Si el contenido cambia, crea una **ficha nueva con un identificador nuevo**. No edites el enlace de una ficha que ya se ha usado: quien pidió el regalo anterior recibiría «Ya te lo mandé» en vez del email nuevo.
+
+### 5. Probarlo y retirar un regalo
+
+- **Probarlo:** con una cuenta de Instagram personal (no con la propia cuenta de LST), comenta la palabra en la publicación, pulsa el botón, escribe tu email y responde a las preguntas. Comprueba que llega el email (mira en spam) y que el botón abre el regalo. Si lo repites con el mismo email, el chat debe decir «Ya te lo mandé a ese email»: es lo correcto. Para probar otra vez el mismo regalo con el mismo email, antes quítate en Brevo de la lista «Regalo · <identificador>». Prueba cada regalo nuevo una vez antes de publicar la publicación: así su lista queda ya creada en Brevo.
+- **Las listas de regalos:** estar en una lista «Regalo · …» no es permiso para mandar campañas. Solo han dicho que sí a las novedades los contactos con `OPT_IN`.
+- **Retirar un regalo:** en Studio, abre la ficha y despublícala. Desde ese momento ya no se entrega y el chat responde «Algo ha fallado. Escríbenos y te lo mandamos.» Conviene desactivar también la automatización en ManyChat.
+
+### 6. Límite diario
+
+Se pueden mandar hasta 300 emails al día, y son los de toda la cuenta de Brevo (formularios y confirmaciones incluidos), no solo los de regalos. Si se supera, el email no sale, pero el flujo no se rompe: la persona recibe el regalo directamente en el chat, con el enlace. Al día siguiente el envío por email vuelve a funcionar.
+
 ## Dossier por email desde los anuncios de Meta
 
 Quien rellena el formulario de un anuncio de Meta recibe al momento un email con el dossier de cada salida de ese destino. Funciona solo con Brevo, sin Zapier ni ninguna otra herramienta: Brevo recibe el lead, lo mete en la lista del destino y una automatización envía el email.
