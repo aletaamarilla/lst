@@ -54,8 +54,8 @@ Quien rellena el formulario de un anuncio de Meta recibe al momento un email con
 |---|---|---|
 | Marruecos | LEADS_MARRUECOS_ENERO_2027 | Dossier · Marruecos |
 | Maldivas | LEADS MALDIVAS 2027 | Dossier · Maldivas |
-| Fuerteventura | LEADS FUERTEVENTURA 2027 | Dossier · Fuerteventura |
-| Senegal | LEADS SENEGAL 2027 | Dossier · Senegal |
+| Fuerteventura | LEADS FUERTEVENTURA | Dossier · Fuerteventura |
+| Senegal | LEADS SENEGAL | Dossier · Senegal |
 
 ### 1. Conectar Meta con Brevo (una vez)
 
