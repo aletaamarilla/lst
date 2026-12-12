@@ -83,13 +83,17 @@ Solo entran los leads que rellenen el formulario después de activarlo; los ante
 
 Cada botón lleva a `https://www.letsurftogether.com/dossier/<salida>/`, que abre siempre el PDF que tenga esa salida en Studio. Si cambias un PDF siguiendo el paso 3 «Sustituir el PDF», el email manda el nuevo sin tocar nada en Brevo. Cuando la salida pasa o se despublica, el enlace lleva a la página de viajes.
 
-`<salida>` es el identificador de la fecha, el mismo que aparece en la dirección de inscripción de esa fecha (`?salida=marruecos-2027-01-17`).
+No hace falta montar la dirección a mano: en Studio, abre el viaje, entra en «Fechas y nivel» → la salida, y copia el campo **Enlace fijo del dossier (para emails)**.
 
 ### 4. Añadir un destino o una fecha nueva
 
+**Una fecha nueva en un destino que ya tiene email:** publica la fecha en Studio, copia su enlace fijo y, en Brevo, abre la automatización del destino, entra en el paso del email y añade una línea con la fecha, otra con el nivel y un botón «Descargar dossier» con ese enlace. Guarda.
+
+**Un destino nuevo:**
+
 1. Crea en Brevo la lista del destino (Contactos → Listas → Crear una lista).
-2. En Plantillas, duplica el email de otro destino. Cambia el título, la foto, las fechas, el nivel y la dirección de cada botón a `https://www.letsurftogether.com/dossier/<salida>/`.
-3. En Automatizaciones, duplica la de otro destino: cambia la lista que la inicia y el email que envía.
+2. En Automatizaciones, duplica la de otro destino y cambia la lista que la inicia.
+3. Dentro de su paso del email, cambia el asunto, el título, la foto, las fechas, el nivel y el enlace de cada botón (cópialo de Studio).
 4. En la integración de Meta Ads, añade el formulario nuevo con su lista.
 5. Prueba como en el punto 2 y activa la automatización.
 
