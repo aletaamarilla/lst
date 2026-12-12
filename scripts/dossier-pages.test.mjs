@@ -30,6 +30,14 @@ test('dossierPages refuses two departures with the same id, because their links 
   assert.throws(() => dossierPages(trips), /marruecos-2027-01-24/);
 });
 
+test('redirectPage names where it goes: the dossier, the trip or the catalogue', () => {
+  assert.match(redirectPage('/descargas/x.pdf'), />Abrir el dossier<\/a>/);
+  assert.match(redirectPage('/viajes/marruecos/'), />Ver el viaje<\/a>/);
+  const catalogue = redirectPage('/viajes/');
+  assert.match(catalogue, />Ver los viajes<\/a>/);
+  assert.doesNotMatch(catalogue, /dossier/i);
+});
+
 test('redirectPage escapes the target and is not indexable', () => {
   const html = redirectPage('/descargas/a&b".pdf');
   assert.match(html, /<meta http-equiv="refresh" content="0; url=\/descargas\/a&amp;b&quot;\.pdf">/);

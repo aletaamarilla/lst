@@ -23,5 +23,7 @@ export function dossierPages(trips) {
 // A page that sends the browser on at once; no scripts, no canonical, never indexed.
 export function redirectPage(target) {
   const href = escape(target);
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0; url=${href}"><title>Dossier · Let’s Surf Together</title></head><body><p><a href="${href}">Abrir el dossier</a></p></body></html>`;
+  const [title, label] = target.startsWith('/descargas/') ? ['Dossier', 'Abrir el dossier']
+    : target === '/viajes/' ? ['Viajes', 'Ver los viajes'] : ['Viaje', 'Ver el viaje'];
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0; url=${href}"><title>${title} · Let’s Surf Together</title></head><body><p><a href="${href}">${label}</a></p></body></html>`;
 }
