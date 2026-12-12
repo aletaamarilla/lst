@@ -98,26 +98,38 @@ usuario sin @ (para poder localizar la cuenta). Los dos son opcionales.
 Pasos:
 
 1. Sin la clave correcta responde 401 y no hace nada más.
-2. Valida email, identificador (`^[a-z0-9-]{1,40}$`), `origen` (por ahora solo `instagram`) y
-   recorta `nombre`.
+2. Valida email, identificador (`^[a-z0-9-]{1,40}$`, tras quitar espacios y pasar a minúsculas),
+   `origen` (texto; por ahora solo `instagram`) y recorta `nombre`. El saludo y el destinatario
+   del email solo usan el nombre si parece un nombre (letras, espacios, apóstrofos y guiones,
+   máximo 40); si no, «Hola,». En Brevo se guarda igualmente.
 3. Lee la ficha publicada con ese identificador.
 4. Brevo, consulta: busca la lista de ese regalo («Regalo · guia», en la carpeta «Regalos»; la
    crea la primera vez) y el contacto. De ahí salen dos datos: si ya estaba en esa lista
    (repetido) y si Brevo tiene su dirección bloqueada para envíos.
 5. Brevo, envío de la plantilla única con los datos de la ficha. Se salta si es repetido o si la
-   dirección está bloqueada.
+   dirección está bloqueada, y no empieza si quedan menos de 3 segundos del plazo.
 6. Brevo, contacto: lo crea o actualiza con `ULTIMO_REGALO`, `ORIGEN_REGALO`,
    `NOMBRE_INSTAGRAM`, `INSTAGRAM` (campo que ya existe) y, solo si `novedades` es `true`,
    `OPT_IN = true`. Nunca escribe `NOMBRE`, nunca pone `OPT_IN` a `false` y nunca desbloquea una
-   dirección. Lo añade a la lista del regalo, salvo que el envío haya fallado: así un segundo
-   intento vuelve a enviar el email en lugar de responder «ya te lo mandé».
+   dirección. La lista del regalo significa «a esta dirección se le envió este regalo»: lo añade
+   solo si el email ha salido (o ya estaba, si es repetido). Si el envío falla o la dirección está
+   bloqueada, guarda los datos sin la lista: así un segundo intento, o el primero tras
+   desbloquearla, vuelve a enviar el email en lugar de responder «ya te lo mandé».
 7. Brevo, evento `regalo_pedido` con regalo y origen, también cuando es repetido. Es un extra:
-   si falla, no afecta al resto.
+   solo se intenta si queda al menos 1 segundo del plazo y, si falla, no afecta al resto.
 
 El envío va antes que el contacto para que un fallo al guardar no deje a la persona sin regalo;
 si el email sale y el contacto no se guarda, la respuesta sigue siendo `enviado: true` y el fallo
-queda en el registro. Toda la petición tiene un plazo de 8 segundos; pasado ese plazo responde
-`motivo: "envio"`.
+queda en el registro.
+
+Plazo: la entrega lleva su propio reloj de 7 segundos y la función, un segundo más (8) como
+respaldo. Todas las llamadas a Sanity y a Brevo comparten ese reloj: cuando se acaba, la llamada en
+curso se corta y no empieza ninguna más, de modo que nada sigue en marcha después de responder.
+Si se acaba leyendo la ficha, responde `motivo: "envio"` sin enlace (no se conoce); si se acaba
+después, hasta el envío incluido, responde `motivo: "envio"` con `titulo` y `enlace`, y el
+contacto no entra en la lista del regalo. Si el email ya ha salido, la respuesta sigue siendo
+`enviado: true` aunque guardar el contacto o el evento se queden sin tiempo. Un error inesperado
+tampoco sale como 500: responde 200 con `motivo: "envio"`.
 
 Respuesta: siempre 200 con JSON cuando la clave es válida, porque ManyChat no puede leer el
 cuerpo de una respuesta que no sea 200. Toda respuesta 200 incluye siempre las cinco claves
@@ -125,22 +137,26 @@ cuerpo de una respuesta que no sea 200. Toda respuesta 200 incluye siempre las c
 herramienta de chat sobrescriba sus campos en cada petición.
 
 ```json
-{"ok": true, "enviado": true, "titulo": "Guía para el take-off", "enlace": "https://www.letsurftogether.com/descargas/guia-takeoff.pdf"}
-{"ok": true, "enviado": false, "titulo": "…", "enlace": "…"}
-{"ok": false, "motivo": "email" | "regalo" | "envio" | "peticion", "enlace": "…"}
+{"ok": true, "enviado": true, "motivo": "", "titulo": "Guía para el take-off", "enlace": "https://www.letsurftogether.com/descargas/guia-takeoff.pdf"}
+{"ok": true, "enviado": false, "motivo": "", "titulo": "…", "enlace": "…"}
+{"ok": false, "enviado": false, "motivo": "email" | "regalo" | "envio" | "peticion", "titulo": "…" | "", "enlace": "…" | ""}
 ```
 
 - `enviado: true`: el email ha salido.
 - `enviado: false`: ya se le había enviado ese regalo a esa dirección; no se repite el email.
-- `motivo: "envio"`: Brevo ha fallado, no quedan envíos hoy o la dirección está bloqueada.
+- `motivo: "envio"`: Brevo o Sanity han fallado, se acabó el plazo, no quedan envíos hoy o la
+  dirección está bloqueada.
 - `motivo: "peticion"`: la llamada llega mal formada (no es JSON o el origen no es válido); es
   un fallo de configuración de ManyChat, no de la persona.
-- `enlace` va siempre que la ficha exista, para que ManyChat entregue el regalo en el chat en los
-  dos últimos casos.
+- `titulo` y `enlace` van siempre que se haya leído la ficha, para que ManyChat entregue el
+  regalo en el chat cuando el email no sale.
 
 Código: el manejador en `api/regalo.mjs` y la lógica en `scripts/gift.mjs`, con `fetch` inyectable
 como en `scripts/sanity.mjs`, para probarla con `node --test` sin llamar a Brevo ni a Sanity. Sin
-dependencias nuevas. Los registros solo llevan identificador, origen y resultado.
+dependencias nuevas. Los registros solo llevan identificador, origen y resultado y, en los
+fallos, `paso` (`ficha`, `lista`, `contacto`, `enviar`, `guardar`, `evento` o `config`) y
+`estado`, el código HTTP de Brevo (0 si no hubo respuesta o se acabó el plazo; no va cuando no
+hay, como con Sanity). Nunca emails, nombres, usuarios, claves ni cuerpos de respuesta.
 
 Variables en Vercel: `BREVO_API_KEY`, `REGALOS_SECRET`, `BREVO_REGALO_TEMPLATE_ID`,
 `BREVO_REGALOS_FOLDER_ID` y la ya existente `SANITY_READ_TOKEN`. Fuera de producción las listas
@@ -160,7 +176,8 @@ se llaman «PRUEBA · Regalo · …» para no mezclar pruebas con leads reales.
   envía el saludo ya montado («Hola Ana,» o «Hola,») y, si la ficha no tiene foto, la foto
   general de la web (`/assets/og-default.jpg`).
 - Los campos y la carpeta se crean con `scripts/gift-brevo-setup.mjs`, que se puede repetir sin
-  duplicar nada y devuelve el identificador de la carpeta.
+  duplicar nada y devuelve el identificador de la carpeta. También comprueba que existen
+  `INSTAGRAM` y `OPT_IN` (no los crea: son de los formularios de la cuenta) y avisa si faltan.
 - Clave de API creada por el cliente y pegada por él en Vercel.
 
 ### 4. ManyChat (lo monta el cliente con la guía)
@@ -188,6 +205,13 @@ duplicar el disparador, probar con su propia cuenta y retirar un regalo.
 - En `staging.letsurftogether.com` (rama `development`): llamada real con un email propio y
   comprobación de contacto, lista, evento y email recibido.
 - En ManyChat: una palabra de prueba de principio a fin, incluido el caso de fallo.
+
+## Límites conocidos
+
+- Dos peticiones para la misma dirección que llegan a la vez pueden enviar dos emails, y dos
+  primeras peticiones de un regalo recién creado pueden crear dos listas con el mismo nombre: no
+  hay un almacén compartido sobre el que bloquear. Probar cada regalo una vez antes de publicar
+  la publicación (paso de la guía) deja su lista creada y elimina el segundo caso.
 
 ## Por confirmar durante la implementación
 

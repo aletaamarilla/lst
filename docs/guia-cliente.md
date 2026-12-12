@@ -67,14 +67,21 @@ Un regalo es un PDF o un enlace (por ejemplo, un grupo de WhatsApp) que mandamos
 
 Este flujo es común a todos los regalos y lo montas una única vez. El paso «External Request» solo está disponible en los planes de pago de ManyChat.
 
-**Antes de empezar**, crea en ManyChat dos campos de usuario nuevos: uno llamado `regalo` y otro llamado `novedades`. El primero guardará qué regalo ha pedido la persona; el segundo, si quiere recibir avisos de próximos viajes.
+**Antes de empezar**, crea en ManyChat, todos de una vez, estos seis campos de usuario nuevos:
+
+- `regalo`, de tipo texto: qué regalo ha pedido la persona.
+- `novedades`, de tipo texto: si quiere recibir avisos de próximos viajes.
+- `motivo` y `enlace`, de tipo texto: parte de la respuesta de la web.
+- `ok` y `enviado`, de tipo verdadero/falso (Boolean): el resto de la respuesta.
+
+Así, cuando los pasos siguientes hablen de ellos, ya existen.
 
 Crea un flujo nuevo llamado **Entregar regalo** con estos pasos, en este orden:
 
 1. **Mensaje con botón.** Escribe un mensaje de bienvenida, por ejemplo «¡Hola! Te mando el regalo por email», con un botón «Quiero mi regalo».
 2. **Pedir el email.** Añade una pregunta que pida el email y guarda la respuesta en el campo de email de ManyChat.
 3. **Pregunta de novedades.** Escribe «¿Quieres que te avisemos de los próximos viajes?» con dos botones, «Sí» y «No». El botón «Sí» guarda `sí` en el campo `novedades`; el botón «No» guarda `no`.
-4. **Vaciar los campos de la respuesta.** Añade una acción que vacíe los campos de usuario `ok`, `enviado`, `motivo` y `enlace` (los que rellena el paso 6). Así no queda la respuesta de una vez anterior.
+4. **Vaciar los campos de la respuesta.** Añade una acción que vacíe los campos de usuario `ok`, `enviado`, `motivo` y `enlace` que creaste al principio (los rellena el paso 6). Así no queda la respuesta de una vez anterior.
 5. **External Request.** Añade un paso «External Request» y rellénalo así:
    - **Método:** `POST`.
    - **URL:** `https://www.letsurftogether.com/api/regalo/` (con la barra del final).
@@ -91,7 +98,7 @@ Crea un flujo nuevo llamado **Entregar regalo** con estos pasos, en este orden:
      - `<campo regalo>`: el campo `regalo` que has creado.
      - `<campo novedades>`: el campo `novedades` que has creado.
      - `"origen": "instagram"` se queda como está, escrito exactamente así.
-6. **Guardar la respuesta.** En la pestaña de respuesta del paso, asigna estas cuatro partes de la respuesta a campos de usuario de ManyChat (créalos si no existen): `ok`, `enviado`, `motivo` y `enlace`. Ponles nombres claros, por ejemplo con esos mismos nombres.
+6. **Guardar la respuesta.** En la pestaña de respuesta del paso, asigna estas cuatro partes de la respuesta a los campos de usuario del mismo nombre que creaste al principio: `ok`, `enviado`, `motivo` y `enlace`.
 7. **Las cuatro salidas.** Añade una condición con estas cuatro ramas, que ManyChat comprueba en este orden:
    1. `ok` es verdadero y `enviado` es verdadero: mensaje «Te lo acabo de mandar. Mira también en spam.»
    2. `ok` es verdadero y `enviado` es falso: mensaje «Ya te lo mandé a ese email. Aquí lo tienes otra vez:» seguido del enlace (el campo `enlace`).
@@ -119,9 +126,10 @@ Cuando el flujo funcione, actívalo y no lo toques más: todos los regalos pasan
 
 ### 5. Probarlo y retirar un regalo
 
-- **Probarlo:** con tu propia cuenta de Instagram, comenta la palabra en la publicación, pulsa el botón, escribe tu email y responde a las preguntas. Comprueba que llega el email (mira en spam) y que el botón abre el regalo. Si lo repites con el mismo email, el chat debe decir «Ya te lo mandé a ese email».
+- **Probarlo:** con una cuenta de Instagram personal (no con la propia cuenta de LST), comenta la palabra en la publicación, pulsa el botón, escribe tu email y responde a las preguntas. Comprueba que llega el email (mira en spam) y que el botón abre el regalo. Si lo repites con el mismo email, el chat debe decir «Ya te lo mandé a ese email»: es lo correcto. Para probar otra vez el mismo regalo con el mismo email, antes quítate en Brevo de la lista «Regalo · <identificador>». Prueba cada regalo nuevo una vez antes de publicar la publicación: así su lista queda ya creada en Brevo.
+- **Las listas de regalos:** estar en una lista «Regalo · …» no es permiso para mandar campañas. Solo han dicho que sí a las novedades los contactos con `OPT_IN`.
 - **Retirar un regalo:** en Studio, abre la ficha y despublícala. Desde ese momento ya no se entrega y el chat responde «Algo ha fallado. Escríbenos y te lo mandamos.» Conviene desactivar también la automatización en ManyChat.
 
 ### 6. Límite diario
 
-Se pueden mandar hasta 300 emails al día. Si se supera, el email no sale, pero el flujo no se rompe: la persona recibe el regalo directamente en el chat, con el enlace. Al día siguiente el envío por email vuelve a funcionar.
+Se pueden mandar hasta 300 emails al día, y son los de toda la cuenta de Brevo (formularios y confirmaciones incluidos), no solo los de regalos. Si se supera, el email no sale, pero el flujo no se rompe: la persona recibe el regalo directamente en el chat, con el enlace. Al día siguiente el envío por email vuelve a funcionar.
