@@ -22,6 +22,14 @@ test('dossierPages uses the departure\'s own dossier, then the trip\'s, then the
   ]);
 });
 
+test('dossierPages refuses two departures with the same id, because their links would collide', () => {
+  const trips = [
+    {slug: 'x', dossier: R2 + 'x.pdf', departures: [{id: 'marruecos-2027-01-24'}]},
+    {slug: 'x-copia', dossier: R2 + 'y.pdf', departures: [{id: 'marruecos-2027-01-24'}]},
+  ];
+  assert.throws(() => dossierPages(trips), /marruecos-2027-01-24/);
+});
+
 test('redirectPage escapes the target and is not indexable', () => {
   const html = redirectPage('/descargas/a&b".pdf');
   assert.match(html, /<meta http-equiv="refresh" content="0; url=\/descargas\/a&amp;b&quot;\.pdf">/);
@@ -56,6 +64,9 @@ test('build writes one page per departure and a fallback for links that are gone
 
 test('an unknown dossier link falls back to the catalogue page, after real files', async () => {
   const config = JSON.parse(await readFile('vercel.json', 'utf8'));
-  assert.ok(config.rewrites.some(r => r.source === '/dossier/:path+' && r.destination === '/dossier/index.html'));
+  const fallback = config.rewrites.find(r => r.destination === '/dossier/index.html');
+  assert.ok(fallback, 'no rewrite to the dossier fallback');
+  // trailingSlash: true means every visitor arrives with the slash, so the rule must match it.
+  for (const url of ['/dossier/gone/', '/dossier/gone']) assert.ok(new RegExp('^' + fallback.source + '$').test(url), url);
   for (const redirect of config.redirects) assert.ok(!new RegExp('^' + redirect.source + '$').test('/dossier/marruecos-2027-01-17/'), redirect.source);
 });

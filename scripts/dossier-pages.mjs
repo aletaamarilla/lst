@@ -8,10 +8,16 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({'&': '&amp;', '
 
 // One entry per departure: its own dossier, else the trip's, else the trip page.
 export function dossierPages(trips) {
-  return trips.flatMap(trip => trip.departures.map(departure => {
+  const pages = trips.flatMap(trip => trip.departures.map(departure => {
     const dossier = departure.dossier || trip.dossier;
     return {id: departure.id, target: dossier ? dossierHref(dossier) : `/viajes/${trip.slug}/`};
   }));
+  const seen = new Set();
+  for (const {id} of pages) {
+    if (seen.has(id)) throw new Error(`Two departures share the id ${id}, so /${DOSSIER_ROUTE}/${id}/ would open only one of their dossiers. Give one of them a new id in Studio.`);
+    seen.add(id);
+  }
+  return pages;
 }
 
 // A page that sends the browser on at once; no scripts, no canonical, never indexed.

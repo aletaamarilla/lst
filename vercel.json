@@ -11,7 +11,7 @@
       "destination": "https://descargas.letsurftogether.com/:path*"
     },
     {
-      "source": "/dossier/:path+",
+      "source": "/dossier/(.*)",
       "destination": "/dossier/index.html"
     }
   ],
