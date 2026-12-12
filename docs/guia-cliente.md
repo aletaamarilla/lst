@@ -76,7 +76,8 @@ Solo entran los leads que rellenen el formulario después de activarlo; los ante
 1. Abre la herramienta de pruebas de anuncios de clientes potenciales de Meta (Lead Ads Testing Tool), elige la página y el formulario y envía un lead de prueba con un email tuyo.
 2. En Brevo, comprueba que ese contacto aparece en la lista del destino.
 3. Activa la automatización «Dossier · <destino>» (Automatizaciones → abrirla → **Activar**).
-4. Envía otro lead de prueba **con otro email** (quien ya está en la lista no vuelve a recibir el email) y comprueba que llega el email (mira también en spam) y que cada botón abre su dossier.
+4. Envía otro lead de prueba **con otro email** y comprueba que llega el email (mira también en spam) y que cada botón abre su dossier.
+5. Repite el lead del paso 4 **con ese mismo email** y comprueba que el email vuelve a llegar. Si no llega, Brevo no está contando como nueva entrada a alguien que ya estaba en la lista: avísanos antes de activar el resto.
 
 ### 3. Cómo funcionan los botones del email
 
@@ -97,4 +98,4 @@ Cada botón lleva a `https://www.letsurftogether.com/dossier/<salida>/`, que abr
 - Estos emails cuentan dentro de los 300 envíos diarios de toda la cuenta de Brevo.
 - Cada automatización guarda su propia copia del email. Para cambiar el texto, una fecha o un botón, abre la automatización, entra en el paso del email y edítalo ahí: los cambios en Plantillas no llegan a lo que ya se envía. Desde ese mismo paso puedes enviarte una prueba.
 - Estar en una lista de leads no es permiso para mandar campañas: solo los contactos con **OPT_IN** han aceptado recibir novedades.
-- Quien rellena dos veces el mismo formulario recibe el email una sola vez.
+- Cada vez que alguien rellena el formulario recibe el email, aunque ya lo hubiera pedido antes.
