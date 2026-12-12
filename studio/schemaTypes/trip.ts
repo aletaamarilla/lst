@@ -2,6 +2,7 @@ import {defineArrayMember, defineField, defineType, type ConditionalPropertyCall
 import {earlyBirdField} from './earlyBird'
 import {sharedTripContentFields} from '../../scripts/trip-content-fields.mjs'
 import {dossierProblem} from '../../scripts/dossier-url.mjs'
+import {DossierLinkInput} from './dossierLink'
 
 const editorialCards = (name: string, title: string) => defineField({name, title, type: 'array', group: 'program', of: [defineArrayMember({
   name: 'visualCard', type: 'object', fields: [
@@ -91,6 +92,7 @@ export const trip = defineType({
           defineField({name: 'price', title: 'Precio general por persona (€)', type: 'number', description: 'Precio sin descuento. Vacío = por confirmar. El early bird va debajo; este importe no cambia.', validation: (rule) => rule.greaterThan(0).precision(2)}),
           earlyBirdField,
           defineField({name: 'dossier', title: 'URL del dossier de esta salida (opcional)', type: 'url', description: 'Vacío = usa el dossier general del viaje.', validation: (rule) => rule.uri({scheme: ['https']}).custom((value) => dossierProblem(value) || true)}),
+          defineField({name: 'dossierLink', title: 'Enlace fijo del dossier (para emails)', type: 'string', readOnly: true, components: {input: DossierLinkInput}, description: 'Cópialo en el botón «Descargar dossier» de los emails de Brevo.'}),
           defineField({name: 'payment', title: 'Señal y condiciones de esta salida', type: 'object', description: 'Opcional. Cada campo vacío hereda el valor general del viaje.', fields: [
             defineField({name: 'depositAmount', title: 'Señal fija (€)', type: 'number', validation: r => r.greaterThan(0).precision(2)}),
             defineField({name: 'terms', title: 'Condiciones de pago y cancelación', type: 'text'}),

@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {readPublishedTrips} from './sanity.mjs';
 import {adaptTrips, madridToday} from './sanity-trips.mjs';
 import {assertDossiersReachable} from './dossier-check.mjs';
+import {DOSSIER_ROUTE, dossierPages, redirectPage} from './dossier-pages.mjs';
 import {renderTrip} from './render-trips.mjs';
 import {renderRegistration} from './render-registration.mjs';
 import {renderCatalog} from './render-catalog.mjs';
@@ -76,6 +77,9 @@ export async function buildSite({out = 'dist', read = readPublishedTrips, templa
       const output = path.join(stage, file);
       await writeFile(output, render(await readFile(output, 'utf8'), trips));
     }
+    // Dossier links are rewritten after the crawler files, so they skip meta, analytics and the sitemap.
+    const dossierRoot = path.join(stage, DOSSIER_ROUTE);
+    await rm(dossierRoot, {recursive: true, force: true});
     // Canonical URL and indexing for every page, then the crawler files that list them.
     const routes = [];
     for (const file of await htmlFiles(stage)) {
@@ -90,6 +94,13 @@ export async function buildSite({out = 'dist', read = readPublishedTrips, templa
     }
     await writeFile(path.join(stage, 'robots.txt'), robotsTxt(site));
     await writeFile(path.join(stage, 'sitemap.xml'), sitemapXml(routes, trips, site));
+    // A link already sent by email never 404s: vercel.json rewrites unknown /dossier/* to this catalogue fallback.
+    await mkdir(dossierRoot, {recursive: true});
+    await writeFile(path.join(dossierRoot, 'index.html'), redirectPage('/viajes/'));
+    for (const {id, target} of dossierPages(trips)) {
+      await mkdir(path.join(dossierRoot, id), {recursive: true});
+      await writeFile(path.join(dossierRoot, id, 'index.html'), redirectPage(target));
+    }
     await writeFile(path.join(stage, TRIP_BUNDLE), await tripBundle(stage));
     // The summary for AI assistants only exists where crawlers are invited.
     if (site.indexable) await writeFile(path.join(stage, 'llms.txt'), llmsTxt(trips, site));

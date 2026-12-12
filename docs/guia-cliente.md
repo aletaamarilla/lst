@@ -133,3 +133,61 @@ Cuando el flujo funcione, actívalo y no lo toques más: todos los regalos pasan
 ### 6. Límite diario
 
 Se pueden mandar hasta 300 emails al día, y son los de toda la cuenta de Brevo (formularios y confirmaciones incluidos), no solo los de regalos. Si se supera, el email no sale, pero el flujo no se rompe: la persona recibe el regalo directamente en el chat, con el enlace. Al día siguiente el envío por email vuelve a funcionar.
+
+## Dossier por email desde los anuncios de Meta
+
+Quien rellena el formulario de un anuncio de Meta recibe al momento un email con el dossier de cada salida de ese destino. Funciona solo con Brevo, sin Zapier ni ninguna otra herramienta: Brevo recibe el lead, lo mete en la lista del destino y una automatización envía el email.
+
+| Destino | Lista en Brevo | Automatización y email |
+|---|---|---|
+| Marruecos | LEADS_MARRUECOS_ENERO_2027 | Dossier · Marruecos |
+| Maldivas | LEADS MALDIVAS 2027 | Dossier · Maldivas |
+| Fuerteventura | LEADS FUERTEVENTURA | Dossier · Fuerteventura |
+| Senegal | LEADS SENEGAL | Dossier · Senegal |
+
+### 1. Conectar Meta con Brevo (una vez)
+
+1. En Brevo, abre **Integraciones** y busca **Meta Ads (by Brevo)**. Pulsa **Configurar la integración**, ponle un nombre y continúa.
+2. Elige **Sincronizar leads de Meta Ads con Brevo** y entra con la cuenta personal de Facebook que gestiona los anuncios (necesitas ser administrador o gestor de la página).
+3. Elige la página de Let’s Surf Together.
+4. Por cada formulario: elígelo, elige su lista (la de la tabla) y empareja las preguntas:
+   - Correo electrónico → email.
+   - Nombre → **NOMBRE**. Apellidos → **APELLIDOS**. Teléfono → **WHATSAPP**.
+   - Fecha, si el formulario la pregunta → **FECHA_DESTINOS**.
+   - Casilla de «avisadme de próximos viajes», solo si el formulario la tiene → **OPT_IN**. No emparejes **OPT_IN** con ninguna otra pregunta.
+5. Pulsa **Añadir formulario** para el siguiente destino y, al terminar, **Guardar y activar**.
+
+Solo entran los leads que rellenen el formulario después de activarlo; los anteriores no se importan.
+
+### 2. Probarlo antes de activar la automatización
+
+1. Abre la herramienta de pruebas de anuncios de clientes potenciales de Meta (Lead Ads Testing Tool), elige la página y el formulario y envía un lead de prueba con un email tuyo.
+2. En Brevo, comprueba que ese contacto aparece en la lista del destino.
+3. Activa la automatización «Dossier · <destino>» (Automatizaciones → abrirla → **Activar**).
+4. Envía otro lead de prueba **con otro email** y comprueba que llega el email (mira también en spam) y que cada botón abre su dossier.
+5. Repite el lead del paso 4 **con ese mismo email** y comprueba que el email vuelve a llegar. Si no llega, Brevo no está contando como nueva entrada a alguien que ya estaba en la lista: avísanos antes de activar el resto.
+
+### 3. Cómo funcionan los botones del email
+
+Cada botón lleva a `https://www.letsurftogether.com/dossier/<salida>/`, que abre siempre el PDF que tenga esa salida en Studio. Si cambias un PDF siguiendo el paso 3 «Sustituir el PDF», el email manda el nuevo sin tocar nada en Brevo. Cuando la salida pasa o se despublica, el enlace lleva a la página de viajes.
+
+No hace falta montar la dirección a mano: en Studio, abre el viaje, entra en «Fechas y nivel» → la salida, y copia el campo **Enlace fijo del dossier (para emails)**.
+
+### 4. Añadir un destino o una fecha nueva
+
+**Una fecha nueva en un destino que ya tiene email:** publica la fecha en Studio, copia su enlace fijo y, en Brevo, abre la automatización del destino, entra en el paso del email y añade una línea con la fecha, otra con el nivel y un botón «Descargar dossier» con ese enlace. Guarda.
+
+**Un destino nuevo:**
+
+1. Crea en Brevo la lista del destino (Contactos → Listas → Crear una lista).
+2. En Automatizaciones, duplica la de otro destino y cambia la lista que la inicia.
+3. Dentro de su paso del email, cambia el asunto, el título, la foto, las fechas, el nivel y el enlace de cada botón (cópialo de Studio).
+4. En la integración de Meta Ads, añade el formulario nuevo con su lista.
+5. Prueba como en el punto 2 y activa la automatización.
+
+### A tener en cuenta
+
+- Estos emails cuentan dentro de los 300 envíos diarios de toda la cuenta de Brevo.
+- Cada automatización guarda su propia copia del email. Para cambiar el texto, una fecha o un botón, abre la automatización, entra en el paso del email y edítalo ahí: los cambios en Plantillas no llegan a lo que ya se envía. Desde ese mismo paso puedes enviarte una prueba.
+- Estar en una lista de leads no es permiso para mandar campañas: solo los contactos con **OPT_IN** han aceptado recibir novedades.
+- Cada vez que alguien rellena el formulario recibe el email, aunque ya lo hubiera pedido antes.

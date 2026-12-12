@@ -15,6 +15,7 @@ import {TRIP_BUNDLE, tripBundle} from './trip-styles.mjs';
 import {siteConfig, pageMeta, applySiteMeta, robotsTxt, sitemapXml, routeOf} from './site-meta.mjs';
 import {analyticsConfig, analyticsPage, applyAnalytics} from './analytics.mjs';
 import {CUSTOM_TRIP_ROUTES, previewProblem} from './custom-trips.mjs';
+import {DOSSIER_ROUTE, dossierPages, redirectPage} from './dossier-pages.mjs';
 const site=siteConfig();
 // Generated pages carry the GA4 block when this deployment measures, as build.mjs writes them.
 const analytics=analyticsConfig(process.env,site);
@@ -42,8 +43,13 @@ for(const t of trips)for(const slug of [t.slug,...(t.aliases??[])]){const curren
 for(const t of trips)for(const slug of [t.slug,...(t.aliases??[])]){const file=path.join(root,'inscripciones',slug,'index.html');const html=await readFile(file,'utf8');if(html!==applyAnalytics(applySiteMeta(renderRegistration(t,slug),pageMeta(`/inscripciones/${slug}/`,trips,site),site),analyticsPage(`/inscripciones/${slug}/`,trips),analytics))errors.push(`Registration page out of date: ${slug}`);if(registrationDepartures(t).length&&!html.includes(`action="${brevoConfig.action}"`))errors.push(`Brevo endpoint missing: ${slug}`);}
 async function walk(dir){const files=[];for(const e of await readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())files.push(...await walk(p));else files.push(p);}return files;}
 const files=await walk(root);
+// Dossier links are bare redirects, not site pages: each must be exactly what build.mjs writes for its departure.
+const dossierRoot=path.join(root,DOSSIER_ROUTE)+path.sep;
+const expectedDossiers=new Map([['index.html',redirectPage('/viajes/')],...dossierPages(trips).map(p=>[path.join(p.id,'index.html'),redirectPage(p.target)])]);
+for(const file of files.filter(f=>f.startsWith(dossierRoot))){const rel=path.relative(dossierRoot,file);if(!expectedDossiers.has(rel))errors.push(`Unexpected dossier file: ${file}`);else if(await readFile(file,'utf8')!==expectedDossiers.get(rel))errors.push(`Dossier link out of date: ${file}`);}
+for(const rel of expectedDossiers.keys())try{await access(path.join(dossierRoot,rel));}catch{errors.push(`Missing dossier link: ${rel}`);}
 const pages=new Map();
-for(const file of files.filter(f=>f.endsWith('.html'))){
+for(const file of files.filter(f=>f.endsWith('.html')&&!f.startsWith(dossierRoot))){
  const html=await readFile(file,'utf8');const matches=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  const ids=new Set(matches);if(ids.size!==matches.length)errors.push(`Duplicate IDs: ${file}`);
  pages.set(file,{html,ids});
