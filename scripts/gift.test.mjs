@@ -367,3 +367,61 @@ test('cada petición lleva una señal que combina la suya con el plazo', async (
     assert.equal(call.redirect, 'error');
   }
 });
+
+test('al acabarse el plazo se aborta la señal de la petición en curso, antes de contestar', async () => {
+  const seen = [];
+  const {f, run} = setup({budgetMs: 30, table: {'GET /v3/contacts/lists': call => {
+    call.signal.addEventListener('abort', () => seen.push('abortada'));
+    return {status: 200, stall: true};
+  }}});
+  await run(REQ).then(() => seen.push('contestada'));
+  assert.deepEqual(seen, ['abortada', 'contestada']);
+  assert.equal(f.calls.at(-1).signal.reason?.message, 'Plazo agotado.');
+});
+
+test('el cuerpo de la lista no llega: contesta dentro del plazo, con enlace y sin enviar', async () => {
+  const {f, logs, run} = setup({budgetMs: 30, table: {'GET /v3/contacts/lists': {status: 200, stall: true}}});
+  const started = Date.now();
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+  assert.ok(Date.now() - started < 500);
+  assert.equal(f.calls.find(c => c.path === '/v3/smtp/email'), undefined);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'lista', estado: 0}]);
+});
+
+test('el envío contesta 201 y su cuerpo no llega: envio con enlace, sin guardar el contacto', async () => {
+  const c = clock();
+  const {f, logs, run} = setup({now: c.now, table: {'POST /v3/smtp/email': () => { c.advance(6970); return {status: 201, stall: true}; }}});
+  const started = Date.now();
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio', titulo: GUIA.title, enlace: ENLACE});
+  assert.ok(Date.now() - started < 500);
+  await settle(20);
+  assert.equal(post(f, '/v3/contacts'), undefined);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'enviar', estado: 0}]);
+});
+
+test('el cuerpo de Sanity no llega: envio sin enlace', async () => {
+  const {f, logs, run} = setup({budgetMs: 30, table: {[SANITY]: {status: 200, stall: true}}});
+  const started = Date.now();
+  assert.deepEqual(await run(REQ), {ok: false, motivo: 'envio'});
+  assert.ok(Date.now() - started < 500);
+  assert.deepEqual(brevoCalls(f), []);
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'ficha'}]);
+});
+
+test('el cuerpo de guardar o del evento no llega: la respuesta sigue siendo enviado', async () => {
+  for (const [route, entry] of [['POST /v3/contacts', {regalo: 'guia', origen: 'instagram', resultado: 'contacto', paso: 'guardar', estado: 0}],
+    ['POST /v3/events', {regalo: 'guia', origen: 'instagram', resultado: 'evento', paso: 'evento', estado: 0}]]) {
+    const c = clock();
+    const {logs, run} = setup({now: c.now, table: {[route]: () => { c.advance(6970); return {status: 201, stall: true}; }}});
+    assert.deepEqual(await run(REQ), {ok: true, enviado: true, titulo: GUIA.title, enlace: ENLACE});
+    assert.deepEqual(logs, [entry, {regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+  }
+});
+
+test('una entrega normal no deja temporizadores pendientes', async () => {
+  const timers = () => process.getActiveResourcesInfo().filter(kind => kind === 'Timeout').length;
+  const before = timers();
+  const {run} = setup();
+  await run(REQ);
+  assert.equal(timers(), before);
+});

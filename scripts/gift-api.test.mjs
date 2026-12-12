@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {handle} from '../api/regalo.mjs';
+import {deliverGift} from './gift.mjs';
 import {fakeFetch} from './gift-fake-fetch.mjs';
 
 const req = (init = {}) => new Request('https://www.letsurftogether.com/api/regalo/', {method: 'POST',
@@ -72,7 +73,27 @@ test('si la entrega no contesta, el plazo propio responde y lo apunta una vez', 
   const deliver = () => new Promise(() => {});
   const res = await handle(req(), {env: {REGALOS_SECRET: 's3'}, log: e => logs.push(e), deadlineMs: 15, deliver});
   assert.deepEqual(await res.json(), {ok: false, enviado: false, motivo: 'envio', titulo: '', enlace: ''});
-  assert.deepEqual(logs, [{resultado: 'plazo'}]);
+  assert.deepEqual(logs, [{resultado: 'plazo', paso: 'respuesta'}]);
+});
+
+test('el envío contesta 201 y su cuerpo no llega: la respuesta lleva el enlace y llega antes del respaldo', async () => {
+  const PDF = 'https://descargas.letsurftogether.com/guia-takeoff.pdf';
+  let t = 1_000_000;
+  const f = fakeFetch({
+    'GET /v2025-02-19/data/query/production': {status: 200, json: {result: [{title: 'Guía', subject: 'Tu guía', body: 'Aquí.', buttonLabel: 'Descargar', url: PDF, image: null}]}},
+    'GET /v3/contacts/lists': {status: 200, json: {count: 1, lists: [{id: 7, name: 'Regalo · guia'}]}},
+    'GET /v3/contacts/a%40b.es': {status: 404, json: {}},
+    'POST /v3/smtp/email': () => { t += 6970; return {status: 201, stall: true}; },
+    'POST /v3/contacts': {status: 204}, 'POST /v3/events': {status: 204},
+  });
+  const env = {REGALOS_SECRET: 's3', BREVO_API_KEY: 'k', BREVO_REGALO_TEMPLATE_ID: '9', BREVO_REGALOS_FOLDER_ID: '12', SANITY_READ_TOKEN: 't', VERCEL_ENV: 'production'};
+  const logs = [];
+  const started = Date.now();
+  const res = await handle(req(), {env, fetchImpl: f, log: e => logs.push(e), deliver: (body, options) => deliverGift(body, {...options, now: () => t})});
+  assert.ok(Date.now() - started < 500);
+  assert.deepEqual(await res.json(), {ok: false, enviado: false, motivo: 'envio', titulo: 'Guía', enlace: 'https://www.letsurftogether.com/descargas/guia-takeoff.pdf'});
+  assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'plazo', paso: 'enviar', estado: 0}]);
+  assert.equal(f.calls.find(c => c.path === '/v3/contacts' && c.method === 'POST'), undefined);
 });
 
 test('una entrega que lanza: 200 con las cinco claves, nunca un 500', async () => {

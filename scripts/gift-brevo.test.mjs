@@ -176,3 +176,13 @@ test('fakeFetch anota signal y redirect, y acepta respuestas que tardan o no lle
   assert.equal(never, 'pendiente');
   assert.equal(f.calls.length, 2);
 });
+
+test('fakeFetch con stall: contesta las cabeceras y el cuerpo no llega nunca', async () => {
+  const f = fakeFetch({'POST /v3/smtp/email': {status: 201, stall: true}});
+  const r = await f('https://api.brevo.com/v3/smtp/email', {method: 'POST', body: '{}'});
+  assert.equal(r.status, 201);
+  assert.equal(r.ok, true);
+  for (const read of [r.json(), r.text()]) {
+    assert.equal(await Promise.race([read, new Promise(resolve => setTimeout(resolve, 10, 'pendiente'))]), 'pendiente');
+  }
+});

@@ -212,13 +212,16 @@ duplicar el disparador, probar con su propia cuenta y retirar un regalo.
   primeras peticiones de un regalo recién creado pueden crear dos listas con el mismo nombre: no
   hay un almacén compartido sobre el que bloquear. Probar cada regalo una vez antes de publicar
   la publicación (paso de la guía) deja su lista creada y elimina el segundo caso.
+- Si el plazo corta un envío que Brevo ya había aceptado, a la persona se le dice que ha fallado
+  y recibe el enlace en el chat, su dirección no entra en la lista del regalo y, si lo vuelve a
+  pedir, el email se envía por segunda vez.
 
 ## Por confirmar durante la implementación
 
 - Que `/api/regalo/` (con barra final) llega a la función. La documentación de Vercel confirma
   que `api/` funciona con el preset «Other» (`export default { fetch }` o `export function POST`)
   y que con `trailingSlash: true` la ruta sin barra responde 308; falta verlo desplegado.
-- Que el plan gratuito de Brevo admite eventos por API; si no, se quita el paso 5 y el historial
+- Que el plan gratuito de Brevo admite eventos por API; si no, se quita el paso 7 y el historial
   queda en las listas.
 - Qué devuelve Brevo al superar los 300 envíos diarios, para tratarlo como `motivo: "envio"`.
 

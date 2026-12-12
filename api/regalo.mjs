@@ -40,7 +40,7 @@ export async function handle(request, {env = process.env, fetchImpl = fetch, log
     const delivery = (async () => deliver(body, {env, fetchImpl, log: write, budgetMs: Math.max(0, deadlineMs - 1000)}))();
     const result = await Promise.race([delivery, expired]);
     if (result === null) {
-      write({resultado: 'plazo'});
+      write({resultado: 'plazo', paso: 'respuesta'});
       return reply(200, withAllKeys({ok: false, motivo: 'envio'}));
     }
     return reply(200, withAllKeys(result));

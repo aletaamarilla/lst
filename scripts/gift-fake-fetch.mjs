@@ -1,5 +1,6 @@
 // Test helper: a fetch stand-in driven by a table. Never touches the network.
 // An entry may be a function of the call; it may return a promise (late or never-resolving answers).
+// `stall: true` answers the headers and never delivers the body, whatever the signal says.
 export function fakeFetch(table) {
   const calls = [];
   async function fetchImpl(input, options = {}) {
@@ -14,11 +15,12 @@ export function fakeFetch(table) {
       signal: options.signal, redirect: options.redirect};
     calls.push(call);
     const entry = await (typeof table[key] === 'function' ? table[key](call) : table[key]);
-    const {status = 200, json} = entry;
+    const {status = 200, json, stall = false} = entry;
+    const never = () => new Promise(() => {});
     return {
       ok: status >= 200 && status < 300, status,
-      json: async () => { if (json === undefined) throw Error('fakeFetch: sin cuerpo JSON'); return structuredClone(json); },
-      text: async () => (json === undefined ? '' : JSON.stringify(json)),
+      json: stall ? never : async () => { if (json === undefined) throw Error('fakeFetch: sin cuerpo JSON'); return structuredClone(json); },
+      text: stall ? never : async () => (json === undefined ? '' : JSON.stringify(json)),
     };
   }
   fetchImpl.calls = calls;
