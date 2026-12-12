@@ -95,5 +95,6 @@ Cada botón lleva a `https://www.letsurftogether.com/dossier/<salida>/`, que abr
 ### A tener en cuenta
 
 - Estos emails cuentan dentro de los 300 envíos diarios de toda la cuenta de Brevo.
+- Cada automatización guarda su propia copia del email. Para cambiar el texto, una fecha o un botón, abre la automatización, entra en el paso del email y edítalo ahí: los cambios en Plantillas no llegan a lo que ya se envía. Desde ese mismo paso puedes enviarte una prueba.
 - Estar en una lista de leads no es permiso para mandar campañas: solo los contactos con **OPT_IN** han aceptado recibir novedades.
 - Quien rellena dos veces el mismo formulario recibe el email una sola vez.
