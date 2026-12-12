@@ -78,7 +78,7 @@ Así, cuando los pasos siguientes hablen de ellos, ya existen.
 
 Crea un flujo nuevo llamado **Entregar regalo** con estos pasos, en este orden:
 
-1. **Mensaje con botón.** Escribe un mensaje de bienvenida, por ejemplo «¡Hola! Te mando el regalo por email», con un botón «Quiero mi regalo».
+1. **Mensaje con botón.** Escribe un mensaje de bienvenida, por ejemplo «¡Hola! Te lo mando por email», con un botón «Quiero recibirlo». Ni el chat ni el email tienen por qué decir «regalo»: escribe lo que mandas (la guía, el enlace al grupo…).
 2. **Pedir el email.** Añade una pregunta que pida el email y guarda la respuesta en el campo de email de ManyChat.
 3. **Pregunta de novedades.** Escribe «¿Quieres que te avisemos de los próximos viajes?» con dos botones, «Sí» y «No». El botón «Sí» guarda `sí` en el campo `novedades`; el botón «No» guarda `no`.
 4. **Vaciar los campos de la respuesta.** Añade una acción que vacíe los campos de usuario `ok`, `enviado`, `motivo` y `enlace` que creaste al principio (los rellena el paso 6). Así no queda la respuesta de una vez anterior.

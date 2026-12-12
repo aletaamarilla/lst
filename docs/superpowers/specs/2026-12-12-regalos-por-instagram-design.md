@@ -168,8 +168,9 @@ se llaman «PRUEBA · Regalo · …» para no mezclar pruebas con leads reales.
   de Instagram va al campo `INSTAGRAM`, que ya existe.
 - Carpeta «Regalos» para las listas.
 - Plantilla transaccional «Regalo»: cabecera LST, foto, título, saludo, texto, botón, enlace en
-  texto y pie con el motivo del email («Te escribimos porque pediste este regalo en
-  Instagram»). Sin enlace de baja: es un email pedido por la persona, y la baja de Brevo
+  texto y pie con el motivo del email («Te escribimos porque nos lo pediste en
+  Instagram»). Ningún texto fijo dice «regalo»: lo que recibe la persona (una guía, un grupo) lo
+  nombra cada ficha. Sin enlace de baja: es un email pedido por la persona, y la baja de Brevo
   bloquearía su dirección para regalos futuros. La baja de novedades va en las campañas. El
   HTML vive en el repositorio
   (`docs/emails/regalo.html`) y se sube a Brevo; usa `{{ params.* }}` sin condiciones: la función

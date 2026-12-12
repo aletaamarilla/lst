@@ -9,7 +9,7 @@ test('the template uses exactly the params the function sends', () => {
   assert.deepEqual(used, ['boton', 'enlace', 'foto', 'origen', 'saludo', 'texto', 'titulo']);
   assert.ok(!/\{%/.test(html), 'sin condiciones');
   assert.ok(!/unsubscribe|mirror|<script/i.test(html));
-  assert.ok(html.includes('Te escribimos porque pediste este regalo en {{ params.origen }}.'));
+  assert.ok(html.includes('Te escribimos porque nos lo pediste en {{ params.origen }}.'));
 });
 
 test('every image has an alt attribute and nothing is loaded over http', () => {
