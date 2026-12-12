@@ -45,3 +45,55 @@ Las ocho salidas del formulario recibido se vinculan por destino, fecha inicial 
 Una fecha completa, un viaje por anunciar o una salida sin correspondencia en Brevo no permite inscripción y conserva la consulta al equipo. Al despublicar el viaje y reconstruir se retira el formulario también de sus rutas antiguas. La disponibilidad es editorial: un formulario ya abierto puede quedar desactualizado hasta recargar; Brevo no es un inventario de reservas.
 
 La recepción en la cuenta del cliente y las automatizaciones/listas/confirmaciones configuradas en Brevo requieren una prueba coordinada con el cliente. Las comprobaciones locales interceptan todos los envíos y no crean contactos.
+
+## Dossier por email desde los anuncios de Meta
+
+Quien rellena el formulario de un anuncio de Meta recibe al momento un email con el dossier de cada salida de ese destino. Funciona solo con Brevo, sin Zapier ni ninguna otra herramienta: Brevo recibe el lead, lo mete en la lista del destino y una automatización envía el email.
+
+| Destino | Lista en Brevo | Automatización y email |
+|---|---|---|
+| Marruecos | LEADS_MARRUECOS_ENERO_2027 | Dossier · Marruecos |
+| Maldivas | LEADS MALDIVAS 2027 | Dossier · Maldivas |
+| Fuerteventura | LEADS FUERTEVENTURA 2027 | Dossier · Fuerteventura |
+| Senegal | LEADS SENEGAL 2027 | Dossier · Senegal |
+
+### 1. Conectar Meta con Brevo (una vez)
+
+1. En Brevo, abre **Integraciones** y busca **Meta Ads (by Brevo)**. Pulsa **Configurar la integración**, ponle un nombre y continúa.
+2. Elige **Sincronizar leads de Meta Ads con Brevo** y entra con la cuenta personal de Facebook que gestiona los anuncios (necesitas ser administrador o gestor de la página).
+3. Elige la página de Let’s Surf Together.
+4. Por cada formulario: elígelo, elige su lista (la de la tabla) y empareja las preguntas:
+   - Correo electrónico → email.
+   - Nombre → **NOMBRE**. Apellidos → **APELLIDOS**. Teléfono → **WHATSAPP**.
+   - Fecha, si el formulario la pregunta → **FECHA_DESTINOS**.
+   - Casilla de «avisadme de próximos viajes», solo si el formulario la tiene → **OPT_IN**. No emparejes **OPT_IN** con ninguna otra pregunta.
+5. Pulsa **Añadir formulario** para el siguiente destino y, al terminar, **Guardar y activar**.
+
+Solo entran los leads que rellenen el formulario después de activarlo; los anteriores no se importan.
+
+### 2. Probarlo antes de activar la automatización
+
+1. Abre la herramienta de pruebas de anuncios de clientes potenciales de Meta (Lead Ads Testing Tool), elige la página y el formulario y envía un lead de prueba con un email tuyo.
+2. En Brevo, comprueba que ese contacto aparece en la lista del destino.
+3. Activa la automatización «Dossier · <destino>» (Automatizaciones → abrirla → **Activar**).
+4. Envía otro lead de prueba **con otro email** (quien ya está en la lista no vuelve a recibir el email) y comprueba que llega el email (mira también en spam) y que cada botón abre su dossier.
+
+### 3. Cómo funcionan los botones del email
+
+Cada botón lleva a `https://www.letsurftogether.com/dossier/<salida>/`, que abre siempre el PDF que tenga esa salida en Studio. Si cambias un PDF siguiendo el paso 3 «Sustituir el PDF», el email manda el nuevo sin tocar nada en Brevo. Cuando la salida pasa o se despublica, el enlace lleva a la página de viajes.
+
+`<salida>` es el identificador de la fecha, el mismo que aparece en la dirección de inscripción de esa fecha (`?salida=marruecos-2027-01-17`).
+
+### 4. Añadir un destino o una fecha nueva
+
+1. Crea en Brevo la lista del destino (Contactos → Listas → Crear una lista).
+2. En Plantillas, duplica el email de otro destino. Cambia el título, la foto, las fechas, el nivel y la dirección de cada botón a `https://www.letsurftogether.com/dossier/<salida>/`.
+3. En Automatizaciones, duplica la de otro destino: cambia la lista que la inicia y el email que envía.
+4. En la integración de Meta Ads, añade el formulario nuevo con su lista.
+5. Prueba como en el punto 2 y activa la automatización.
+
+### A tener en cuenta
+
+- Estos emails cuentan dentro de los 300 envíos diarios de toda la cuenta de Brevo.
+- Estar en una lista de leads no es permiso para mandar campañas: solo los contactos con **OPT_IN** han aceptado recibir novedades.
+- Quien rellena dos veces el mismo formulario recibe el email una sola vez.
