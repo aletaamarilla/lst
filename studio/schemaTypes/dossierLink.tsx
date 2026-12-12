@@ -11,7 +11,7 @@ export function DossierLinkInput(props: StringInputProps) {
     <Stack gap={2}>
       <TextInput readOnly value={url} onFocus={(event) => event.currentTarget.select()} />
       <Text size={1} muted>
-        Funciona cuando el viaje está publicado. Siempre abre el PDF actual de esta fecha, y cuando la fecha pasa lleva a la página de viajes.
+        Solo funciona con el viaje publicado. Cuando la fecha ya ha pasado, lleva a la página de viajes.
       </Text>
     </Stack>
   )
