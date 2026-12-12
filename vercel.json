@@ -9,6 +9,10 @@
     {
       "source": "/descargas/:path*",
       "destination": "https://descargas.letsurftogether.com/:path*"
+    },
+    {
+      "source": "/dossier/:path+",
+      "destination": "/dossier/index.html"
     }
   ],
   "headers": [

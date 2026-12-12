@@ -59,24 +59,28 @@ de que la respuesta de Meta coincida exactamente con el campo de Brevo.
 
 ## Diseño
 
-### 1. Enlace fijo por salida en la web: `/dossier/<viaje>/`
+### 1. Enlace fijo por salida en la web: `/dossier/<id de la salida>/`
 
-El build genera, para cada viaje publicado con dossier, `dist/dossier/<slug>/index.html`: una
-página mínima que redirige al instante (`meta refresh` a 0 s) a `/descargas/<archivo>.pdf`, con el
-enlace visible por si el navegador no redirige. Usa el dossier de la salida si lo tiene y si no el
-general del viaje, igual que la ficha del viaje. Lleva `noindex, nofollow` y no entra en el
-sitemap. Si un viaje deja de estar publicado o se queda sin dossier, su página sigue existiendo y
-manda a `/viajes/<slug>/` (o a `/viajes/` si tampoco existe), para que un email antiguo nunca dé
-404. Como cada publicación en Studio ya dispara un despliegue, el enlace sigue al PDF nuevo sin
-tocar Brevo.
+El build genera, para cada salida publicada, `dist/dossier/<id>/index.html`: una página mínima que
+redirige al instante (`meta refresh` a 0 s) a `/descargas/<archivo>.pdf`, con el enlace visible por
+si el navegador no redirige. Usa el dossier de la salida si lo tiene y si no el general del viaje,
+igual que la ficha del viaje; sin ninguno, manda a `/viajes/<viaje>/`. Lleva `noindex,nofollow`, no
+carga analítica y no entra en el sitemap. Los ids son los de las salidas: `marruecos-2027-01-17`,
+`marruecos-2027-01-24`, `maldivas-2027-03-21`, `maldivas-2027-03-28`, `fuerteventura-2027-02-12`
+y `senegal-2027-02-28`.
 
-Los emails enlazan `https://www.letsurftogether.com/dossier/<slug>/`.
+Cuando una salida pasa o se despublica, su página desaparece y `vercel.json` reescribe cualquier
+`/dossier/…` desconocido a `/dossier/index.html`, que manda a `/viajes/`: un email antiguo nunca da
+404. Vercel sirve primero los archivos reales y solo después aplica la reescritura. La comprobación
+del despliegue (`scripts/check.mjs`) exige que cada página sea exactamente la de su salida. Como
+cada publicación en Studio ya dispara un despliegue, el enlace sigue al PDF nuevo sin tocar Brevo.
+
+Los emails enlazan `https://www.letsurftogether.com/dossier/<id>/`.
 
 ### 2. Brevo: listas
 
-Una lista por destino en una carpeta «Leads Meta»: se reutilizan «LEADS_MARRUECOS_ENERO_2027» y
-«LEADS MALDIVAS 2027» y se crean «LEADS FUERTEVENTURA 2027» y «LEADS SENEGAL 2027» con el mismo
-estilo de nombre. (Mover las dos existentes de carpeta es opcional y lo decide el cliente.)
+Una lista por destino: se reutilizan «LEADS_MARRUECOS_ENERO_2027» y «LEADS MALDIVAS 2027» y se
+crean «LEADS FUERTEVENTURA 2027» y «LEADS SENEGAL 2027» con el mismo estilo de nombre.
 
 ### 3. Brevo: un email por destino (cuatro plantillas)
 
@@ -108,12 +112,13 @@ activación.
 
 `docs/guia-cliente.md` gana la sección «Dossier por email desde los anuncios de Meta»: conectar
 Meta, emparejar campos, probar un formulario y añadir un destino nuevo (lista, duplicar email y
-automatización, cambiar los botones a `/dossier/<viaje>/`).
+automatización, cambiar los botones a `/dossier/<id de la salida>/`).
 
 ## Comprobaciones
 
-- Pruebas del build: página por viaje con dossier, salida con dossier propio, viaje sin dossier,
-  viaje despublicado, `noindex` y ausencia en el sitemap.
+- Pruebas del build: página por salida, dossier propio de la salida, viaje sin dossier, enlace de
+  una salida que ya no existe, `noindex`, sin analítica, fuera del sitemap y aceptadas por la
+  comprobación del despliegue.
 - En `staging.letsurftogether.com`: cada `/dossier/<slug>/` abre su PDF.
 - Brevo: vista previa y email de prueba de cada plantilla a la dirección que indique el usuario;
   cada automatización leída de vuelta antes de activarla.

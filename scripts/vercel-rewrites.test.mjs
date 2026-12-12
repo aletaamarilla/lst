@@ -6,7 +6,7 @@ import {DOSSIER_HOST, DOSSIER_PATH} from './dossier-url.mjs';
 const config = JSON.parse(await readFile('vercel.json', 'utf8'));
 
 test('the PDF path is proxied to the downloads host and cached, and no redirect captures it', () => {
-  assert.deepEqual(config.rewrites, [{source: DOSSIER_PATH + '/:path*', destination: `https://${DOSSIER_HOST}/:path*`}]);
+  assert.deepEqual(config.rewrites.filter(r => r.source.startsWith(DOSSIER_PATH)), [{source: DOSSIER_PATH + '/:path*', destination: `https://${DOSSIER_HOST}/:path*`}]);
   const rule = config.headers.find(h => h.source === DOSSIER_PATH + '/(.*)');
   assert.ok(rule?.headers.some(h => h.key === 'x-vercel-enable-rewrite-caching' && h.value === '1'), 'rewrite caching must be explicit');
   for (const redirect of config.redirects) assert.ok(!new RegExp('^' + redirect.source + '$').test(DOSSIER_PATH + '/a.pdf'), redirect.source);
