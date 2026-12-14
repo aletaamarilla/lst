@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guía de ManyChat para LST</title>
-<meta name="claude:search" content="Guía paso a paso para configurar ManyChat y que, cuando alguien comenta una palabra en Instagram, reciba por email la guía de surf de LST. Lleva dibujos de cada bloque de ManyChat, textos para copiar y una lista de comprobación final. Es un manual de instrucciones ilustrado, tipo tutorial para principiantes.">
+<meta name="claude:search" content="Instrucciones para conectar una automatización de ManyChat con la web de LST mediante un External Request, de modo que quien comenta una palabra en Instagram reciba una guía de surf por email. Incluye la URL, la cabecera y el cuerpo JSON para copiar, la respuesta de la web y qué contestar en cada caso. Es una ficha técnica ilustrada de integración.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -86,8 +86,8 @@ footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 
 <header class="band hero">
 <div class="wrap">
-<h1>Cómo montar ManyChat para mandar la guía de la postura</h1>
-<p class="lead">Alguien comenta <b>POSTURA</b> en una publicación, ManyChat le escribe por privado, le pide el email y la web le manda la guía con un botón para descargarla. Aquí tienes cómo dejarlo montado, paso a paso y con dibujos de cada bloque.</p>
+<h1>Conectar ManyChat con la web de LST</h1>
+<p class="lead">Alguien comenta <b>POSTURA</b>, ManyChat le pide el email y la web de LST le manda la guía con un botón para descargarla. La automatización la montas como siempre; aquí está solo lo que hay que configurar para hablar con la web.</p>
 
 <figure>
 <svg viewBox="0 0 960 400" role="img" aria-label="Recorrido: comentario POSTURA en Instagram, chat que pide el email y email con el botón Descargar la guía">
@@ -142,174 +142,142 @@ footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 </header>
 
 <nav class="nav" aria-label="Secciones">
-<a href="#antes">Antes de empezar</a><a href="#piezas">Las tres piezas</a><a href="#campos">1 · Campos</a><a href="#flujo">2 · Flujo común</a><a href="#postura">3 · Automatización POSTURA</a><a href="#probar">4 · Probar</a><a href="#fallos">Si algo falla</a>
+<a href="#antes">Qué necesitas</a><a href="#llamada">La llamada</a><a href="#respuesta">La respuesta</a><a href="#nuevo">Contenido nuevo</a><a href="#probar">Probar</a><a href="#fallos">Si algo falla</a>
 </nav>
 
 <section class="band" id="antes">
 <div class="wrap">
-<h2>Antes de empezar, ten esto a mano</h2>
-<p>Se tarda unos 30 minutos la primera vez. Los pasos 1 y 2 se hacen <b>una sola vez</b>; el paso 3 se repite cada vez que haya un contenido nuevo para mandar.</p>
+<h2>Qué necesitas</h2>
+<p>La automatización la montas como siempre: palabra clave, mensaje, pedir el email. Lo único nuevo es un <b>External Request</b> que le pasa el email a la web de LST. La web manda el email con la guía y te contesta qué ha pasado, para que el chat responda una cosa u otra.</p>
 <div class="need">
-<div><b>ManyChat Pro</b>Con la cuenta de Instagram de LST conectada. El paso que habla con la web («External Request») solo existe en Pro.</div>
-<div><b>La clave secreta</b>Te la paso yo aparte, por privado. No la pegues en ningún sitio que no sea el paso 2.5 de esta guía.</div>
-<div><b>La ficha en Studio</b><span class="done">Ya está creada y publicada:</span> «La postura base», con el identificador <code>postura</code>.</div>
-<div><b>Una cuenta de Instagram personal</b>Para hacer la prueba final. Con la propia cuenta de LST no funciona.</div>
+<div><b>ManyChat Pro</b>External Request solo está en los planes de pago.</div>
+<div><b>La clave secreta</b>Te la paso aparte, por privado. Solo va en la cabecera de la llamada, en ningún otro sitio.</div>
+<div><b>El identificador</b>Cada contenido tiene uno. Tú nos dices cuál quieres y nosotros dejamos preparado el contenido con ese identificador. El de esta guía es <code>postura</code>.</div>
 </div>
 </div>
 </section>
 
-<section class="band alt" id="piezas">
+<section class="band alt" id="esquema">
 <div class="wrap map">
-<h2>Las tres piezas y cómo se pasan el testigo</h2>
-<p>La automatización de cada publicación solo dice <b>qué</b> hay que mandar. El flujo común hace el resto: pide el email, llama a la web y contesta. La web busca la ficha en Studio y manda el email.</p>
+<h2>Cómo encaja</h2>
 <figure>
-<svg viewBox="0 0 960 230" role="img" aria-label="La automatización POSTURA guarda regalo igual a postura y salta al flujo Entregar regalo, que llama a la web de LST, que lee Studio y manda el email con Brevo">
+<svg viewBox="0 0 960 210" role="img" aria-label="ManyChat manda el email y el identificador a la web de LST, la web manda el email con la guía y devuelve ok, enviado, motivo y enlace a ManyChat">
 <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
 <g font-family="'Work Sans',system-ui,sans-serif" fill="currentColor">
-<rect x="10" y="40" width="200" height="110" rx="6" fill="none" stroke="#6b4fd8" stroke-width="3"/>
-<text x="110" y="74" text-anchor="middle" font-size="15" font-weight="700">Automatización</text>
-<text x="110" y="96" text-anchor="middle" font-size="15" font-weight="700">«POSTURA»</text>
-<text x="110" y="124" text-anchor="middle" font-size="12">una por contenido</text>
-<line x1="212" y1="95" x2="318" y2="95" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
-<text x="265" y="84" text-anchor="middle" font-size="12">regalo = postura</text>
-<rect x="322" y="40" width="220" height="110" rx="6" fill="none" stroke="#1f6f73" stroke-width="3"/>
-<text x="432" y="74" text-anchor="middle" font-size="15" font-weight="700">Flujo común</text>
-<text x="432" y="96" text-anchor="middle" font-size="15" font-weight="700">«Entregar regalo»</text>
-<text x="432" y="124" text-anchor="middle" font-size="12">uno solo para todo</text>
-<line x1="544" y1="80" x2="650" y2="80" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
-<text x="597" y="70" text-anchor="middle" font-size="12">email + qué</text>
-<line x1="652" y1="112" x2="546" y2="112" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
-<text x="597" y="132" text-anchor="middle" font-size="12">ok · enviado · enlace</text>
-<rect x="654" y="40" width="140" height="110" rx="6" fill="none" stroke="#fe582e" stroke-width="3"/>
-<text x="724" y="88" text-anchor="middle" font-size="15" font-weight="700">Web LST</text>
-<text x="724" y="110" text-anchor="middle" font-size="12">/api/regalo/</text>
-<line x1="796" y1="95" x2="846" y2="95" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
-<rect x="850" y="40" width="100" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
-<text x="900" y="69" text-anchor="middle" font-size="13" font-weight="600">Studio</text>
-<rect x="850" y="102" width="100" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
-<text x="900" y="131" text-anchor="middle" font-size="13" font-weight="600">Brevo ✉</text>
-<text x="480" y="200" text-anchor="middle" font-size="13">Tú montas las dos piezas de la izquierda. Las de la derecha ya están hechas.</text>
+<rect x="10" y="30" width="270" height="120" rx="6" fill="none" stroke="#6b4fd8" stroke-width="3"/>
+<text x="145" y="66" text-anchor="middle" font-size="16" font-weight="700">Tu automatización</text>
+<text x="145" y="92" text-anchor="middle" font-size="13">palabra clave → email →</text>
+<text x="145" y="114" text-anchor="middle" font-size="13" font-weight="700">External Request</text>
+<line x1="284" y1="72" x2="476" y2="72" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+<text x="380" y="60" text-anchor="middle" font-size="13">email + identificador</text>
+<line x1="478" y1="112" x2="286" y2="112" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+<text x="382" y="134" text-anchor="middle" font-size="13">ok · enviado · motivo · enlace</text>
+<rect x="480" y="30" width="200" height="120" rx="6" fill="none" stroke="#fe582e" stroke-width="3"/>
+<text x="580" y="84" text-anchor="middle" font-size="16" font-weight="700">Web LST</text>
+<text x="580" y="108" text-anchor="middle" font-size="13">ya está montada</text>
+<line x1="684" y1="90" x2="776" y2="90" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+<rect x="780" y="44" width="170" height="92" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="865" y="84" text-anchor="middle" font-size="15" font-weight="700">Email</text>
+<text x="865" y="106" text-anchor="middle" font-size="13">con el botón al PDF</text>
+<text x="480" y="190" text-anchor="middle" font-size="13">Tú solo configuras la caja de la izquierda.</text>
 </g>
 </svg>
-<figcaption>«regalo» es solo el nombre interno del campo: la persona nunca lee esa palabra.</figcaption>
 </figure>
 </div>
 </section>
 
-<section class="band" id="campos">
+<section class="band" id="llamada">
 <div class="wrap">
-<h2>Paso 1 · Crea seis campos (una sola vez)</h2>
-<p>En ManyChat ve a <b>Settings → Fields</b> y pulsa <b>+ New User Field</b> seis veces. Escribe cada nombre exactamente así, en minúsculas, y elige el tipo que pone debajo.</p>
-<div class="fields">
-<div><b>regalo</b><span>Text · qué contenido pide</span></div>
-<div><b>novedades</b><span>Text · si quiere avisos</span></div>
-<div><b>motivo</b><span>Text · respuesta de la web</span></div>
-<div><b>enlace</b><span>Text · respuesta de la web</span></div>
-<div class="b"><b>ok</b><span>True/False · respuesta de la web</span></div>
-<div class="b"><b>enviado</b><span>True/False · respuesta de la web</span></div>
-</div>
-<p class="small" style="margin-top:12px">Los cuatro últimos los rellena la web en el paso 2.6. Tú no escribes nada en ellos.</p>
-</div>
-</section>
-
-<section class="band alt" id="flujo">
-<div class="wrap">
-<h2>Paso 2 · El flujo común «Entregar regalo» (una sola vez)</h2>
-<p>Ve a <b>Automation → + New Automation</b>, elige empezar desde cero y llámalo <b>Entregar regalo</b>. No le pongas disparador: lo arrancan las automatizaciones del paso 3. Añade estos bloques en este orden, uniendo cada uno con el siguiente.</p>
+<h2>La llamada: el External Request</h2>
+<p>Ponlo justo después de guardar el email. Antes, vacía los campos de la respuesta (<code>ok</code>, <code>enviado</code>, <code>motivo</code>, <code>enlace</code>) para que no se cuele la de una vez anterior.</p>
 
 <div class="step">
-<div><span class="num">1</span><h3>Mensaje con botón</h3><p>Bloque <b>Instagram → Send Message</b>. Escribe un saludo corto y añade un botón «Quiero recibirlo» que lleve al bloque 2.</p><p class="small">Ni el chat ni el email deben decir «regalo»: di lo que mandas (la guía, el enlace al grupo…).</p></div>
-<div class="node m"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Send Message</header><div class="in"><div class="bub">¡Hola! Te lo mando por email 🙌</div><span class="btn">Quiero recibirlo</span></div></div>
+<div>
+<h3>Request</h3>
+<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg>External Request</header><div class="in"><div class="row"><span>Request type</span><span><b>POST</b></span></div><div class="row"><span>URL</span><span>…/api/regalo/</span></div><div class="row"><span>Header</span><span>Authorization</span></div><div class="row"><span>Body</span><span>JSON</span></div></div></div>
 </div>
-
-<div class="step">
-<div><span class="num">2</span><h3>Pedir el email</h3><p>Otro <b>Send Message</b> con la pregunta, y debajo un elemento <b>User Input</b>: tipo de respuesta <b>Email</b>, y guarda la respuesta en el campo del sistema <b>Email</b>.</p></div>
-<div class="node m"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>Send Message + User Input</header><div class="in"><div class="bub">¿A qué email te lo mando?</div><div class="row"><span>Tipo de respuesta</span><span>Email</span></div><div class="row"><span>Guardar en</span><span>Email (sistema)</span></div></div></div>
-</div>
-
-<div class="step">
-<div><span class="num">3</span><h3>Pregunta de novedades</h3><p>Un <b>Send Message</b> con dos botones. A cada botón ponle la acción <b>Set User Field</b> sobre el campo <code>novedades</code>: el «Sí» guarda <code>sí</code> y el «No» guarda <code>no</code>. Los dos botones siguen al bloque 4.</p></div>
-<div class="node m"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Send Message</header><div class="in"><div class="bub">¿Quieres que te avisemos de los próximos viajes?</div><span class="btn">Sí → novedades = sí</span><span class="btn">No → novedades = no</span></div></div>
-</div>
-
-<div class="step">
-<div><span class="num">4</span><h3>Vaciar la respuesta anterior</h3><p>Bloque <b>Actions</b> con cuatro acciones <b>Clear User Field</b>: <code>ok</code>, <code>enviado</code>, <code>motivo</code> y <code>enlace</code>. Así no se cuela la respuesta de una vez anterior.</p></div>
-<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Actions</header><div class="in"><div class="row"><span>Clear User Field</span><span>ok</span></div><div class="row"><span>Clear User Field</span><span>enviado</span></div><div class="row"><span>Clear User Field</span><span>motivo</span></div><div class="row"><span>Clear User Field</span><span>enlace</span></div></div></div>
-</div>
-
-<div class="step">
-<div><span class="num">5</span><h3>Llamar a la web (External Request)</h3><p>En el mismo bloque <b>Actions</b>, debajo, añade <b>External Request</b> y rellena sus pestañas:</p>
-<ul class="tight"><li><b>Request type:</b> <code>POST</code></li><li><b>Request URL:</b> esta, con la barra del final:</li></ul>
+<div>
+<p><b>URL</b>, con la barra del final:</p>
 <div class="copy"><pre>https://www.letsurftogether.com/api/regalo/</pre><button type="button">Copiar</button></div>
-<ul class="tight"><li><b>Headers:</b> nombre <code>Authorization</code> y valor <code>Bearer</code>, un espacio y la clave secreta. Queda <code>Bearer TU-CLAVE</code>.</li><li><b>Body:</b> tipo <b>JSON</b>. Pega esto:</li></ul>
+<p><b>Header:</b> nombre <code>Authorization</code>, valor <code>Bearer</code> + un espacio + la clave secreta:</p>
+<div class="copy"><pre>Bearer TU-CLAVE</pre><button type="button">Copiar</button></div>
+</div>
+</div>
+
+<div class="step">
+<div>
+<h3>Body (JSON)</h3>
+<p>Pega esto y cambia cada valor en MAYÚSCULAS por su campo con el selector de variables. Deja las comillas.</p>
 <div class="copy"><pre>{"email": "EMAIL", "nombre": "NOMBRE", "instagram": "USUARIO", "regalo": "REGALO", "origen": "instagram", "novedades": "NOVEDADES"}</pre><button type="button">Copiar</button></div>
-<p>Ahora cambia cada palabra en MAYÚSCULAS por el campo de ManyChat: borra la palabra, deja el cursor entre las comillas y elige el campo en el selector de variables.</p>
 </div>
-<div><table class="stack"><thead><tr><th>Palabra</th><th>Campo de ManyChat</th></tr></thead><tbody>
-<tr><td>EMAIL</td><td>Email (sistema)</td></tr>
-<tr><td>NOMBRE</td><td>First Name</td></tr>
-<tr><td>USUARIO</td><td>Instagram Username</td></tr>
-<tr><td>REGALO</td><td>tu campo <code>regalo</code></td></tr>
-<tr><td>NOVEDADES</td><td>tu campo <code>novedades</code></td></tr>
+<div>
+<table class="stack"><thead><tr><th>Clave</th><th>Qué poner</th><th>¿Hace falta?</th></tr></thead><tbody>
+<tr><td><code>email</code></td><td>El email que ha escrito la persona</td><td>Sí</td></tr>
+<tr><td><code>regalo</code></td><td>El identificador del contenido, por ejemplo <code>postura</code>. Puedes escribirlo tal cual o sacarlo de un campo</td><td>Sí</td></tr>
+<tr><td><code>origen</code></td><td>Siempre <code>instagram</code>, escrito así</td><td>Sí</td></tr>
+<tr><td><code>nombre</code></td><td>First Name. Si parece un nombre, el email saluda con él</td><td>No</td></tr>
+<tr><td><code>instagram</code></td><td>Instagram Username, con o sin @</td><td>No</td></tr>
+<tr><td><code>novedades</code></td><td><code>sí</code> si quiere avisos de próximos viajes. Cualquier otra cosa cuenta como no</td><td>No</td></tr>
 </tbody></table>
-<div class="warn"><b>«origen»: «instagram»</b> se queda tal cual, sin tocar. Y la clave secreta no va en el Body ni en ningún otro sitio: solo en la cabecera.</div></div>
-</div>
-
-<div class="step">
-<div><span class="num">6</span><h3>Guardar la respuesta</h3><p>En la pestaña <b>Response mapping</b> del External Request, añade cuatro filas. A la izquierda va la parte de la respuesta y a la derecha el campo donde se guarda.</p><p class="small">Si ManyChat te deja probar la petición (Test the request), ahora te dará «ok: false», porque aún no hay email. Es normal.</p></div>
-<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h12M12 6l6 6-6 6"/></svg>Response mapping</header><div class="in"><div class="row"><span><code>$.ok</code></span><span>→ ok</span></div><div class="row"><span><code>$.enviado</code></span><span>→ enviado</span></div><div class="row"><span><code>$.motivo</code></span><span>→ motivo</span></div><div class="row"><span><code>$.enlace</code></span><span>→ enlace</span></div></div></div>
-</div>
-
-<div class="step">
-<div><span class="num">7</span><h3>Contestar según lo que pase</h3><p>Une el bloque Actions a un bloque <b>Condition</b>. Cada Condition tiene una salida «sí» y otra «si no» (Otherwise). Encadénalas: si la primera no se cumple, pasa a la segunda, y así hasta la cuarta.</p><p>Copia los mensajes de la derecha tal cual.</p></div>
-<div class="out" style="margin-top:0">
-<div><b>A · <code>ok</code> es true y <code>enviado</code> es true</b><span class="bub">Te lo acabo de mandar. Mira también en spam.</span></div>
-<div><b>B · <code>ok</code> es true y <code>enviado</code> es false</b><span class="bub">Ya te lo mandé a ese email. Aquí lo tienes otra vez: + campo <code>enlace</code></span></div>
-<div><b>C · <code>motivo</code> es <code>email</code></b><span class="bub">Ese email no parece correcto. ¿Me lo escribes otra vez? → vuelve al bloque 2</span></div>
-<div><b>D · si no, <code>enlace</code> no está vacío</b><span class="bub">Aquí lo tienes: + campo <code>enlace</code></span></div>
-<div><b>E · en cualquier otro caso</b><span class="bub">Algo ha fallado. Escríbenos y te lo mandamos.</span></div>
 </div>
 </div>
-
-<p style="margin-top:18px">Cuando esté todo unido, pulsa <b>Set Live</b>. Este flujo ya no se vuelve a tocar: todos los contenidos pasan por aquí.</p>
 </div>
 </section>
 
-<section class="band" id="postura">
+<section class="band alt" id="respuesta">
 <div class="wrap">
-<h2>Paso 3 · La automatización «POSTURA» (una por contenido)</h2>
-<p>Esta es la que se repite: para cada guía o enlace nuevo, una automatización igual que esta, con otra palabra y otro identificador.</p>
-
-<div class="step">
-<div><span class="num">1</span><h3>El disparador</h3><p>Crea una automatización nueva llamada <b>POSTURA</b>. Como disparador elige <b>Instagram → User comments on your Post or Reel</b>:</p>
-<ul class="tight"><li><b>Palabra clave:</b> <code>POSTURA</code> (ManyChat no distingue mayúsculas).</li><li><b>Dónde:</b> como POSTURA solo se usa para esta guía, puede ser <b>any Post or Reel</b>. Si algún día repites una palabra, limita cada automatización a su publicación concreta.</li><li>Puedes añadir también <b>User sends a message</b> con la misma palabra, para quien la escriba por privado.</li></ul>
-<p class="small">Si ManyChat lo ofrece, activa la respuesta pública al comentario, por ejemplo «¡Te lo mando por privado! 📩».</p></div>
-<div class="node t"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>When… User comments on your Post or Reel</header><div class="in"><div class="row"><span>Publicación</span><span>any Post or Reel</span></div><div class="row"><span>El comentario contiene</span><span><b>POSTURA</b></span></div></div></div>
+<h2>La respuesta y qué contestar</h2>
+<p>La web siempre contesta con estos cinco datos, aunque algo falle. En <b>Response mapping</b> guarda los cuatro que usa el chat en campos de usuario:</p>
+<div class="fields">
+<div class="b"><b>$.ok</b><span>→ <code>ok</code> · True/False</span></div>
+<div class="b"><b>$.enviado</b><span>→ <code>enviado</code> · True/False</span></div>
+<div><b>$.motivo</b><span>→ <code>motivo</code> · Text</span></div>
+<div><b>$.enlace</b><span>→ <code>enlace</code> · Text</span></div>
+<div><b>$.titulo</b><span>opcional · nombre del contenido</span></div>
 </div>
 
-<div class="step">
-<div><span class="num">2</span><h3>Decir qué se manda y saltar al flujo común</h3><p>Une el disparador a un bloque <b>Actions</b> con dos acciones:</p>
-<ul class="tight"><li><b>Set User Field</b>: campo <code>regalo</code>, valor <code>postura</code>. Es el identificador de la ficha de Studio, en minúsculas y sin espacios.</li><li><b>Start a Flow</b> (o «Go to»): el flujo <b>Entregar regalo</b>.</li></ul>
-<p>Pulsa <b>Set Live</b>.</p></div>
-<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Actions</header><div class="in"><div class="row"><span>Set User Field · regalo</span><span><b>postura</b></span></div><div class="row"><span>Start a Flow</span><span>Entregar regalo</span></div></div></div>
+<h3 style="margin-top:28px">Las salidas, en este orden</h3>
+<div class="out">
+<div><b>A · <code>ok</code> true y <code>enviado</code> true</b><span class="bub">Te lo acabo de mandar. Mira también en spam.</span></div>
+<div><b>B · <code>ok</code> true y <code>enviado</code> false<br><span class="small">Ya se lo habíamos mandado a ese email</span></b><span class="bub">Ya te lo mandé a ese email. Aquí lo tienes otra vez: + <code>enlace</code></span></div>
+<div><b>C · <code>motivo</code> = <code>email</code><br><span class="small">El email no es válido</span></b><span class="bub">Ese email no parece correcto. ¿Me lo escribes otra vez? → vuelve a pedirlo</span></div>
+<div><b>D · <code>enlace</code> no está vacío<br><span class="small">No se pudo mandar el email, pero hay enlace</span></b><span class="bub">Aquí lo tienes: + <code>enlace</code></span></div>
+<div><b>E · cualquier otro caso</b><span class="bub">Algo ha fallado. Escríbenos y te lo mandamos.</span></div>
 </div>
+<p class="small" style="margin-top:12px">En el chat ni en el email aparece la palabra «regalo»: es solo el nombre interno de la clave.</p>
 
-<div class="warn"><b>Para el siguiente contenido:</b> se crea antes la ficha en Studio (con su PDF subido) y luego se duplica esta automatización, cambiando la palabra clave y el valor de <code>regalo</code> por el nuevo identificador. Si un contenido cambia, se hace una ficha nueva con identificador nuevo; no se edita el enlace de una ficha ya usada.</div>
+<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Todos los valores de <code>motivo</code></summary>
+<table class="stack"><thead><tr><th>motivo</th><th>Qué significa</th></tr></thead><tbody>
+<tr><td><code>email</code></td><td>El email no tiene un formato válido.</td></tr>
+<tr><td><code>regalo</code></td><td>Ese identificador no existe o ya no está activo.</td></tr>
+<tr><td><code>envio</code></td><td>No se pudo mandar el email (por ejemplo, se pasó el límite diario). Si viene <code>enlace</code>, dalo en el chat.</td></tr>
+<tr><td><code>peticion</code></td><td>El body no está bien: falta <code>origen</code>, no es JSON o sobra algo raro.</td></tr>
+</tbody></table>
+</details>
+</div>
+</section>
+
+<section class="band" id="nuevo">
+<div class="wrap">
+<h2>Cada contenido nuevo</h2>
+<div class="step" style="border-top:0">
+<div><span class="num">1</span><h3>Nos lo pides</h3><p>Mándanos el PDF o el enlace y el identificador que quieres usar: una palabra en minúsculas, sin acentos ni espacios (números y guiones valen). Nosotros lo dejamos preparado y te avisamos.</p></div>
+<div><span class="num">2</span><h3>Duplicas la automatización</h3><p>Cambia la palabra clave y el valor de <code>regalo</code> por el nuevo identificador. El External Request y las salidas se quedan igual.</p></div>
+</div>
+<div class="warn">Si un contenido cambia, pide uno nuevo con otro identificador en vez de reutilizar el anterior: quien ya lo pidió recibiría «Ya te lo mandé» en lugar del nuevo.</div>
 </div>
 </section>
 
 <section class="band alt" id="probar">
 <div class="wrap">
-<h2>Paso 4 · Pruébalo antes de anunciarlo</h2>
-<p>Desde una cuenta de Instagram personal, no la de LST:</p>
+<h2>Pruébalo antes de anunciarlo</h2>
 <ul class="check">
-<li>Comenta <b>POSTURA</b> en cualquier publicación de LST y comprueba que llega el mensaje por privado.</li>
-<li>Pulsa «Quiero recibirlo», escribe tu email y contesta a la pregunta de novedades.</li>
+<li>Comenta <b>POSTURA</b>, deja tu email y contesta a la pregunta de novedades.</li>
 <li>El chat dice «Te lo acabo de mandar». Llega el email «Tu guía de la postura base 🏄» (mira en spam) y el botón abre el PDF.</li>
-<li>Repite con el mismo email: el chat debe decir «Ya te lo mandé a ese email» y darte el enlace. Es lo correcto.</li>
+<li>Repite con el mismo email: ahora el chat dice «Ya te lo mandé a ese email» y da el enlace. Es lo correcto.</li>
 <li>Escribe un email sin arroba: el chat te lo vuelve a pedir.</li>
 </ul>
-<p class="small" style="margin-top:12px">Para probar otra vez desde cero con el mismo email, quítate antes en Brevo de la lista «Regalo · postura».</p>
+<p class="small" style="margin-top:12px">Para repetir la prueba desde cero con el mismo email, quítate antes en Brevo de la lista «Regalo · postura».</p>
 </div>
 </section>
 
@@ -317,17 +285,17 @@ footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 <div class="wrap">
 <h2>Si algo falla</h2>
 <table class="stack"><thead><tr><th>Lo que ves</th><th>Qué pasa</th><th>Qué hacer</th></tr></thead><tbody>
-<tr><td>Siempre «Algo ha fallado»</td><td>La web no acepta la llamada</td><td>Revisa la cabecera: <code>Authorization</code> y <code>Bearer</code> + espacio + la clave, sin espacios de más. Revisa también la URL, con la barra final.</td></tr>
-<tr><td>«Algo ha fallado» solo con POSTURA</td><td>La web no encuentra la ficha</td><td>El campo <code>regalo</code> debe ser <code>postura</code>, igual que el identificador de Studio, y la ficha debe estar publicada.</td></tr>
-<tr><td>Comentan y no pasa nada</td><td>La automatización no salta</td><td>Comprueba que está en Live, que la palabra es POSTURA y que pruebas con una cuenta que no es la de LST.</td></tr>
-<tr><td>Llega el enlace por chat, pero no el email</td><td>Se ha pasado el límite diario de Brevo</td><td>Brevo manda hasta 300 emails al día en toda la cuenta. La persona ya tiene su enlace en el chat; al día siguiente vuelve a funcionar.</td></tr>
-<tr><td>Quieres retirar la guía</td><td>—</td><td>Despublica la ficha en Studio y pausa la automatización POSTURA en ManyChat.</td></tr>
+<tr><td>Siempre «Algo ha fallado» y los campos vacíos</td><td>La web rechaza la llamada (error 401)</td><td>Revisa la cabecera: <code>Authorization</code> y <code>Bearer</code> + espacio + la clave, sin espacios de más. Y la URL, con la barra final.</td></tr>
+<tr><td><code>motivo</code> = <code>regalo</code></td><td>Ese identificador no existe</td><td>Comprueba que <code>regalo</code> es exactamente el que acordamos, por ejemplo <code>postura</code>. Si es uno nuevo, avísanos.</td></tr>
+<tr><td><code>motivo</code> = <code>peticion</code></td><td>El body está mal</td><td>Vuelve a pegar el JSON de arriba y revisa que <code>origen</code> sea <code>instagram</code>.</td></tr>
+<tr><td>Llega el enlace por chat, pero no el email</td><td>Se ha pasado el límite diario</td><td>Se mandan hasta 300 emails al día en toda la cuenta. La persona ya tiene su enlace; al día siguiente vuelve a funcionar.</td></tr>
+<tr><td>Quieres retirar un contenido</td><td>—</td><td>Pausa su automatización y avísanos para desactivarlo en la web.</td></tr>
 </tbody></table>
 </div>
 </section>
 
 <footer class="band">
-<div class="wrap"><p>Si te atascas en algún paso, mándame una captura de ese bloque de ManyChat y lo vemos. La clave secreta nunca va en la captura.</p></div>
+<div class="wrap"><p>Si te atascas, mándame una captura del External Request y de su respuesta y lo vemos. La clave secreta nunca va en la captura.</p></div>
 </footer>
 
 <script>
