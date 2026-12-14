@@ -15,10 +15,10 @@
     "schema:extract": "sanity schema extract --force"
   },
   "dependencies": {
-    "@sanity/vision": "6.19.0",
+    "@sanity/vision": "6.28.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "sanity": "6.19.0",
+    "sanity": "6.28.2",
     "styled-components": "^6.1.15"
   },
   "devDependencies": {
