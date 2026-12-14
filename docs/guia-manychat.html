@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de ManyChat para LST</title>
+<meta name="claude:search" content="Guía paso a paso para configurar ManyChat y que, cuando alguien comenta una palabra en Instagram, reciba por email la guía de surf de LST. Lleva dibujos de cada bloque de ManyChat, textos para copiar y una lista de comprobación final. Es un manual de instrucciones ilustrado, tipo tutorial para principiantes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4e6,#0d1d20);--ink:light-dark(#14262a,#eef0e2);--soft:light-dark(#4a5b5e,#b9c3bd);--card:light-dark(#fff,#16292d);--line:light-dark(#d9dccb,#2a4046);--teal:#0f3b40;--sea:#1f6f73;--or:#fe582e;--orT:light-dark(#c93d17,#ff8a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,"Work Sans",sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5.4vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.6vw,40px);font-weight:800;margin-bottom:10px}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--orT)}
+code{font:600 14px/1.4 ui-monospace,Menlo,monospace;background:light-dark(#e6e8d6,#21383d);padding:1px 6px;border-radius:2px;overflow-wrap:anywhere}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin-inline:auto}
+.hero{background:var(--teal);color:#f3f4e6}
+.hero p{color:#cfe0dc;font-size:18px}
+.hero .lead{margin-top:14px}
+.hero figure{margin:28px 0 0}
+.hero svg{width:100%;height:auto;display:block}
+.small{font-size:13px;color:var(--soft)}
+.hero .small{color:#9fbcb8}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+.nav a{text-decoration:none;color:var(--ink);padding:8px 0;border-bottom:3px solid transparent}
+.nav a:hover{border-color:var(--or)}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.need div{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px}
+.need b{display:block;font-family:Poppins,sans-serif;font-size:17px;margin-bottom:4px}
+.done{color:#1f7a4d;font-weight:600}
+.map svg{width:100%;height:auto;display:block;color:var(--ink)}
+figure{margin:20px 0 0}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);padding-block:26px;border-top:1px solid var(--line);align-items:start}
+.step:first-of-type{border-top:0}
+.num{display:inline-grid;place-items:center;width:40px;height:40px;background:var(--or);color:#fff;font:800 19px Poppins,sans-serif;border-radius:2px;margin-bottom:10px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 0 -2px light-dark(#e3e5d3,#0a1517);overflow:hidden;max-width:440px}
+.node>header{display:flex;align-items:center;gap:8px;padding:9px 14px;color:#fff;font:600 14px "Work Sans",sans-serif}
+.node>header svg{width:18px;height:18px;flex:none}
+.node .in{padding:14px}
+.m>header{background:var(--sea)}.a>header{background:var(--or)}.c>header{background:#2c3e42}.t>header{background:#6b4fd8}
+.bub{background:light-dark(#eef1ea,#21383d);border-radius:14px 14px 14px 4px;padding:9px 13px;margin-bottom:8px;width:fit-content;max-width:100%}
+.btn{display:block;text-align:center;border:1px solid var(--line);border-radius:4px;padding:8px;font-weight:600;color:var(--sea);margin-top:6px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:15px}
+.row:first-child{border-top:0}
+.row span:last-child{color:var(--soft);text-align:right}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:14px}
+.fields div{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sea);border-radius:4px;padding:10px 12px}
+.fields div.b{border-left-color:var(--or)}
+.fields b{display:block;font:600 16px ui-monospace,Menlo,monospace}
+.fields span{font-size:14px;color:var(--soft)}
+.copy{position:relative;margin:10px 0 14px}
+.copy pre{margin:0;background:#0f2629;color:#e8efe6;border-radius:4px;padding:14px 14px 14px;font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.copy button{position:absolute;top:8px;right:8px;background:var(--or);color:#fff;border:0;border-radius:2px;font:600 14px "Work Sans",sans-serif;padding:8px 12px;min-height:36px;cursor:pointer}
+.copy button:focus-visible,.nav a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.copy pre{padding-right:96px}
+ul.tight{margin:6px 0 12px;padding-left:20px}ul.tight li{margin-bottom:4px}
+.warn{border-left:6px solid var(--or);background:light-dark(#fff3ee,#2a1d18);padding:12px 16px;border-radius:2px;margin:14px 0}
+.out{display:grid;gap:10px;margin-top:14px}
+.out div{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 14px;align-items:center}
+.out b{font-size:15px}
+.out .bub{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Poppins,sans-serif;font-size:14px}
+.check{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.check li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.check li::before{content:"";flex:none;width:22px;height:22px;border:2px solid var(--sea);border-radius:2px;margin-top:1px}
+footer{background:var(--teal);color:#cfe0dc;font-size:14px}
+@media(max-width:760px){.step{grid-template-columns:minmax(0,1fr)}.out div{grid-template-columns:minmax(0,1fr)}h1,h2,.hero p.lead{text-align:center}.hero p.lead{margin-inline:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>Cómo montar ManyChat para mandar la guía de la postura</h1>
+<p class="lead">Alguien comenta <b>POSTURA</b> en una publicación, ManyChat le escribe por privado, le pide el email y la web le manda la guía con un botón para descargarla. Aquí tienes cómo dejarlo montado, paso a paso y con dibujos de cada bloque.</p>
+
+<figure>
+<svg viewBox="0 0 960 400" role="img" aria-label="Recorrido: comentario POSTURA en Instagram, chat que pide el email y email con el botón Descargar la guía">
+<defs>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8a8c"/><stop offset="1" stop-color="#0c3438"/></linearGradient>
+<linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef0e4"/></linearGradient>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fe582e"/></marker>
+</defs>
+<!-- phone 1: Instagram post -->
+<rect x="22" y="14" width="220" height="372" rx="30" fill="#081e21"/>
+<rect x="34" y="28" width="196" height="344" rx="20" fill="url(#scr)"/>
+<circle cx="56" cy="50" r="10" fill="#fe582e"/><text x="74" y="55" font-size="13" font-weight="600" fill="#14262a" font-family="'Work Sans',system-ui,sans-serif">lstsurfacademy</text>
+<rect x="34" y="68" width="196" height="170" fill="url(#sea)"/>
+<path d="M34 196 C80 150 120 140 160 158 C190 172 205 200 230 196 L230 238 L34 238Z" fill="#e9f3ef" opacity=".9"/>
+<path d="M34 214 C90 190 150 200 230 214 L230 238 L34 238Z" fill="#cfe6e1"/>
+<path d="M118 164 l38 -8 l4 6 l-38 8z" fill="#fe582e"/>
+<circle cx="140" cy="140" r="7" fill="#14262a"/><path d="M140 147 l-4 12 l-10 6 M140 147 l6 12 l10 2" stroke="#14262a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<text x="46" y="262" font-size="12" fill="#4a5b5e" font-family="'Work Sans',system-ui,sans-serif">Comenta POSTURA y te la mando</text>
+<rect x="44" y="290" width="176" height="54" rx="12" fill="#fff" stroke="#d9dccb"/>
+<circle cx="62" cy="317" r="9" fill="#9fbcb8"/>
+<text x="78" y="311" font-size="11" fill="#4a5b5e" font-family="'Work Sans',system-ui,sans-serif">ane.surfea</text>
+<text x="78" y="331" font-size="17" font-weight="800" fill="#14262a" font-family="Poppins,'Work Sans',sans-serif">POSTURA</text>
+<text x="132" y="398" font-size="14" fill="#cfe0dc" text-anchor="middle" font-family="'Work Sans',system-ui,sans-serif">1 · Comenta la palabra</text>
+<line x1="250" y1="200" x2="342" y2="200" stroke="#fe582e" stroke-width="4" marker-end="url(#ar)"/>
+<!-- phone 2: chat -->
+<rect x="352" y="14" width="220" height="372" rx="30" fill="#081e21"/>
+<rect x="364" y="28" width="196" height="344" rx="20" fill="url(#scr)"/>
+<text x="462" y="54" font-size="13" font-weight="600" fill="#14262a" text-anchor="middle" font-family="'Work Sans',system-ui,sans-serif">Mensajes</text>
+<rect x="374" y="68" width="150" height="40" rx="12" fill="#e2e9e4"/><text x="384" y="93" font-size="12" fill="#14262a" font-family="'Work Sans',system-ui,sans-serif">¡Hola! Te lo mando por email</text>
+<rect x="374" y="114" width="150" height="30" rx="6" fill="#fff" stroke="#1f6f73"/><text x="449" y="134" font-size="12" font-weight="600" fill="#1f6f73" text-anchor="middle" font-family="'Work Sans',system-ui,sans-serif">Quiero recibirlo</text>
+<rect x="374" y="154" width="150" height="34" rx="12" fill="#e2e9e4"/><text x="384" y="176" font-size="12" fill="#14262a" font-family="'Work Sans',system-ui,sans-serif">¿A qué email te lo mando?</text>
+<rect x="412" y="196" width="138" height="34" rx="12" fill="#1f6f73"/><text x="481" y="218" font-size="12" fill="#fff" text-anchor="middle" font-family="'Work Sans',system-ui,sans-serif">ane@ejemplo.com</text>
+<rect x="374" y="240" width="160" height="52" rx="12" fill="#e2e9e4"/><text x="384" y="261" font-size="12" fill="#14262a" font-family="'Work Sans',system-ui,sans-serif">¿Te avisamos de los</text><text x="384" y="279" font-size="12" fill="#14262a" font-family="'Work Sans',system-ui,sans-serif">próximos viajes?  Sí · No</text>
+<rect x="374" y="300" width="170" height="52" rx="12" fill="#e2e9e4"/><text x="384" y="321" font-size="12" fill="#14262a" font-family="'Work Sans',system-ui,sans-serif">Te lo acabo de mandar.</text><text x="384" y="339" font-size="12" fill="#14262a" font-family="'Work Sans',system-ui,sans-serif">Mira también en spam.</text>
+<text x="462" y="398" font-size="14" fill="#cfe0dc" text-anchor="middle" font-family="'Work Sans',system-ui,sans-serif">2 · ManyChat pide el email</text>
+<line x1="580" y1="200" x2="672" y2="200" stroke="#fe582e" stroke-width="4" marker-end="url(#ar)"/>
+<!-- email -->
+<rect x="682" y="56" width="260" height="290" rx="8" fill="#fff" stroke="#d9dccb"/>
+<rect x="682" y="56" width="260" height="34" rx="8" fill="#e9ebdc"/><rect x="682" y="80" width="260" height="10" fill="#e9ebdc"/>
+<circle cx="700" cy="73" r="5" fill="#fe582e"/><circle cx="716" cy="73" r="5" fill="#d9dccb"/><circle cx="732" cy="73" r="5" fill="#d9dccb"/>
+<rect x="698" y="102" width="228" height="80" fill="url(#sea)"/>
+<path d="M698 160 C760 128 820 132 926 160 L926 182 L698 182Z" fill="#e9f3ef"/>
+<text x="700" y="208" font-size="18" font-weight="800" fill="#14262a" font-family="Poppins,'Work Sans',sans-serif">La postura base</text>
+<text x="700" y="230" font-size="12" fill="#14262a" font-family="'Work Sans',system-ui,sans-serif">Hola Ane,</text>
+<rect x="700" y="242" width="210" height="7" rx="3" fill="#d9dccb"/><rect x="700" y="256" width="190" height="7" rx="3" fill="#d9dccb"/><rect x="700" y="270" width="150" height="7" rx="3" fill="#d9dccb"/>
+<rect x="700" y="290" width="160" height="38" rx="2" fill="#fe582e"/><text x="780" y="314" font-size="13" font-weight="600" fill="#fff" text-anchor="middle" font-family="'Work Sans',system-ui,sans-serif">Descargar la guía</text>
+<text x="812" y="398" font-size="14" fill="#cfe0dc" text-anchor="middle" font-family="'Work Sans',system-ui,sans-serif">3 · Le llega el email</text>
+</svg>
+<figcaption class="small">Dibujo de ejemplo: Ane y su email son inventados.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="nav" aria-label="Secciones">
+<a href="#antes">Antes de empezar</a><a href="#piezas">Las tres piezas</a><a href="#campos">1 · Campos</a><a href="#flujo">2 · Flujo común</a><a href="#postura">3 · Automatización POSTURA</a><a href="#probar">4 · Probar</a><a href="#fallos">Si algo falla</a>
+</nav>
+
+<section class="band" id="antes">
+<div class="wrap">
+<h2>Antes de empezar, ten esto a mano</h2>
+<p>Se tarda unos 30 minutos la primera vez. Los pasos 1 y 2 se hacen <b>una sola vez</b>; el paso 3 se repite cada vez que haya un contenido nuevo para mandar.</p>
+<div class="need">
+<div><b>ManyChat Pro</b>Con la cuenta de Instagram de LST conectada. El paso que habla con la web («External Request») solo existe en Pro.</div>
+<div><b>La clave secreta</b>Te la paso yo aparte, por privado. No la pegues en ningún sitio que no sea el paso 2.5 de esta guía.</div>
+<div><b>La ficha en Studio</b><span class="done">Ya está creada y publicada:</span> «La postura base», con el identificador <code>postura</code>.</div>
+<div><b>Una cuenta de Instagram personal</b>Para hacer la prueba final. Con la propia cuenta de LST no funciona.</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="piezas">
+<div class="wrap map">
+<h2>Las tres piezas y cómo se pasan el testigo</h2>
+<p>La automatización de cada publicación solo dice <b>qué</b> hay que mandar. El flujo común hace el resto: pide el email, llama a la web y contesta. La web busca la ficha en Studio y manda el email.</p>
+<figure>
+<svg viewBox="0 0 960 230" role="img" aria-label="La automatización POSTURA guarda regalo igual a postura y salta al flujo Entregar regalo, que llama a la web de LST, que lee Studio y manda el email con Brevo">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="'Work Sans',system-ui,sans-serif" fill="currentColor">
+<rect x="10" y="40" width="200" height="110" rx="6" fill="none" stroke="#6b4fd8" stroke-width="3"/>
+<text x="110" y="74" text-anchor="middle" font-size="15" font-weight="700">Automatización</text>
+<text x="110" y="96" text-anchor="middle" font-size="15" font-weight="700">«POSTURA»</text>
+<text x="110" y="124" text-anchor="middle" font-size="12">una por contenido</text>
+<line x1="212" y1="95" x2="318" y2="95" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+<text x="265" y="84" text-anchor="middle" font-size="12">regalo = postura</text>
+<rect x="322" y="40" width="220" height="110" rx="6" fill="none" stroke="#1f6f73" stroke-width="3"/>
+<text x="432" y="74" text-anchor="middle" font-size="15" font-weight="700">Flujo común</text>
+<text x="432" y="96" text-anchor="middle" font-size="15" font-weight="700">«Entregar regalo»</text>
+<text x="432" y="124" text-anchor="middle" font-size="12">uno solo para todo</text>
+<line x1="544" y1="80" x2="650" y2="80" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+<text x="597" y="70" text-anchor="middle" font-size="12">email + qué</text>
+<line x1="652" y1="112" x2="546" y2="112" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+<text x="597" y="132" text-anchor="middle" font-size="12">ok · enviado · enlace</text>
+<rect x="654" y="40" width="140" height="110" rx="6" fill="none" stroke="#fe582e" stroke-width="3"/>
+<text x="724" y="88" text-anchor="middle" font-size="15" font-weight="700">Web LST</text>
+<text x="724" y="110" text-anchor="middle" font-size="12">/api/regalo/</text>
+<line x1="796" y1="95" x2="846" y2="95" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+<rect x="850" y="40" width="100" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="900" y="69" text-anchor="middle" font-size="13" font-weight="600">Studio</text>
+<rect x="850" y="102" width="100" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="900" y="131" text-anchor="middle" font-size="13" font-weight="600">Brevo ✉</text>
+<text x="480" y="200" text-anchor="middle" font-size="13">Tú montas las dos piezas de la izquierda. Las de la derecha ya están hechas.</text>
+</g>
+</svg>
+<figcaption>«regalo» es solo el nombre interno del campo: la persona nunca lee esa palabra.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="campos">
+<div class="wrap">
+<h2>Paso 1 · Crea seis campos (una sola vez)</h2>
+<p>En ManyChat ve a <b>Settings → Fields</b> y pulsa <b>+ New User Field</b> seis veces. Escribe cada nombre exactamente así, en minúsculas, y elige el tipo que pone debajo.</p>
+<div class="fields">
+<div><b>regalo</b><span>Text · qué contenido pide</span></div>
+<div><b>novedades</b><span>Text · si quiere avisos</span></div>
+<div><b>motivo</b><span>Text · respuesta de la web</span></div>
+<div><b>enlace</b><span>Text · respuesta de la web</span></div>
+<div class="b"><b>ok</b><span>True/False · respuesta de la web</span></div>
+<div class="b"><b>enviado</b><span>True/False · respuesta de la web</span></div>
+</div>
+<p class="small" style="margin-top:12px">Los cuatro últimos los rellena la web en el paso 2.6. Tú no escribes nada en ellos.</p>
+</div>
+</section>
+
+<section class="band alt" id="flujo">
+<div class="wrap">
+<h2>Paso 2 · El flujo común «Entregar regalo» (una sola vez)</h2>
+<p>Ve a <b>Automation → + New Automation</b>, elige empezar desde cero y llámalo <b>Entregar regalo</b>. No le pongas disparador: lo arrancan las automatizaciones del paso 3. Añade estos bloques en este orden, uniendo cada uno con el siguiente.</p>
+
+<div class="step">
+<div><span class="num">1</span><h3>Mensaje con botón</h3><p>Bloque <b>Instagram → Send Message</b>. Escribe un saludo corto y añade un botón «Quiero recibirlo» que lleve al bloque 2.</p><p class="small">Ni el chat ni el email deben decir «regalo»: di lo que mandas (la guía, el enlace al grupo…).</p></div>
+<div class="node m"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Send Message</header><div class="in"><div class="bub">¡Hola! Te lo mando por email 🙌</div><span class="btn">Quiero recibirlo</span></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">2</span><h3>Pedir el email</h3><p>Otro <b>Send Message</b> con la pregunta, y debajo un elemento <b>User Input</b>: tipo de respuesta <b>Email</b>, y guarda la respuesta en el campo del sistema <b>Email</b>.</p></div>
+<div class="node m"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>Send Message + User Input</header><div class="in"><div class="bub">¿A qué email te lo mando?</div><div class="row"><span>Tipo de respuesta</span><span>Email</span></div><div class="row"><span>Guardar en</span><span>Email (sistema)</span></div></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">3</span><h3>Pregunta de novedades</h3><p>Un <b>Send Message</b> con dos botones. A cada botón ponle la acción <b>Set User Field</b> sobre el campo <code>novedades</code>: el «Sí» guarda <code>sí</code> y el «No» guarda <code>no</code>. Los dos botones siguen al bloque 4.</p></div>
+<div class="node m"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Send Message</header><div class="in"><div class="bub">¿Quieres que te avisemos de los próximos viajes?</div><span class="btn">Sí → novedades = sí</span><span class="btn">No → novedades = no</span></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">4</span><h3>Vaciar la respuesta anterior</h3><p>Bloque <b>Actions</b> con cuatro acciones <b>Clear User Field</b>: <code>ok</code>, <code>enviado</code>, <code>motivo</code> y <code>enlace</code>. Así no se cuela la respuesta de una vez anterior.</p></div>
+<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Actions</header><div class="in"><div class="row"><span>Clear User Field</span><span>ok</span></div><div class="row"><span>Clear User Field</span><span>enviado</span></div><div class="row"><span>Clear User Field</span><span>motivo</span></div><div class="row"><span>Clear User Field</span><span>enlace</span></div></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">5</span><h3>Llamar a la web (External Request)</h3><p>En el mismo bloque <b>Actions</b>, debajo, añade <b>External Request</b> y rellena sus pestañas:</p>
+<ul class="tight"><li><b>Request type:</b> <code>POST</code></li><li><b>Request URL:</b> esta, con la barra del final:</li></ul>
+<div class="copy"><pre>https://www.letsurftogether.com/api/regalo/</pre><button type="button">Copiar</button></div>
+<ul class="tight"><li><b>Headers:</b> nombre <code>Authorization</code> y valor <code>Bearer</code>, un espacio y la clave secreta. Queda <code>Bearer TU-CLAVE</code>.</li><li><b>Body:</b> tipo <b>JSON</b>. Pega esto:</li></ul>
+<div class="copy"><pre>{"email": "EMAIL", "nombre": "NOMBRE", "instagram": "USUARIO", "regalo": "REGALO", "origen": "instagram", "novedades": "NOVEDADES"}</pre><button type="button">Copiar</button></div>
+<p>Ahora cambia cada palabra en MAYÚSCULAS por el campo de ManyChat: borra la palabra, deja el cursor entre las comillas y elige el campo en el selector de variables.</p>
+</div>
+<div><table class="stack"><thead><tr><th>Palabra</th><th>Campo de ManyChat</th></tr></thead><tbody>
+<tr><td>EMAIL</td><td>Email (sistema)</td></tr>
+<tr><td>NOMBRE</td><td>First Name</td></tr>
+<tr><td>USUARIO</td><td>Instagram Username</td></tr>
+<tr><td>REGALO</td><td>tu campo <code>regalo</code></td></tr>
+<tr><td>NOVEDADES</td><td>tu campo <code>novedades</code></td></tr>
+</tbody></table>
+<div class="warn"><b>«origen»: «instagram»</b> se queda tal cual, sin tocar. Y la clave secreta no va en el Body ni en ningún otro sitio: solo en la cabecera.</div></div>
+</div>
+
+<div class="step">
+<div><span class="num">6</span><h3>Guardar la respuesta</h3><p>En la pestaña <b>Response mapping</b> del External Request, añade cuatro filas. A la izquierda va la parte de la respuesta y a la derecha el campo donde se guarda.</p><p class="small">Si ManyChat te deja probar la petición (Test the request), ahora te dará «ok: false», porque aún no hay email. Es normal.</p></div>
+<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h12M12 6l6 6-6 6"/></svg>Response mapping</header><div class="in"><div class="row"><span><code>$.ok</code></span><span>→ ok</span></div><div class="row"><span><code>$.enviado</code></span><span>→ enviado</span></div><div class="row"><span><code>$.motivo</code></span><span>→ motivo</span></div><div class="row"><span><code>$.enlace</code></span><span>→ enlace</span></div></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">7</span><h3>Contestar según lo que pase</h3><p>Une el bloque Actions a un bloque <b>Condition</b>. Cada Condition tiene una salida «sí» y otra «si no» (Otherwise). Encadénalas: si la primera no se cumple, pasa a la segunda, y así hasta la cuarta.</p><p>Copia los mensajes de la derecha tal cual.</p></div>
+<div class="out" style="margin-top:0">
+<div><b>A · <code>ok</code> es true y <code>enviado</code> es true</b><span class="bub">Te lo acabo de mandar. Mira también en spam.</span></div>
+<div><b>B · <code>ok</code> es true y <code>enviado</code> es false</b><span class="bub">Ya te lo mandé a ese email. Aquí lo tienes otra vez: + campo <code>enlace</code></span></div>
+<div><b>C · <code>motivo</code> es <code>email</code></b><span class="bub">Ese email no parece correcto. ¿Me lo escribes otra vez? → vuelve al bloque 2</span></div>
+<div><b>D · si no, <code>enlace</code> no está vacío</b><span class="bub">Aquí lo tienes: + campo <code>enlace</code></span></div>
+<div><b>E · en cualquier otro caso</b><span class="bub">Algo ha fallado. Escríbenos y te lo mandamos.</span></div>
+</div>
+</div>
+
+<p style="margin-top:18px">Cuando esté todo unido, pulsa <b>Set Live</b>. Este flujo ya no se vuelve a tocar: todos los contenidos pasan por aquí.</p>
+</div>
+</section>
+
+<section class="band" id="postura">
+<div class="wrap">
+<h2>Paso 3 · La automatización «POSTURA» (una por contenido)</h2>
+<p>Esta es la que se repite: para cada guía o enlace nuevo, una automatización igual que esta, con otra palabra y otro identificador.</p>
+
+<div class="step">
+<div><span class="num">1</span><h3>El disparador</h3><p>Crea una automatización nueva llamada <b>POSTURA</b>. Como disparador elige <b>Instagram → User comments on your Post or Reel</b>:</p>
+<ul class="tight"><li><b>Palabra clave:</b> <code>POSTURA</code> (ManyChat no distingue mayúsculas).</li><li><b>Dónde:</b> como POSTURA solo se usa para esta guía, puede ser <b>any Post or Reel</b>. Si algún día repites una palabra, limita cada automatización a su publicación concreta.</li><li>Puedes añadir también <b>User sends a message</b> con la misma palabra, para quien la escriba por privado.</li></ul>
+<p class="small">Si ManyChat lo ofrece, activa la respuesta pública al comentario, por ejemplo «¡Te lo mando por privado! 📩».</p></div>
+<div class="node t"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>When… User comments on your Post or Reel</header><div class="in"><div class="row"><span>Publicación</span><span>any Post or Reel</span></div><div class="row"><span>El comentario contiene</span><span><b>POSTURA</b></span></div></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">2</span><h3>Decir qué se manda y saltar al flujo común</h3><p>Une el disparador a un bloque <b>Actions</b> con dos acciones:</p>
+<ul class="tight"><li><b>Set User Field</b>: campo <code>regalo</code>, valor <code>postura</code>. Es el identificador de la ficha de Studio, en minúsculas y sin espacios.</li><li><b>Start a Flow</b> (o «Go to»): el flujo <b>Entregar regalo</b>.</li></ul>
+<p>Pulsa <b>Set Live</b>.</p></div>
+<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Actions</header><div class="in"><div class="row"><span>Set User Field · regalo</span><span><b>postura</b></span></div><div class="row"><span>Start a Flow</span><span>Entregar regalo</span></div></div></div>
+</div>
+
+<div class="warn"><b>Para el siguiente contenido:</b> se crea antes la ficha en Studio (con su PDF subido) y luego se duplica esta automatización, cambiando la palabra clave y el valor de <code>regalo</code> por el nuevo identificador. Si un contenido cambia, se hace una ficha nueva con identificador nuevo; no se edita el enlace de una ficha ya usada.</div>
+</div>
+</section>
+
+<section class="band alt" id="probar">
+<div class="wrap">
+<h2>Paso 4 · Pruébalo antes de anunciarlo</h2>
+<p>Desde una cuenta de Instagram personal, no la de LST:</p>
+<ul class="check">
+<li>Comenta <b>POSTURA</b> en cualquier publicación de LST y comprueba que llega el mensaje por privado.</li>
+<li>Pulsa «Quiero recibirlo», escribe tu email y contesta a la pregunta de novedades.</li>
+<li>El chat dice «Te lo acabo de mandar». Llega el email «Tu guía de la postura base 🏄» (mira en spam) y el botón abre el PDF.</li>
+<li>Repite con el mismo email: el chat debe decir «Ya te lo mandé a ese email» y darte el enlace. Es lo correcto.</li>
+<li>Escribe un email sin arroba: el chat te lo vuelve a pedir.</li>
+</ul>
+<p class="small" style="margin-top:12px">Para probar otra vez desde cero con el mismo email, quítate antes en Brevo de la lista «Regalo · postura».</p>
+</div>
+</section>
+
+<section class="band" id="fallos">
+<div class="wrap">
+<h2>Si algo falla</h2>
+<table class="stack"><thead><tr><th>Lo que ves</th><th>Qué pasa</th><th>Qué hacer</th></tr></thead><tbody>
+<tr><td>Siempre «Algo ha fallado»</td><td>La web no acepta la llamada</td><td>Revisa la cabecera: <code>Authorization</code> y <code>Bearer</code> + espacio + la clave, sin espacios de más. Revisa también la URL, con la barra final.</td></tr>
+<tr><td>«Algo ha fallado» solo con POSTURA</td><td>La web no encuentra la ficha</td><td>El campo <code>regalo</code> debe ser <code>postura</code>, igual que el identificador de Studio, y la ficha debe estar publicada.</td></tr>
+<tr><td>Comentan y no pasa nada</td><td>La automatización no salta</td><td>Comprueba que está en Live, que la palabra es POSTURA y que pruebas con una cuenta que no es la de LST.</td></tr>
+<tr><td>Llega el enlace por chat, pero no el email</td><td>Se ha pasado el límite diario de Brevo</td><td>Brevo manda hasta 300 emails al día en toda la cuenta. La persona ya tiene su enlace en el chat; al día siguiente vuelve a funcionar.</td></tr>
+<tr><td>Quieres retirar la guía</td><td>—</td><td>Despublica la ficha en Studio y pausa la automatización POSTURA en ManyChat.</td></tr>
+</tbody></table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap"><p>Si te atascas en algún paso, mándame una captura de ese bloque de ManyChat y lo vemos. La clave secreta nunca va en la captura.</p></div>
+</footer>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copy button')) {
+    b.addEventListener('click', async () => {
+      const text = b.previousElementSibling.textContent;
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copiado'; }
+      catch { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Pulsa Cmd+C'; }
+      setTimeout(() => { b.textContent = 'Copiar'; }, 1800);
+    });
+  }
+}
+</script>
+</body>
+</html>
