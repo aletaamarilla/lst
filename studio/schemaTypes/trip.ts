@@ -26,7 +26,7 @@ export const trip = defineType({
     defineField({
       name: 'name', title: 'Nombre del destino', type: 'string', group: 'content',
       description: 'Da un nombre propio a cada viaje, por ejemplo «Marruecos» o «Marruecos avanzado». Cada viaje tiene un rango de nivel y un único programa.',
-      validation: (rule) => rule.required().custom(value => !value || !/\b(?:nivel(?:es)?|rookies|aprendices|riders|supercracks)\b/i.test(value) || 'El nombre del viaje no puede incluir el nivel. Usa el rango de nivel del viaje.'),
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'slug', title: 'URL del destino', type: 'slug', group: 'content',
