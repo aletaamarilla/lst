@@ -52,7 +52,7 @@ test('every page gets the square icon set once, replacing older icon links', () 
   const old = page.replace('</head>', '<link rel="icon" href="/assets/brand/symbol-orange.svg" type="image/svg+xml"></head>');
   const once = applySiteMeta(old, meta, live);
   assert.doesNotMatch(once, /symbol-orange/);
-  for (const href of ['/favicon.ico', '/icon.svg', '/apple-touch-icon.png', '/site.webmanifest']) assert.equal(once.split(`href="${href}"`).length, 2, href);
+  for (const href of ['/favicon.ico?v=2', '/icon.svg?v=2', '/apple-touch-icon.png?v=2', '/site.webmanifest?v=2']) assert.equal(once.split(`href="${href}"`).length, 2, href);
   assert.equal(applySiteMeta(once, meta, live), once);
 });
 

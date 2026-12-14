@@ -32,7 +32,8 @@ const ogUrlTag = /<meta property="og:url" content="[^"]*">/;
 const iconTags = /<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g;
 
 // One icon set for every page: square tile for tabs (ico + svg), home screens and Android.
-export const ICON_LINKS = '<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">';
+// Bump ?v= whenever the icons change: browsers keep favicons in a cache of their own.
+export const ICON_LINKS = '<link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest?v=2">';
 
 // Idempotent: the versioned output is also the template of the next build.
 export function applySiteMeta(html, meta, site) {
