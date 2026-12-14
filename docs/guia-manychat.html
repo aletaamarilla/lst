@@ -76,6 +76,24 @@ th{font-family:Poppins,sans-serif;font-size:14px}
 .check{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
 .check li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
 .check li::before{content:"";flex:none;width:22px;height:22px;border:2px solid var(--sea);border-radius:2px;margin-top:1px}
+.win{background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 0 -2px light-dark(#e3e5d3,#0a1517);font-size:14px;overflow:hidden}
+.wt{display:flex;flex-wrap:wrap;gap:10px;padding:12px}
+.wt span{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;padding:6px 8px;flex:1 1 90px;overflow-wrap:anywhere}
+.wt span.wide{flex:3 1 200px}
+.wt i{font-style:normal;font-size:12px;color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 12px;border-bottom:1px solid var(--line)}
+.tabs b{font-weight:500;padding:8px 0;color:var(--soft)}
+.tabs b.on{color:var(--sea);font-weight:600;border-bottom:3px solid var(--sea)}
+.wb{padding:12px;display:grid;gap:6px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.kv span{border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.kv.h span{border:0;padding:0 2px;font:600 12px "Work Sans",sans-serif;color:var(--soft)}
+.add{border:1px dashed var(--line);border-radius:4px;text-align:center;padding:6px;color:var(--soft)}
+.wf{display:flex;justify-content:flex-end;gap:14px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+.wf span:first-child{margin-right:auto}
+.wf .tr{color:var(--sea);font-weight:600}
+.wf .sv{background:#2f6bd8;color:#fff;border-radius:4px;padding:5px 14px;font-weight:600}
+details summary{cursor:pointer}
 footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 @media(max-width:760px){.step{grid-template-columns:minmax(0,1fr)}.out div{grid-template-columns:minmax(0,1fr)}h1,h2,.hero p.lead{text-align:center}.hero p.lead{margin-inline:auto}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
@@ -87,7 +105,7 @@ footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 <header class="band hero">
 <div class="wrap">
 <h1>Conectar ManyChat con la web de LST</h1>
-<p class="lead">Alguien comenta <b>POSTURA</b>, ManyChat le pide el email y la web de LST le manda la guía con un botón para descargarla. La automatización la montas como siempre; aquí está solo lo que hay que configurar para hablar con la web.</p>
+<p class="lead">Alguien comenta <b>POSTURA</b>, ManyChat le pide el email y la web de LST le manda la guía con un botón para descargarla. La automatización la montas como siempre; aquí está, paso a paso, lo que hay que añadir para que hable con la web.</p>
 
 <figure>
 <svg viewBox="0 0 960 400" role="img" aria-label="Recorrido: comentario POSTURA en Instagram, chat que pide el email y email con el botón Descargar la guía">
@@ -142,16 +160,15 @@ footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 </header>
 
 <nav class="nav" aria-label="Secciones">
-<a href="#antes">Qué necesitas</a><a href="#llamada">La llamada</a><a href="#respuesta">La respuesta</a><a href="#nuevo">Contenido nuevo</a><a href="#probar">Probar</a><a href="#fallos">Si algo falla</a>
+<a href="#antes">Qué necesitas</a><a href="#esquema">Cómo encaja</a><a href="#pasos">Paso a paso</a><a href="#probar">Probar</a><a href="#nuevo">Contenido nuevo</a><a href="#fallos">Si algo falla</a><a href="#valores">Valores de la respuesta</a>
 </nav>
 
 <section class="band" id="antes">
 <div class="wrap">
 <h2>Qué necesitas</h2>
-<p>La automatización la montas como siempre: palabra clave, mensaje, pedir el email. Lo único nuevo es un <b>External Request</b> que le pasa el email a la web de LST. La web manda el email con la guía y te contesta qué ha pasado, para que el chat responda una cosa u otra.</p>
 <div class="need">
-<div><b>ManyChat Pro</b>External Request solo está en los planes de pago.</div>
-<div><b>La clave secreta</b>Te la paso aparte, por privado. Solo va en la cabecera de la llamada, en ningún otro sitio.</div>
+<div><b>ManyChat Pro</b>El bloque External Request solo está en los planes de pago.</div>
+<div><b>La clave secreta</b>Te la paso aparte, por privado. Solo va en la pestaña Headers del External Request, en ningún otro sitio.</div>
 <div><b>El identificador</b>Cada contenido tiene uno. Tú nos dices cuál quieres y nosotros dejamos preparado el contenido con ese identificador. El de esta guía es <code>postura</code>.</div>
 </div>
 </div>
@@ -160,6 +177,7 @@ footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 <section class="band alt" id="esquema">
 <div class="wrap map">
 <h2>Cómo encaja</h2>
+<p>La automatización es la de siempre: palabra clave, mensaje y pedir el email. Lo nuevo es un <b>External Request</b> que le pasa el email a la web. La web manda el email con la guía y contesta qué ha pasado, y con eso el chat responde una cosa u otra.</p>
 <figure>
 <svg viewBox="0 0 960 210" role="img" aria-label="ManyChat manda el email y el identificador a la web de LST, la web manda el email con la guía y devuelve ok, enviado, motivo y enlace a ManyChat">
 <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
@@ -179,98 +197,127 @@ footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 <rect x="780" y="44" width="170" height="92" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>
 <text x="865" y="84" text-anchor="middle" font-size="15" font-weight="700">Email</text>
 <text x="865" y="106" text-anchor="middle" font-size="13">con el botón al PDF</text>
-<text x="480" y="190" text-anchor="middle" font-size="13">Tú solo configuras la caja de la izquierda.</text>
 </g>
 </svg>
 </figure>
 </div>
 </section>
 
-<section class="band" id="llamada">
+<section class="band" id="pasos">
 <div class="wrap">
-<h2>La llamada: el External Request</h2>
-<p>Ponlo justo después de guardar el email. Antes, vacía los campos de la respuesta (<code>ok</code>, <code>enviado</code>, <code>motivo</code>, <code>enlace</code>) para que no se cuele la de una vez anterior.</p>
+<h2>Paso a paso en ManyChat</h2>
+<p>Los nombres de los botones son los de ManyChat en inglés. Si lo tienes en español, el sitio es el mismo aunque la etiqueta cambie.</p>
 
 <div class="step">
-<div>
-<h3>Request</h3>
-<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg>External Request</header><div class="in"><div class="row"><span>Request type</span><span><b>POST</b></span></div><div class="row"><span>URL</span><span>…/api/regalo/</span></div><div class="row"><span>Header</span><span>Authorization</span></div><div class="row"><span>Body</span><span>JSON</span></div></div></div>
+<div><span class="num">1</span><h3>Crea cinco campos de usuario (solo la primera vez)</h3><p>En <b>Settings → Fields</b>, crea estos campos de usuario (User Fields). Escribe los nombres tal cual, en minúsculas. Son los que guardan la respuesta de la web y la pregunta de novedades.</p><p class="small">Para los siguientes contenidos ya existen: no se vuelven a crear.</p></div>
+<div class="fields" style="margin-top:0">
+<div><b>novedades</b><span>Text</span></div>
+<div><b>motivo</b><span>Text</span></div>
+<div><b>enlace</b><span>Text</span></div>
+<div class="b"><b>ok</b><span>True/False</span></div>
+<div class="b"><b>enviado</b><span>True/False</span></div>
 </div>
-<div>
-<p><b>URL</b>, con la barra del final:</p>
+</div>
+
+<div class="step">
+<div><span class="num">2</span><h3>El principio, como siempre</h3><p>Disparador <b>User comments on your Post or Reel</b> con la palabra <b>POSTURA</b>. Después, un mensaje con botón y otro que pida el email con un <b>User Input</b> de tipo <b>Email</b>, guardado en el campo <b>Email</b> del sistema.</p><p class="small">El campo Email es el que luego se manda a la web: tiene que ir ahí, no a un campo propio.</p></div>
+<div class="node m"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>Send Message + User Input</header><div class="in"><div class="bub">¡Hola! Te lo mando por email. ¿A qué email te lo envío?</div><div class="row"><span>Reply type</span><span>Email</span></div><div class="row"><span>Save to field</span><span><b>Email</b> (sistema)</span></div></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">3</span><h3>Pregunta de novedades</h3><p>Un mensaje «¿Quieres que te avisemos de los próximos viajes?» con dos botones. Cada botón lleva la acción <b>Set Custom Field</b> sobre <code>novedades</code>: el «Sí» guarda <code>sí</code> y el «No» guarda <code>no</code>. Los dos siguen al paso 4.</p><p class="small">Si prefieres no preguntarlo, sáltate este paso: se tomará como «no».</p></div>
+<div class="node m"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Send Message</header><div class="in"><div class="bub">¿Quieres que te avisemos de los próximos viajes?</div><span class="btn">Sí → novedades = sí</span><span class="btn">No → novedades = no</span></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">4</span><h3>Bloque Actions: vaciar la respuesta anterior</h3><p>Añade un bloque <b>Actions</b>. Con <b>+ Action → Clear Custom Field</b> vacía <code>ok</code>, <code>enviado</code>, <code>motivo</code> y <code>enlace</code>, uno por uno.</p><p class="small">Si alguien lo pide dos veces, así no se queda con la respuesta de la primera.</p></div>
+<div class="node a"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Actions · Perform following actions</header><div class="in"><div class="row"><span>Clear Custom Field</span><span>ok</span></div><div class="row"><span>Clear Custom Field</span><span>enviado</span></div><div class="row"><span>Clear Custom Field</span><span>motivo</span></div><div class="row"><span>Clear Custom Field</span><span>enlace</span></div><div class="row"><span><b>External Request</b></span><span>paso 5 ↓</span></div></div></div>
+</div>
+
+<div class="step">
+<div><span class="num">5</span><h3>En el mismo bloque: External Request</h3><p>Pulsa <b>+ Action → External Request</b> y luego <b>Add your request</b>. Se abre esta ventana. Arriba:</p>
+<ul class="tight"><li><b>Request Type:</b> <code>POST</code></li><li><b>Request URL:</b> esta, con la barra del final:</li></ul>
 <div class="copy"><pre>https://www.letsurftogether.com/api/regalo/</pre><button type="button">Copiar</button></div>
-<p><b>Header:</b> nombre <code>Authorization</code>, valor <code>Bearer</code> + un espacio + la clave secreta:</p>
-<div class="copy"><pre>Bearer TU-CLAVE</pre><button type="button">Copiar</button></div>
-</div>
+<ul class="tight"><li><b>Contact for testing:</b> tu propio contacto, para el paso de prueba.</li></ul></div>
+<div class="win"><div class="wt"><span><i>Request Type</i>POST</span><span class="wide"><i>Request URL</i>https://www.letsurftogether.com/api/regalo/</span><span><i>Contact for testing</i>Tú</span></div><div class="tabs"><b class="on">Headers</b><b>Body</b><b>Response</b><b>Response mapping</b></div><div class="wb"><div class="kv"><span>Authorization</span><span>Bearer ••••••••</span></div></div><div class="wf"><span>Cancel</span><span class="tr">Test Request</span><span class="sv">Save</span></div></div>
 </div>
 
 <div class="step">
-<div>
-<h3>Body (JSON)</h3>
-<p>Pega esto y cambia cada valor en MAYÚSCULAS por su campo con el selector de variables. Deja las comillas.</p>
-<div class="copy"><pre>{"email": "EMAIL", "nombre": "NOMBRE", "instagram": "USUARIO", "regalo": "REGALO", "origen": "instagram", "novedades": "NOVEDADES"}</pre><button type="button">Copiar</button></div>
+<div><span class="num">5.1</span><h3>Pestaña Headers</h3><p>Añade una cabecera:</p>
+<ul class="tight"><li><b>Key:</b> <code>Authorization</code></li><li><b>Value:</b> <code>Bearer</code>, un espacio y la clave secreta, todo seguido. Queda <code>Bearer TU-CLAVE</code>.</li></ul>
+<div class="copy"><pre>Authorization</pre><button type="button">Copiar</button></div></div>
+<div class="warn" style="margin-top:0"><b>Ojo con la clave:</b> sin espacios al principio ni al final, y con la B de <code>Bearer</code> en mayúscula. Si está mal, la web contesta con un error y el chat dirá «Algo ha fallado».</div>
 </div>
-<div>
-<table class="stack"><thead><tr><th>Clave</th><th>Qué poner</th><th>¿Hace falta?</th></tr></thead><tbody>
-<tr><td><code>email</code></td><td>El email que ha escrito la persona</td><td>Sí</td></tr>
-<tr><td><code>regalo</code></td><td>El identificador del contenido, por ejemplo <code>postura</code>. Puedes escribirlo tal cual o sacarlo de un campo</td><td>Sí</td></tr>
-<tr><td><code>origen</code></td><td>Siempre <code>instagram</code>, escrito así</td><td>Sí</td></tr>
-<tr><td><code>nombre</code></td><td>First Name. Si parece un nombre, el email saluda con él</td><td>No</td></tr>
-<tr><td><code>instagram</code></td><td>Instagram Username, con o sin @</td><td>No</td></tr>
-<tr><td><code>novedades</code></td><td><code>sí</code> si quiere avisos de próximos viajes. Cualquier otra cosa cuenta como no</td><td>No</td></tr>
+
+<div class="step">
+<div><span class="num">5.2</span><h3>Pestaña Body</h3><p>Pega este JSON:</p>
+<div class="copy"><pre>{"email": "EMAIL", "nombre": "NOMBRE", "instagram": "USUARIO", "regalo": "postura", "origen": "instagram", "novedades": "NOVEDADES"}</pre><button type="button">Copiar</button></div>
+<p>Después cambia cada palabra en MAYÚSCULAS por su campo: borra la palabra, deja el cursor entre las comillas e inserta el campo con el selector de campos de ManyChat. Las comillas se quedan.</p></div>
+<div><table class="stack"><thead><tr><th>Donde pone</th><th>Inserta el campo</th></tr></thead><tbody>
+<tr><td>EMAIL</td><td>Email (el del sistema)</td></tr>
+<tr><td>NOMBRE</td><td>First Name</td></tr>
+<tr><td>USUARIO</td><td>Instagram Username</td></tr>
+<tr><td>NOVEDADES</td><td>tu campo <code>novedades</code></td></tr>
 </tbody></table>
-</div>
-</div>
-</div>
-</section>
-
-<section class="band alt" id="respuesta">
-<div class="wrap">
-<h2>La respuesta y qué contestar</h2>
-<p>La web siempre contesta con estos cinco datos, aunque algo falle. En <b>Response mapping</b> guarda los cuatro que usa el chat en campos de usuario:</p>
-<div class="fields">
-<div class="b"><b>$.ok</b><span>→ <code>ok</code> · True/False</span></div>
-<div class="b"><b>$.enviado</b><span>→ <code>enviado</code> · True/False</span></div>
-<div><b>$.motivo</b><span>→ <code>motivo</code> · Text</span></div>
-<div><b>$.enlace</b><span>→ <code>enlace</code> · Text</span></div>
-<div><b>$.titulo</b><span>opcional · nombre del contenido</span></div>
+<p class="small" style="margin-top:10px"><code>"regalo": "postura"</code> y <code>"origen": "instagram"</code> se quedan escritos tal cual. En la automatización de otro contenido solo cambia <code>postura</code> por su identificador.</p></div>
 </div>
 
-<h3 style="margin-top:28px">Las salidas, en este orden</h3>
-<div class="out">
-<div><b>A · <code>ok</code> true y <code>enviado</code> true</b><span class="bub">Te lo acabo de mandar. Mira también en spam.</span></div>
-<div><b>B · <code>ok</code> true y <code>enviado</code> false<br><span class="small">Ya se lo habíamos mandado a ese email</span></b><span class="bub">Ya te lo mandé a ese email. Aquí lo tienes otra vez: + <code>enlace</code></span></div>
-<div><b>C · <code>motivo</code> = <code>email</code><br><span class="small">El email no es válido</span></b><span class="bub">Ese email no parece correcto. ¿Me lo escribes otra vez? → vuelve a pedirlo</span></div>
-<div><b>D · <code>enlace</code> no está vacío<br><span class="small">No se pudo mandar el email, pero hay enlace</span></b><span class="bub">Aquí lo tienes: + <code>enlace</code></span></div>
-<div><b>E · cualquier otro caso</b><span class="bub">Algo ha fallado. Escríbenos y te lo mandamos.</span></div>
+<div class="step">
+<div><span class="num">5.3</span><h3>Pestaña Response mapping</h3><p>Aquí se guarda lo que contesta la web. Pulsa <b>+ Add</b> cuatro veces. En la columna <b>JSONPath</b> escribe la ruta y en <b>Select Custom Field</b> elige el campo del paso 1.</p><p>Luego pulsa <b>Save</b>.</p></div>
+<div class="win"><div class="tabs"><b>Headers</b><b>Body</b><b>Response</b><b class="on">Response mapping</b></div><div class="wb"><div class="kv h"><span>JSONPath</span><span>Select Custom Field</span></div><div class="kv"><span>$.ok</span><span>ok</span></div><div class="kv"><span>$.enviado</span><span>enviado</span></div><div class="kv"><span>$.motivo</span><span>motivo</span></div><div class="kv"><span>$.enlace</span><span>enlace</span></div><div class="add">+ Add</div></div></div>
 </div>
-<p class="small" style="margin-top:12px">En el chat ni en el email aparece la palabra «regalo»: es solo el nombre interno de la clave.</p>
 
-<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Todos los valores de <code>motivo</code></summary>
-<table class="stack"><thead><tr><th>motivo</th><th>Qué significa</th></tr></thead><tbody>
-<tr><td><code>email</code></td><td>El email no tiene un formato válido.</td></tr>
-<tr><td><code>regalo</code></td><td>Ese identificador no existe o ya no está activo.</td></tr>
-<tr><td><code>envio</code></td><td>No se pudo mandar el email (por ejemplo, se pasó el límite diario). Si viene <code>enlace</code>, dalo en el chat.</td></tr>
-<tr><td><code>peticion</code></td><td>El body no está bien: falta <code>origen</code>, no es JSON o sobra algo raro.</td></tr>
-</tbody></table>
-</details>
+<div class="step">
+<div><span class="num">6</span><h3>Contestar según la respuesta</h3><p>Desde el bloque Actions, el siguiente paso es un bloque <b>Condition</b>. Cada Condition tiene dos salidas: la de arriba si se cumple y <b>Otherwise</b> si no. Se encadenan como en el dibujo: la salida Otherwise de una lleva a la siguiente Condition.</p>
+<p>Para poner una condición: <b>+ Add Condition → User Field → ok → is → True</b>. En la primera, añade también <code>enviado</code> is True y deja marcado que se cumplan <b>todas</b> (All).</p></div>
+<figure style="margin:0"><svg viewBox="0 0 520 470" role="img" aria-label="Cadena de cuatro condiciones: si ok y enviado, te lo acabo de mandar; si ok, ya te lo mandé con el enlace; si motivo es email, pedir el email otra vez; si hay enlace, darlo en el chat; si no, algo ha fallado">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="'Work Sans',system-ui,sans-serif" fill="currentColor" font-size="13">
+<rect x="10" y="10" width="200" height="64" rx="6" fill="#2c3e42"/><text x="110" y="36" text-anchor="middle" fill="#fff" font-weight="700">ok = True</text><text x="110" y="56" text-anchor="middle" fill="#fff">y enviado = True</text>
+<line x1="212" y1="42" x2="282" y2="42" stroke="currentColor" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="286" y="18" width="226" height="48" rx="12" fill="none" stroke="#1f6f73" stroke-width="2"/><text x="300" y="38">Te lo acabo de mandar.</text><text x="300" y="56">Mira también en spam.</text>
+<line x1="110" y1="76" x2="110" y2="116" stroke="currentColor" stroke-width="2" marker-end="url(#a3)"/><text x="118" y="100" font-size="12">Otherwise</text>
+<rect x="10" y="120" width="200" height="64" rx="6" fill="#2c3e42"/><text x="110" y="148" text-anchor="middle" fill="#fff" font-weight="700">ok = True</text><text x="110" y="168" text-anchor="middle" fill="#fff">(ya se lo habíamos mandado)</text>
+<line x1="212" y1="152" x2="282" y2="152" stroke="currentColor" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="286" y="128" width="226" height="48" rx="12" fill="none" stroke="#1f6f73" stroke-width="2"/><text x="300" y="148">Ya te lo mandé a ese email.</text><text x="300" y="166">Aquí lo tienes: {enlace}</text>
+<line x1="110" y1="186" x2="110" y2="226" stroke="currentColor" stroke-width="2" marker-end="url(#a3)"/><text x="118" y="210" font-size="12">Otherwise</text>
+<rect x="10" y="230" width="200" height="64" rx="6" fill="#2c3e42"/><text x="110" y="258" text-anchor="middle" fill="#fff" font-weight="700">motivo = email</text><text x="110" y="278" text-anchor="middle" fill="#fff">(email no válido)</text>
+<line x1="212" y1="262" x2="282" y2="262" stroke="currentColor" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="286" y="238" width="226" height="48" rx="12" fill="none" stroke="#1f6f73" stroke-width="2"/><text x="300" y="258">Ese email no parece correcto.</text><text x="300" y="276">→ vuelve a pedir el email</text>
+<line x1="110" y1="296" x2="110" y2="336" stroke="currentColor" stroke-width="2" marker-end="url(#a3)"/><text x="118" y="320" font-size="12">Otherwise</text>
+<rect x="10" y="340" width="200" height="64" rx="6" fill="#2c3e42"/><text x="110" y="368" text-anchor="middle" fill="#fff" font-weight="700">enlace has any value</text><text x="110" y="388" text-anchor="middle" fill="#fff">(no salió el email)</text>
+<line x1="212" y1="372" x2="282" y2="372" stroke="currentColor" stroke-width="2" marker-end="url(#a3)"/>
+<rect x="286" y="348" width="226" height="48" rx="12" fill="none" stroke="#1f6f73" stroke-width="2"/><text x="300" y="368">Aquí lo tienes:</text><text x="300" y="386">{enlace}</text>
+<line x1="110" y1="406" x2="110" y2="430" stroke="currentColor" stroke-width="2"/><line x1="110" y1="430" x2="282" y2="430" stroke="currentColor" stroke-width="2" marker-end="url(#a3)"/><text x="118" y="424" font-size="12">Otherwise</text>
+<rect x="286" y="410" width="226" height="48" rx="12" fill="none" stroke="#fe582e" stroke-width="2"/><text x="300" y="430">Algo ha fallado. Escríbenos</text><text x="300" y="448">y te lo mandamos.</text>
+</g>
+</svg>
+<figcaption>{enlace} es el campo <code>enlace</code>, insertado en el mensaje con el selector de campos.</figcaption></figure>
 </div>
-</section>
 
-<section class="band" id="nuevo">
-<div class="wrap">
-<h2>Cada contenido nuevo</h2>
-<div class="step" style="border-top:0">
-<div><span class="num">1</span><h3>Nos lo pides</h3><p>Mándanos el PDF o el enlace y el identificador que quieres usar: una palabra en minúsculas, sin acentos ni espacios (números y guiones valen). Nosotros lo dejamos preparado y te avisamos.</p></div>
-<div><span class="num">2</span><h3>Duplicas la automatización</h3><p>Cambia la palabra clave y el valor de <code>regalo</code> por el nuevo identificador. El External Request y las salidas se quedan igual.</p></div>
+<div class="step">
+<div><span class="num">7</span><h3>Activar</h3><p>Pulsa <b>Set Live</b>. Para el siguiente contenido duplicas esta automatización y solo cambias dos cosas: la palabra clave y <code>postura</code> en el Body.</p></div>
+<div class="out" style="margin-top:0">
+<div><b>Textos para copiar</b><span class="small">Pégalos en los mensajes de cada salida</span></div>
+<div><span class="bub">Te lo acabo de mandar. Mira también en spam.</span><span class="bub">Ya te lo mandé a ese email. Aquí lo tienes otra vez:</span></div>
+<div><span class="bub">Ese email no parece correcto. ¿Me lo escribes otra vez?</span><span class="bub">Algo ha fallado. Escríbenos y te lo mandamos.</span></div>
 </div>
-<div class="warn">Si un contenido cambia, pide uno nuevo con otro identificador en vez de reutilizar el anterior: quien ya lo pidió recibiría «Ya te lo mandé» en lugar del nuevo.</div>
+</div>
+<p class="small">Ni el chat ni el email dicen «regalo»: es solo el nombre interno de una clave del Body.</p>
 </div>
 </section>
 
 <section class="band alt" id="probar">
 <div class="wrap">
-<h2>Pruébalo antes de anunciarlo</h2>
+<h2>Probar</h2>
+<div class="step" style="border-top:0">
+<div><h3>1 · Probar la conexión</h3><p>En el External Request, ve a la pestaña <b>Response</b> y pulsa <b>Test Request</b>. Debe salir <b>200</b> y algo como esto:</p>
+<div class="copy"><pre>{"ok": false, "enviado": false, "motivo": "email", "titulo": "", "enlace": ""}</pre><button type="button">Copiar</button></div>
+<p>Si tu contacto de prueba aún no tiene email guardado, sale <code>"motivo": "email"</code>: es normal, la conexión funciona. Si tiene email, se le manda la guía de verdad.</p></div>
+<div><div class="warn" style="margin-top:0">En esta prueba ManyChat <b>no rellena</b> los campos del Response mapping. Solo los rellena cuando la automatización se ejecuta de verdad, así que no te preocupes si después de Test Request siguen vacíos.</div>
+<p>Si sale <b>401</b>, la clave o la cabecera <code>Authorization</code> están mal escritas.</p></div>
+</div>
+<h3 style="margin-top:10px">2 · Probar de verdad, antes de anunciarlo</h3>
 <ul class="check">
 <li>Comenta <b>POSTURA</b>, deja tu email y contesta a la pregunta de novedades.</li>
 <li>El chat dice «Te lo acabo de mandar». Llega el email «Tu guía de la postura base 🏄» (mira en spam) y el botón abre el PDF.</li>
@@ -281,21 +328,47 @@ footer{background:var(--teal);color:#cfe0dc;font-size:14px}
 </div>
 </section>
 
-<section class="band" id="fallos">
+<section class="band" id="nuevo">
+<div class="wrap">
+<h2>Cada contenido nuevo</h2>
+<div class="step" style="border-top:0">
+<div><span class="num">1</span><h3>Nos lo pides</h3><p>Mándanos el PDF o el enlace y el identificador que quieres usar: una palabra en minúsculas, sin acentos ni espacios (números y guiones valen). Nosotros lo dejamos preparado y te avisamos.</p></div>
+<div><span class="num">2</span><h3>Duplicas la automatización</h3><p>Cambia la palabra clave y, en el Body del External Request, <code>postura</code> por el nuevo identificador. Lo demás se queda igual.</p></div>
+</div>
+<div class="warn">Si un contenido cambia, pide uno nuevo con otro identificador en vez de reutilizar el anterior: quien ya lo pidió recibiría «Ya te lo mandé» en lugar del nuevo.</div>
+</div>
+</section>
+
+<section class="band alt" id="fallos">
 <div class="wrap">
 <h2>Si algo falla</h2>
 <table class="stack"><thead><tr><th>Lo que ves</th><th>Qué pasa</th><th>Qué hacer</th></tr></thead><tbody>
-<tr><td>Siempre «Algo ha fallado» y los campos vacíos</td><td>La web rechaza la llamada (error 401)</td><td>Revisa la cabecera: <code>Authorization</code> y <code>Bearer</code> + espacio + la clave, sin espacios de más. Y la URL, con la barra final.</td></tr>
-<tr><td><code>motivo</code> = <code>regalo</code></td><td>Ese identificador no existe</td><td>Comprueba que <code>regalo</code> es exactamente el que acordamos, por ejemplo <code>postura</code>. Si es uno nuevo, avísanos.</td></tr>
-<tr><td><code>motivo</code> = <code>peticion</code></td><td>El body está mal</td><td>Vuelve a pegar el JSON de arriba y revisa que <code>origen</code> sea <code>instagram</code>.</td></tr>
+<tr><td>Test Request da 401, o siempre «Algo ha fallado»</td><td>La web rechaza la llamada</td><td>Revisa la cabecera: <code>Authorization</code> y <code>Bearer</code> + espacio + la clave, sin espacios de más. Y la URL, con https:// y la barra final.</td></tr>
+<tr><td><code>motivo</code> = <code>regalo</code></td><td>Ese identificador no existe</td><td>Comprueba que en el Body pone exactamente el identificador acordado, por ejemplo <code>postura</code>. Si es uno nuevo, avísanos.</td></tr>
+<tr><td><code>motivo</code> = <code>peticion</code></td><td>El Body está mal</td><td>Vuelve a pegar el JSON y revisa que no falte ninguna comilla y que <code>origen</code> sea <code>instagram</code>.</td></tr>
+<tr><td>Siempre «Te lo acabo de mandar» aunque repitas</td><td>No se vacían los campos</td><td>Revisa el paso 4: los cuatro Clear Custom Field van antes del External Request.</td></tr>
 <tr><td>Llega el enlace por chat, pero no el email</td><td>Se ha pasado el límite diario</td><td>Se mandan hasta 300 emails al día en toda la cuenta. La persona ya tiene su enlace; al día siguiente vuelve a funcionar.</td></tr>
 <tr><td>Quieres retirar un contenido</td><td>—</td><td>Pausa su automatización y avísanos para desactivarlo en la web.</td></tr>
 </tbody></table>
 </div>
 </section>
 
+<section class="band" id="valores">
+<div class="wrap">
+<h2>Valores de la respuesta</h2>
+<p>La web siempre contesta con estos cinco datos, aunque algo falle.</p>
+<table class="stack"><thead><tr><th>Dato</th><th>Qué contiene</th></tr></thead><tbody>
+<tr><td><code>ok</code></td><td>true si la persona tiene su contenido (recién mandado o mandado antes).</td></tr>
+<tr><td><code>enviado</code></td><td>true si se acaba de mandar el email; false si ya se le había mandado a ese email.</td></tr>
+<tr><td><code>motivo</code></td><td>Vacío si todo fue bien. Si no: <code>email</code> (email no válido), <code>regalo</code> (identificador que no existe), <code>envio</code> (no salió el email; si hay enlace, dalo en el chat) o <code>peticion</code> (Body mal escrito).</td></tr>
+<tr><td><code>enlace</code></td><td>El enlace al PDF o al grupo, para darlo en el chat cuando haga falta.</td></tr>
+<tr><td><code>titulo</code></td><td>El nombre del contenido, por si quieres usarlo en un mensaje. No hace falta guardarlo.</td></tr>
+</tbody></table>
+</div>
+</section>
+
 <footer class="band">
-<div class="wrap"><p>Si te atascas, mándame una captura del External Request y de su respuesta y lo vemos. La clave secreta nunca va en la captura.</p></div>
+<div class="wrap"><p>Si te atascas, mándame una captura del External Request y de su pestaña Response y lo vemos. Tapa la clave secreta antes de mandarla.</p></div>
 </footer>
 
 <script>
