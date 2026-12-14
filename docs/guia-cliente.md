@@ -128,6 +128,7 @@ Cuando el flujo funcione, actívalo y no lo toques más: todos los regalos pasan
 
 - **Probarlo:** con una cuenta de Instagram personal (no con la propia cuenta de LST), comenta la palabra en la publicación, pulsa el botón, escribe tu email y responde a las preguntas. Comprueba que llega el email (mira en spam) y que el botón abre el regalo. Si lo repites con el mismo email, el chat debe decir «Ya te lo mandé a ese email»: es lo correcto. Para probar otra vez el mismo regalo con el mismo email, antes quítate en Brevo de la lista «Regalo · <identificador>». Prueba cada regalo nuevo una vez antes de publicar la publicación: así su lista queda ya creada en Brevo.
 - **Las listas de regalos:** estar en una lista «Regalo · …» no es permiso para mandar campañas. Solo han dicho que sí a las novedades los contactos con `OPT_IN`.
+- **Próximos viajes en el email:** debajo del botón, el email enseña los tres próximos destinos con fecha, cada uno con su foto, sus fechas y el enlace a su página. No hay que hacer nada: se leen de Studio en el momento de cada envío. No aparecen los viajes completos, los que ya han empezado ni los que no tienen fecha; si no queda ninguno, el email sale sin ese apartado.
 - **Retirar un regalo:** en Studio, abre la ficha y despublícala. Desde ese momento ya no se entrega y el chat responde «Algo ha fallado. Escríbenos y te lo mandamos.» Conviene desactivar también la automatización en ManyChat.
 
 ### 6. Límite diario

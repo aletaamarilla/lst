@@ -4,15 +4,22 @@
 import {GIFT_SITE, GIFT_ORIGINS, giftSlugProblem, giftUrlProblem, giftHref, parseGiftRequest, greetingName} from './gift-rules.mjs';
 import {BrevoError, findOrCreateGiftList, readContact, saveContact, trackGiftEvent, sendGiftEmail} from './gift-brevo.mjs';
 import {querySanity} from './sanity.mjs';
+import {GIFT_TRIPS_QUERY, nextTrips, madridDay} from './gift-trips.mjs';
 
-const QUERY = '*[_type == "gift" && slug.current == $slug][0...2]{title, subject, body, buttonLabel, url, "image": image.asset->url}';
+// One request for the gift page and the trips shown under it; the array keeps querySanity's contract.
+const QUERY = `[{"gifts": *[_type == "gift" && slug.current == $slug][0...2]{title, subject, body, buttonLabel, url, "image": image.asset->url}, "viajes": ${GIFT_TRIPS_QUERY}}]`;
 const REQUIRED = ['title', 'subject', 'body', 'buttonLabel', 'url'];
 
-export async function readGift(slug, {env = process.env, fetchImpl = fetch} = {}) {
-  const gifts = await querySanity(QUERY, {params: {slug}, token: env.SANITY_READ_TOKEN, fetchImpl});
+// {gift, viajes}: gift is null when its page cannot be delivered; viajes is [] when there is nothing to show.
+export async function readGiftAndTrips(slug, today, {env = process.env, fetchImpl = fetch} = {}) {
+  const [page] = await querySanity(QUERY, {params: {slug}, token: env.SANITY_READ_TOKEN, fetchImpl});
+  const gifts = Array.isArray(page?.gifts) ? page.gifts : [];
   const gift = gifts.length === 1 ? gifts[0] : null;
-  if (!gift || REQUIRED.some(key => typeof gift[key] !== 'string' || !gift[key].trim()) || giftUrlProblem(gift.url)) return null;
-  return {title: gift.title, subject: gift.subject, body: gift.body, buttonLabel: gift.buttonLabel, url: gift.url, image: gift.image ?? null};
+  if (!gift || REQUIRED.some(key => typeof gift[key] !== 'string' || !gift[key].trim()) || giftUrlProblem(gift.url)) return {gift: null, viajes: []};
+  return {
+    gift: {title: gift.title, subject: gift.subject, body: gift.body, buttonLabel: gift.buttonLabel, url: gift.url, image: gift.image ?? null},
+    viajes: nextTrips(page.viajes, today),
+  };
 }
 
 // Positive integer or null.
@@ -81,6 +88,7 @@ export async function deliverGift(body, {env = process.env, fetchImpl = fetch, l
   const note = (resultado, paso, estado) =>
     write({regalo, origen, resultado, ...(paso ? {paso} : {}), ...(estado === undefined ? {} : {estado})});
   let gift = null;
+  let viajes = [];
   let step = 'ficha';
   // Sanity has no status to give; a Brevo call cut by the deadline counts as 0, like a timeout.
   const statusOf = error => (error instanceof BrevoError ? error.status : error instanceof DeadlineError && step !== 'ficha' ? 0 : undefined);
@@ -90,7 +98,7 @@ export async function deliverGift(body, {env = process.env, fetchImpl = fetch, l
     return {ok: false, motivo: 'envio', ...info()};
   };
   try {
-    try { gift = await clock.within(readGift(regalo, {env, fetchImpl: clock.fetch})); }
+    try { ({gift, viajes} = await clock.within(readGiftAndTrips(regalo, madridDay(now()), {env, fetchImpl: clock.fetch}))); }
     catch (error) { return failed(error); }
     if (!gift) { note('regalo'); return {ok: false, motivo: 'regalo'}; }
 
@@ -120,6 +128,8 @@ export async function deliverGift(body, {env = process.env, fetchImpl = fetch, l
           boton: gift.buttonLabel, enlace: giftHref(gift.url),
           foto: gift.image ? `${gift.image}?w=1200&fit=max&auto=format` : `${GIFT_SITE}/assets/og-default.jpg`,
           origen: GIFT_ORIGINS[origen],
+          // Left out when there are none, so the template shows no empty block.
+          ...(viajes.length ? {viajes} : {}),
         }}, ctx));
       } catch (error) {
         // Cut by the deadline: Brevo may or may not have accepted it; told as a failure, kept off the list.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readGift, deliverGift} from './gift.mjs';
+import {readGiftAndTrips, deliverGift} from './gift.mjs';
 import {fakeFetch} from './gift-fake-fetch.mjs';
 
 const PDF = 'https://descargas.letsurftogether.com/guia-takeoff.pdf';
@@ -11,9 +11,9 @@ const ENV = {BREVO_API_KEY: 'k', BREVO_REGALO_TEMPLATE_ID: '9', BREVO_REGALOS_FO
 const REQ = {email: 'Ana@ejemplo.com', nombre: 'Ana', instagram: 'ana_surf', regalo: 'guia', origen: 'instagram', novedades: true};
 const BARE = {email: 'ana@ejemplo.com', regalo: 'guia', origen: 'instagram'};
 
-function setup({table = {}, env = {}, gifts = [GUIA], ...options} = {}) {
+function setup({table = {}, env = {}, gifts = [GUIA], viajes = [], ...options} = {}) {
   const f = fakeFetch({
-    [SANITY]: {status: 200, json: {result: gifts}},
+    [SANITY]: {status: 200, json: {result: [{gifts, viajes}]}},
     'GET /v3/contacts/lists': {status: 200, json: {count: 1, lists: [{id: 7, name: 'Regalo · guia'}]}},
     'POST /v3/contacts/lists': {status: 201, json: {id: 31}},
     'GET /v3/contacts/ana%40ejemplo.com': {status: 404, json: {code: 'document_not_found'}},
@@ -201,14 +201,43 @@ test('peticiones no válidas: motivo de la validación y log sin datos sin valid
   }
 });
 
-test('readGift pide la ficha publicada por identificador', async () => {
-  const {f} = setup();
-  assert.deepEqual(await readGift('guia', {env: ENV, fetchImpl: f}), GUIA);
+const FOTO = 'https://cdn.sanity.io/images/q5bj2rn2/production/abc-6000x4000.jpg';
+const SENEGAL = {slug: 'senegal-2099-02-28', name: 'Senegal', availability: 'available', foto: FOTO, salidas: [{start: '2099-02-28', end: '2099-03-07'}]};
+const SENEGAL_EMAIL = {nombre: 'Senegal', fechas: '28 feb – 7 mar 2099', enlace: 'https://www.letsurftogether.com/viajes/senegal-2099-02-28/',
+  foto: `${FOTO}?w=240&h=180&fit=crop&auto=format`};
+
+test('readGiftAndTrips pide la ficha publicada y los viajes en una sola petición', async () => {
+  const {f} = setup({viajes: [SENEGAL]});
+  assert.deepEqual(await readGiftAndTrips('guia', '2026-12-15', {env: ENV, fetchImpl: f}), {gift: GUIA, viajes: [SENEGAL_EMAIL]});
+  assert.equal(f.calls.length, 1);
   const url = new URL(f.calls[0].url);
   assert.equal(url.searchParams.get('$slug'), '"guia"');
   assert.equal(url.searchParams.get('perspective'), 'published');
   assert.equal(f.calls[0].headers.authorization, 'Bearer t');
 });
+
+test('los próximos viajes van en el email', async () => {
+  const {f, run} = setup({viajes: [SENEGAL]});
+  assert.equal((await run(REQ)).enviado, true);
+  assert.deepEqual(post(f, '/v3/smtp/email').body.params.viajes, [SENEGAL_EMAIL]);
+});
+
+test('un viaje que empieza hoy en España ya no va en el email', async () => {
+  const hoy = {...SENEGAL, salidas: [{start: '2027-01-17', end: '2027-01-24'}]};
+  const fixed = Date.parse('2027-01-16T23:30:00Z');
+  const {f, run} = setup({viajes: [hoy], now: () => fixed});
+  assert.equal((await run(REQ)).enviado, true);
+  assert.ok(!('viajes' in post(f, '/v3/smtp/email').body.params));
+});
+
+for (const [name, viajes] of [['sin viajes', []], ['con la lista de viajes rota', 'x'], ['sin lista de viajes', null]]) {
+  test(`${name}: la guía sale igual, sin el bloque de viajes`, async () => {
+    const {f, logs, run} = setup({viajes});
+    assert.deepEqual(await run(REQ), {ok: true, enviado: true, titulo: GUIA.title, enlace: ENLACE});
+    assert.ok(!('viajes' in post(f, '/v3/smtp/email').body.params));
+    assert.deepEqual(logs, [{regalo: 'guia', origen: 'instagram', resultado: 'enviado'}]);
+  });
+}
 
 test('Brevo falla al leer el contacto: envio con enlace, paso y estado', async () => {
   const {f, logs, run} = setup({table: {'GET /v3/contacts/ana%40ejemplo.com': {status: 401, json: {}}}});

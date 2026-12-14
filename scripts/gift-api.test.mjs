@@ -80,7 +80,7 @@ test('el envío contesta 201 y su cuerpo no llega: la respuesta lleva el enlace 
   const PDF = 'https://descargas.letsurftogether.com/guia-takeoff.pdf';
   let t = 1_000_000;
   const f = fakeFetch({
-    'GET /v2025-02-19/data/query/production': {status: 200, json: {result: [{title: 'Guía', subject: 'Tu guía', body: 'Aquí.', buttonLabel: 'Descargar', url: PDF, image: null}]}},
+    'GET /v2025-02-19/data/query/production': {status: 200, json: {result: [{gifts: [{title: 'Guía', subject: 'Tu guía', body: 'Aquí.', buttonLabel: 'Descargar', url: PDF, image: null}], viajes: []}]}},
     'GET /v3/contacts/lists': {status: 200, json: {count: 1, lists: [{id: 7, name: 'Regalo · guia'}]}},
     'GET /v3/contacts/a%40b.es': {status: 404, json: {}},
     'POST /v3/smtp/email': () => { t += 6970; return {status: 201, stall: true}; },
@@ -119,7 +119,7 @@ test('un log que lanza no cambia la respuesta ni escapa', async () => {
 test('un envío completo contesta 200 con el JSON, sin caché', async () => {
   const PDF = 'https://descargas.letsurftogether.com/guia-takeoff.pdf';
   const f = fakeFetch({
-    'GET /v2025-02-19/data/query/production': {status: 200, json: {result: [{title: 'Guía para el take-off', subject: 'Tu guía', body: 'Aquí la tienes.', buttonLabel: 'Descargar', url: PDF, image: null}]}},
+    'GET /v2025-02-19/data/query/production': {status: 200, json: {result: [{gifts: [{title: 'Guía para el take-off', subject: 'Tu guía', body: 'Aquí la tienes.', buttonLabel: 'Descargar', url: PDF, image: null}], viajes: []}]}},
     'GET /v3/contacts/lists': {status: 200, json: {count: 1, lists: [{id: 7, name: 'Regalo · guia'}]}},
     'GET /v3/contacts/a%40b.es': {status: 404, json: {code: 'document_not_found'}},
     'POST /v3/contacts': {status: 204},
@@ -139,7 +139,7 @@ test('toda respuesta 200 lleva siempre las mismas cinco claves', async () => {
   const gift = {title: 'Guía', subject: 'Tu guía', body: 'Aquí.', buttonLabel: 'Descargar', url: PDF, image: null};
   const env = {REGALOS_SECRET: 's3', BREVO_API_KEY: 'k', BREVO_REGALO_TEMPLATE_ID: '9', BREVO_REGALOS_FOLDER_ID: '12', SANITY_READ_TOKEN: 't', VERCEL_ENV: 'production'};
   const routes = (result, contact) => ({
-    'GET /v2025-02-19/data/query/production': {status: 200, json: {result}},
+    'GET /v2025-02-19/data/query/production': {status: 200, json: {result: [{gifts: result, viajes: []}]}},
     'GET /v3/contacts/lists': {status: 200, json: {count: 1, lists: [{id: 7, name: 'Regalo · guia'}]}},
     'GET /v3/contacts/a%40b.es': contact,
     'POST /v3/contacts': {status: 204}, 'POST /v3/events': {status: 204}, 'POST /v3/smtp/email': {status: 201, json: {messageId: 'x'}},
