@@ -52,20 +52,23 @@ if (buttons.length && typeof HTMLDialogElement !== 'undefined') {
     document.dispatchEvent(new CustomEvent('lst:video', {detail: {video: id}}));
   }
 
-  // The sound stops with the same gesture that closes, without waiting for the dialog's event.
-  const shut = () => { video.pause(); dialog.close(); };
+  // The dialog's own close event can arrive late, when another video is already open: that one must not be emptied.
+  function release() {
+    if (dialog.open) return;
+    video.removeAttribute('src');
+    video.load();
+    current?.focus({preventScroll: true});
+    current = null;
+  }
+  // Everything stops with the same gesture that closes, without waiting for that event.
+  const shut = () => { video.pause(); dialog.close(); release(); };
 
   for (const button of buttons) button.addEventListener('click', () => show(button));
   next.addEventListener('click', () => show(following(current)));
   part('.vz-close').addEventListener('click', shut);
   dialog.addEventListener('click', event => { if (event.target === dialog) shut(); });
   dialog.addEventListener('cancel', () => video.pause());
-  dialog.addEventListener('close', () => {
-    video.removeAttribute('src');
-    video.load();
-    current?.focus({preventScroll: true});
-    current = null;
-  });
+  dialog.addEventListener('close', () => { if (current) release(); }); // Closed with Esc or the phone's back gesture.
   video.addEventListener('error', () => { if (video.hasAttribute('src')) problem.hidden = false; });
   // A link to a place on this page closes the player first, or the page would move behind it.
   cta.addEventListener('click', () => { if (cta.getAttribute('href').startsWith('#')) { current = null; shut(); } });
