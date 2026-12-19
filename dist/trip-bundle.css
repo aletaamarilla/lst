@@ -2786,115 +2786,234 @@ body.tp.trip-designed .trip-coaches>.text-link{display:flex;justify-content:cent
 /* voces.css */
 /* Video reviews and trip film (scripts/voices.mjs). Used by the home page and, inside the bundle, by the trip pages. */
 
-.vz{--vz-thumb:88px}
 .vz-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The moving film: the photograph stays underneath and is what remains when nothing can move */
+.vz-plano{position:absolute;overflow:hidden}
+.vz .vz-plano :is(img,video){position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;border-radius:0;display:block}
+.vz-plano video:not(.is-on){opacity:0}
 
-/* Home block */
-.vz-home{background:var(--paper);padding-block:4px 56px}
-/* Like the rest of the site: centred on phones, left on wide screens */
-.vz-home .hp-h2{text-align:left}
-.vz-home .vz-intro{margin:12px 0 0;max-width:44ch;font:400 16px/1.5 var(--body);color:var(--muted)}
-@media (max-width:719px){
-  .vz-home .hp-h2,.vz-home .vz-intro{text-align:center}
-  .vz-home .vz-intro{margin-inline:auto}
-}
+/* «Así se vive un viaje» opens with the film, melted into ink like the photograph of the cover */
+.hp-day:has(.vz-film){padding-top:0}
+.vz-film{position:relative;isolation:isolate;background:var(--ink);color:var(--paper);display:grid;align-items:end;min-height:510px;padding-bottom:52px}
+.vz-film .vz-plano{inset:0 0 auto;height:410px;z-index:-1}
+.vz-film .vz-plano::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,27,27,0) 42%,rgba(27,27,27,.72) 76%,var(--ink) 100%)}
+.vz-film-copy{display:grid;justify-items:center;text-align:center}
+.vz .vz-film-copy p{margin:12px 0 22px;font:400 17px/1.45 var(--body);color:#fffae7e0}
+/* The whole picture opens the film, not only the button */
+.vz-ver::after{content:"";position:absolute;inset:0}
+.vz-ver svg{width:14px;height:14px;margin-top:-3px;fill:currentColor}
+html:not(.vz-ready) .vz .vz-ver{display:none}
+.vz-ola{position:absolute;left:0;bottom:-1px;width:100%;height:28px;fill:var(--paper);transform:scaleY(-1)}
+.vz-pausa{position:absolute;z-index:1;right:12px;top:12px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:2px;background:rgba(27,27,27,.55);color:var(--paper);cursor:pointer}
+.vz-pausa svg{width:20px;height:20px;fill:currentColor}
+.vz-pausa .seguir,.vz-pausa[aria-pressed=true] .parar{display:none}
+.vz-pausa[aria-pressed=true] .seguir{display:block}
 
-/* One voice: a frame of the video on the left, the quote on the right */
-.vz-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
-.vz-row{position:relative;display:grid;grid-template-columns:var(--vz-thumb) minmax(0,1fr);background:var(--paper-2);border-radius:4px;overflow:hidden}
-.vz-row:focus-within{outline:3px solid var(--orange);outline-offset:2px}
-.vz-thumb{position:relative;min-height:calc(var(--vz-thumb)*16/9);background:var(--ink)}
-.vz .vz-thumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.vz-thumb::after{content:"";position:absolute;inset:auto 0 0;height:44%;background:linear-gradient(to top,rgba(27,27,27,.78),rgba(27,27,27,0))}
-.vz-go{position:absolute;z-index:1;left:8px;bottom:8px;display:flex;align-items:center;gap:7px;font:600 12px/1 var(--body);color:#fff;font-variant-numeric:tabular-nums}
-.vz-go i{display:grid;place-items:center;width:30px;height:30px;background:var(--orange);border-radius:2px}
-.vz-go svg{display:block;width:12px;height:12px;fill:var(--ink)}
-.vz-copy{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:12px 14px;min-width:0;text-align:left}
-.vz-about{margin:0;font:400 13px/1.3 var(--body);color:var(--sea)}
-.vz-copy blockquote{margin:0;font:500 16px/1.3 var(--body);letter-spacing:-.012em;color:var(--ink);text-wrap:pretty}
-.vz-who{margin:0;font:400 13px/1.4 var(--body);color:var(--muted);text-wrap:pretty}
-.vz-who strong{display:block;font-weight:600;color:var(--ink)}
-.vz-play{position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* The people: one wall from edge to edge, without gaps. Each photograph melts into ink, like the cover, and the words
+   go on the ink. Phones first: a poster with everything centred, like the trip tickets, and as tall as its words need. */
+.vz-home{background:var(--paper);padding-block:14px 0;text-align:center}
+.vz-home .vz-intro{margin:8px auto 0;max-width:44ch;font:400 17px/1.45 var(--body)}
+.vz-muro{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;background:var(--ink)}
+.vz-cara{--foto:232px;--letra:186px;position:relative;isolation:isolate;min-width:0;overflow:hidden;background:var(--ink);color:var(--paper)}
+.vz .vz-cara .vz-foto{position:absolute;z-index:-1;inset:0 0 auto;display:block;width:100%;height:var(--foto);max-width:none;aspect-ratio:auto;object-fit:cover;object-position:var(--foco);border-radius:0;-webkit-mask:linear-gradient(180deg,#000 58%,rgba(0,0,0,.45) 80%,transparent);mask:linear-gradient(180deg,#000 58%,rgba(0,0,0,.45) 80%,transparent)}
+.vz-dice{padding:var(--letra) 12px 20px;text-align:center}
+.vz .vz-dice :is(p,blockquote){color:inherit}
+.vz-cabeza{display:flex;align-items:center;justify-content:center;gap:9px}
+.vz-go{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:2px;background:var(--orange);transition:background .15s}
+.vz-go svg{width:13px;height:13px;fill:var(--ink)}
+.vz-cara:hover .vz-go{background:var(--paper)}
+.vz .vz-dice .vz-nombre{margin:0;padding-top:.08em;font:400 28px/1 var(--display);text-transform:uppercase}
+.vz-tiempo{display:none;margin-left:auto;font:500 15px/1 var(--body);font-variant-numeric:tabular-nums}
+.vz .vz-dice blockquote{margin:10px 0 0;font:600 15px/1.27 var(--body);letter-spacing:-.012em;text-wrap:pretty}
+.vz .vz-dice .vz-quien{margin:6px 0 0;font:400 13px/1.35 var(--body);color:#fffae7c7;text-wrap:balance}
+.vz-play{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vz-play:focus{outline:0}
-/* Nothing to press until voces.js is there */
+.vz-play:focus-visible{outline:4px solid var(--orange);outline-offset:-4px}
+.vz-cara:has(.vz-play:active) .vz-foto{opacity:.8}
 html:not(.vz-ready) .vz :is(.vz-play,.vz-go){display:none}
-.vz-row:hover .vz-go i{background:var(--paper)}
-
-/* Inside the dark block «Puedes venir por tu cuenta» of a trip page */
-.vz-dark{--vz-thumb:76px;grid-column:1/-1;padding:0}
-/* On phones the block gives up its own padding to the photograph */
-@media (max-width:699px){.vz-dark{padding:0 18px 8px}}
-.vz-dark .vz-list{gap:0}
-@media (min-width:700px){.vz-dark .vz-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}}
-.vz-dark .vz-row{background:transparent;border-radius:0;overflow:visible}
-/* The block sits in «Nivel», whose lists have their own indent, lines and markers: this outranks them */
-body.tp.trip-designed .trip-community .vz-list{margin:0}
-body.tp.trip-designed .trip-community .vz-row{padding:16px 0;border:0;border-top:1px solid rgba(255,250,231,.22)}
-body.tp.trip-designed .trip-community .vz-row::before{content:none}
-.vz-dark .vz-thumb{border-radius:4px;overflow:hidden}
-.vz-dark .vz-about{color:#fffae7b8}
-.vz-dark .vz-copy{padding-block:0;padding-right:0}
-.vz-dark .vz-copy blockquote{color:var(--paper)}
-.vz-dark .vz-who{color:#fffae7b8}
-.vz-dark .vz-who strong{color:var(--paper)}
-
-/* A single voice above «Reserva tu plaza» */
-.vz-one{--vz-thumb:80px;margin-bottom:26px}
-.vz-one .vz-list{margin-top:0}
-
-/* The film inside the photo strip «Así se vive un viaje» */
-.vz-film{position:relative}
-.vz-film .vz-film-frame{position:relative;border-radius:4px;overflow:hidden;background:var(--ink)}
-.vz-film .vz-film-frame::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(to top,rgba(27,27,27,.78),rgba(27,27,27,0))}
-.vz-film .vz-go{left:12px;bottom:12px;font-size:13px}
-.vz-film .vz-go i{width:38px;height:38px}
-.vz-film .vz-go svg{width:14px;height:14px}
-.vz-film:focus-within .vz-film-frame{outline:3px solid var(--orange);outline-offset:2px}
-
-/* Player */
-.vz-dialog{border:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:#000;color:var(--paper);overflow:hidden}
-.vz-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
-.vz-dialog::backdrop{background:rgba(15,15,15,.88)}
-.vz-stage{position:relative;min-height:0;display:grid;place-items:center;background:#000}
-.vz-stage video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-.vz-error{position:absolute;inset:auto 16px 50%;margin:0;padding:12px 14px;border-radius:4px;background:var(--paper);color:var(--ink);font:500 15px/1.4 var(--body);text-align:center}
-.vz-close{position:absolute;z-index:2;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:2px;background:var(--paper);color:var(--ink);cursor:pointer}
-.vz-close svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
-.vz-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--ink)}
-.vz-bar-who{margin:0;font:400 13px/1.35 var(--body);color:#fffae7b8}
-.vz-bar-who strong{display:block;font-weight:600;font-size:15px;color:var(--paper)}
-.vz-next{padding:8px 0;border:0;background:none;font:500 14px/1 var(--body);color:var(--paper);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.vz-next[hidden]{display:none}
-.vz-dialog .vz-cta:is(a,a:visited){color:var(--ink)}
-.vz-cta{grid-column:1/-1;display:grid;place-items:center;min-height:48px;padding:10px 18px;border-radius:2px;background:var(--orange);color:var(--ink);font:400 20px/1 var(--display);text-transform:uppercase;text-decoration:none;letter-spacing:.01em}
-.vz-cta:hover{background:var(--paper)}
-.vz-close:focus-visible,.vz-next:focus-visible,.vz-cta:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-
+/* Odd number: the first one takes the whole width, as in the trip tickets */
+@media (max-width:719px){
+  .vz-home .vz-cara:first-child{--foto:300px;--letra:226px;grid-column:1/-1}
+  .vz-home.vz .vz-cara:first-child .vz-foto{object-position:var(--foco-ancho,var(--foco))}
+  .vz-home .vz-cara:first-child .vz-dice{padding-inline:24px;padding-bottom:22px}
+  .vz-home .vz-cara:first-child .vz-go{width:40px;height:40px}
+  .vz-home.vz .vz-cara:first-child .vz-nombre{font-size:38px}
+  .vz-home.vz .vz-cara:first-child blockquote{font-size:18px}
+  .vz-home.vz .vz-cara:first-child .vz-quien{font-size:14px}
+}
 @media (min-width:720px){
-  .vz-dialog{inset:0;margin:auto;width:fit-content;height:fit-content;min-width:min(480px,94vw);max-width:94vw;max-height:94dvh;border-radius:4px;background:var(--ink)}
-  .vz-stage{background:var(--ink)}
-  .vz-dialog[open]{display:grid;grid-template-rows:auto auto}
-  .vz-stage video{width:auto;height:min(74dvh,760px);max-width:94vw}
-  .vz-dialog.is-wide .vz-stage video{width:min(1100px,94vw);height:auto;max-height:78dvh}
-  .vz-bar{grid-template-columns:minmax(0,1fr) auto auto}
-  .vz-cta{grid-column:auto;min-height:44px;font-size:18px}
+  .vz-film{min-height:540px;align-items:center;padding-block:40px 60px}
+  .vz-film .vz-plano{inset:0 0 0 24%;height:auto;-webkit-mask:linear-gradient(90deg,transparent 1%,rgba(0,0,0,.3) 16%,#000 46%);mask:linear-gradient(90deg,transparent 1%,rgba(0,0,0,.3) 16%,#000 46%)}
+  .vz-film .vz-plano::after{content:none}
+  /* The arrows of the photo strip stand on its right, as they did beside the title */
+  .hp-day:has(.vz-film) .hp-day-head{justify-content:flex-end}
+  .vz-film-copy{width:100%;justify-items:start;text-align:left}
+  .vz-film-copy>*{max-width:360px}
+  .vz-pausa{right:24px;top:24px}
+  .vz-home .vz-muro{display:flex}
+  .vz-home{padding-block:20px 0;text-align:left}
+  .vz-home .vz-intro{margin:12px 0 0}
+  .vz-home .vz-muro{margin-top:24px}
+  .vz-dice{text-align:left}
+  .vz-cabeza{justify-content:flex-start}
+  .vz-home .vz-cara{--alto:clamp(620px,49vw,790px);min-height:var(--alto);--foto:calc(var(--alto)*.84);--letra:calc(var(--alto) - 218px);flex:1 1 0;transition:flex-grow .5s cubic-bezier(.2,.7,.2,1)}
+  .vz-home .vz-dice{padding-inline:28px}
+  .vz-home .vz-cabeza{gap:13px}
+  .vz-home .vz-go{width:46px;height:46px}
+  .vz-home .vz-go svg{width:17px;height:17px}
+  .vz-home.vz .vz-dice .vz-nombre{font-size:48px}
+  .vz-home .vz-tiempo{display:block}
+  .vz-home.vz .vz-dice blockquote{font-size:20px;max-width:19em;margin-top:15px}
+  .vz-home.vz .vz-dice .vz-quien{font-size:15px;margin-top:11px}
+}
+@media (min-width:720px) and (max-width:1099px){
+  .vz-home .vz-cara{--letra:calc(var(--alto) - 244px)}
+  .vz-home .vz-dice{padding-inline:20px}
+  .vz-home .vz-go{width:38px;height:38px}
+  .vz-home.vz .vz-dice .vz-nombre{font-size:36px}
+  .vz-home .vz-tiempo{display:none}
+  .vz-home.vz .vz-dice blockquote{font-size:17px}
+}
+/* The person you point at comes forward and the others make room */
+@media (min-width:720px) and (hover:hover){.vz-home .vz-cara:is(:hover,:focus-within){flex-grow:1.3}}
+@media (prefers-reduced-motion:reduce){.vz-home .vz-cara{transition:none}}
+
+/* Inside the dark block «Puedes venir por tu cuenta» of a trip page, flush with its edges */
+.vz-grupo{grid-column:1/-1}
+body.tp.trip-designed .trip-community .vz-muro{margin:0;padding:0}
+body.tp.trip-designed .trip-community .vz-cara{margin:0;padding:0;border:0}
+body.tp.trip-designed .trip-community .vz-cara::before{content:none}
+@media (min-width:700px){
+  .vz-grupo .vz-cara{--foto:424px;--letra:322px}
+  .vz-grupo .vz-dice{padding-inline:24px;padding-bottom:30px;text-align:left}
+  .vz-grupo .vz-cabeza{justify-content:flex-start}
+  .vz-grupo .vz-go{width:42px;height:42px}
+  .vz-grupo .vz-tiempo{display:block}
+  .vz-grupo.vz .vz-dice .vz-nombre{font-size:38px}
+  .vz-grupo.vz .vz-dice blockquote{font-size:18px}
+  .vz-grupo.vz .vz-dice .vz-quien{font-size:14px}
 }
 
-@media (min-width:900px){
-  .vz{--vz-thumb:118px}
-  .vz-home{padding-block:8px 72px}
-  .vz-home .vz-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
-  .vz-copy{padding:16px 18px}
-  .vz-copy blockquote{font-size:18px}
-  .vz-dark{--vz-thumb:96px}
-  .vz-one{--vz-thumb:96px;max-width:560px}
-  .vz-film{grid-column:span 2}
-  .vz-film .vz-film-frame img{aspect-ratio:auto;height:100%}
-}
+/* A single voice above «Reserva tu plaza»: the photograph on one side and the words on the other */
+.vz-una{margin-bottom:26px;max-width:600px}
+.vz-una .vz-muro{margin:0;display:block;background:none}
+.vz-una .vz-cara{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);align-items:center;min-height:230px;border-radius:4px;background:var(--paper-2);color:var(--ink)}
+.vz.vz-una .vz-cara .vz-foto{inset:0 auto 0 0;width:40%;height:100%;-webkit-mask:none;mask:none}
+.vz-una .vz-dice{grid-column:2;padding:18px 16px;text-align:left}
+.vz-una .vz-cabeza{justify-content:flex-start}
+.vz-una.vz .vz-dice .vz-quien{color:#1b1b1bc7}
+.vz-una.vz .vz-dice blockquote{font-size:16px}
+@media (min-width:700px){.vz-una .vz-cara{min-height:280px}.vz-una .vz-dice{padding:24px 28px}.vz-una .vz-go{width:42px;height:42px}.vz-una .vz-tiempo{display:block}.vz-una.vz .vz-dice .vz-nombre{font-size:38px}.vz-una.vz .vz-dice blockquote{font-size:19px}.vz-una.vz .vz-dice .vz-quien{font-size:14px}}
 
-/* On wide screens the film takes two places of the strip and is seen in landscape */
-@media (min-width:900px){
-  .vz-film{display:flex;flex-direction:column}
-  .vz-film .vz-film-frame{flex:1;min-height:0}
-  .vz-film .vz-film-frame img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+/* Player: the whole screen, on ink. Phones held upright first: the person fills it and everything goes at the foot, at
+   hand of the thumb and under the subtitles the videos carry. */
+html:has(.vz-dialog[open]){overflow:hidden}
+.vz-dialog{border:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:var(--ink);color:var(--paper);overflow:hidden}
+.vz-dialog::backdrop{background:transparent}
+.vz-marco{--borde:16px;position:relative;isolation:isolate;display:grid;width:100%;height:100%;grid-template:1fr auto auto auto/minmax(0,1fr) auto auto;gap:0 2px;padding:0 var(--borde) calc(14px + env(safe-area-inset-bottom))}
+.vz-marco:fullscreen{background:var(--ink)}
+.vz-escena{position:absolute;inset:0;z-index:-1}
+.vz-escena::after{content:"";position:absolute;inset:auto 0 0;height:224px;background:linear-gradient(180deg,rgba(27,27,27,0),rgba(27,27,27,.8) 56%,var(--ink));pointer-events:none}
+.vz-escena video{display:block;width:100%;height:100%;object-fit:cover}
+@media (min-aspect-ratio:5/8){.vz-escena video{object-fit:contain}.vz-marco{--borde:calc(50vw - 28.125dvh + 16px)}}
+.vz-toque{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;touch-action:pinch-zoom;-webkit-tap-highlight-color:transparent}
+.vz-toque i{display:grid;place-items:center;width:72px;height:72px;border-radius:2px;background:var(--orange);opacity:0;transition:opacity .15s}
+.vz-toque svg{width:32px;height:32px;fill:var(--ink)}
+.vz-dialog.is-paused:not(.is-loading) .vz-toque i{opacity:1}
+.vz-error{position:absolute;inset:auto 16px 50%;margin:0;padding:12px 14px;border-radius:4px;background:var(--paper);color:var(--ink);font:500 15px/1.4 var(--body);text-align:center}
+.vz-ficha{grid-area:2/1/3/2;align-self:center;pointer-events:none}
+.vz-dialog p.vz-titulo{margin:0;font:400 38px/1 var(--display);text-transform:uppercase;color:var(--paper)}
+.vz-dialog p.vz-frase{display:none}
+.vz-dialog p.vz-sub{margin:3px 0 0;font:400 14px/1.35 var(--body);color:#fffae7d9;text-wrap:balance}
+.vz-dialog p.vz-gira{display:none}
+/* Upright, pause and sound stand beside the name and the line runs the whole width: one row less over the picture */
+.vz-mandos{display:contents}
+.vz-mandos button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:2px;background:none;color:var(--paper);cursor:pointer}
+.vz-mandos svg{width:26px;height:26px;fill:currentColor}
+.vz-mandos .vz-pp{grid-area:2/2/3/3;place-self:center end}
+.vz-mandos .vz-sonido{grid-area:2/3/3/4;place-self:center end;margin-right:-9px}
+.vz-dialog:not(.is-paused) .vz-pp .si,.vz-dialog.is-paused .vz-pp .no,.vz-dialog:not(.is-muted) .vz-sonido .no,.vz-dialog.is-muted .vz-sonido .si{display:none}
+.vz-dialog:not(.is-wide) :is(.vz-completa,.vz-hora){display:none}
+.vz-hora{flex:none;min-width:76px;text-align:center;font:500 14px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--paper)}
+.vz-avance{--ido:0%;grid-area:3/1/4/-1;flex:1 1 0;width:100%;min-width:0;height:36px;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none;cursor:pointer}
+.vz-avance::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--orange) var(--ido),rgba(255,250,231,.34) var(--ido))}
+.vz-avance::-moz-range-track{height:4px;background:rgba(255,250,231,.34)}
+.vz-avance::-moz-range-progress{height:4px;background:var(--orange)}
+.vz-avance::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:2px;background:var(--paper)}
+.vz-avance::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:2px;background:var(--paper)}
+.vz-dialog.is-loading .vz-avance{animation:vz-espera 1s ease-in-out infinite alternate}
+@keyframes vz-espera{to{opacity:.35}}
+.vz-dialog .vz-cta:is(a,a:visited){color:var(--ink)}
+.vz-cta{grid-area:4/1/5/2;display:grid;place-items:center;min-height:52px;margin-right:8px;padding:8px;border-radius:2px;background:var(--orange);font:400 clamp(15px,4.6vw,20px)/1.05 var(--display);text-align:center;text-transform:uppercase;text-decoration:none;letter-spacing:.01em;transition:background .15s}
+.vz-cta:has(+.vz-next[hidden]){grid-column-end:-1;margin-right:0}
+.vz-cta:hover{background:var(--paper)}
+.vz-next{grid-area:4/2/5/4;display:flex;align-items:center;gap:10px;height:52px;padding:0 12px 0 0;border:0;border-radius:2px;overflow:hidden;background:rgba(255,250,231,.16);color:var(--paper);text-align:left;cursor:pointer}
+.vz-next[hidden]{display:none}
+.vz-dialog .vz-next img{flex:none;width:42px;height:52px;max-width:none;object-fit:cover;object-position:50% 22%}
+.vz-next span{font:400 12px/1.3 var(--body)}
+.vz-next strong{display:block;font:400 18px/1.1 var(--display);text-transform:uppercase}
+.vz-close{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:46px;height:46px;display:grid;place-items:center;padding:0;border:0;border-radius:2px;background:var(--paper);color:var(--ink);cursor:pointer}
+.vz-close svg{width:20px;height:20px}
+.vz-dialog :is(button,a,input):focus{outline:0}
+.vz-dialog :is(button,a,input):focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.vz-dialog .vz-cta:focus-visible{outline-color:var(--paper)}
+
+/* The film on a phone held upright: title, picture and controls in the middle, and the button where it always is */
+@media (max-aspect-ratio:1/1){
+  .vz-dialog.is-wide .vz-marco{--borde:16px;grid-template:1.4fr auto auto 1fr auto/minmax(0,1fr);text-align:center}
+  .vz-dialog.is-wide .vz-ficha{grid-area:1/1;align-self:end}
+  .vz-dialog.is-wide p.vz-titulo{font-size:clamp(44px,14vw,84px)}
+  .vz-dialog.is-wide p.vz-sub{font-size:16px}
+  .vz-dialog.is-wide .vz-escena{position:relative;inset:auto;z-index:0;grid-area:2/1;margin:20px -16px 0;aspect-ratio:16/9}
+  .vz-dialog.is-wide .vz-escena::after{content:none}
+  .vz-dialog.is-wide .vz-mandos{display:flex;align-items:center;gap:4px;grid-area:3/1;margin:4px -9px 0}
+  .vz-dialog.is-wide .vz-sonido{margin:0}
+  .vz-dialog.is-wide .vz-cta{grid-area:5/1;margin:0;font-size:22px}
+}
+@media (max-aspect-ratio:1/1) and (max-width:719px) and (pointer:coarse){.vz-dialog.is-wide p.vz-gira{display:block;grid-area:4/1;margin:8px 0 0;font:400 15px/1.4 var(--body);color:#fffae7c7}}
+
+/* Wider than tall: the person at full height, the words on one side and the next person on the other */
+@media (min-aspect-ratio:1/1){
+  .vz-mandos{display:flex;align-items:center;gap:6px}
+  .vz-mandos .vz-sonido{margin:0}
+  .vz-dialog:not(.is-wide) .vz-hora{display:block}
+  .vz-avance{height:44px}
+  .vz-dialog:not(.is-wide) .vz-marco{--lado:clamp(20px,3.2vw,56px);grid-template:1fr auto auto/minmax(0,1fr) 56.25dvh minmax(0,1fr);gap:0;padding:0}
+  .vz-dialog:not(.is-wide) .vz-escena{position:relative;inset:auto;grid-area:1/2/-1/3}
+  .vz-dialog:not(.is-wide) .vz-escena::after{height:130px}
+  .vz-dialog:not(.is-wide) .vz-ficha{grid-area:1/1/3/2;align-self:end;padding:24px var(--lado) clamp(14px,3.4dvh,32px)}
+  .vz-dialog:not(.is-wide) p.vz-titulo{font-size:clamp(40px,11dvh,96px);line-height:.95}
+  .vz-dialog:not(.is-wide) p.vz-frase{display:block;max-width:20em;margin:clamp(8px,2dvh,18px) 0 0;font:600 clamp(16px,2.6dvh,23px)/1.3 var(--body);letter-spacing:-.012em;color:var(--paper);text-wrap:pretty}
+  .vz-dialog:not(.is-wide) p.vz-sub{margin-top:clamp(6px,1.6dvh,14px);font-size:16px}
+  .vz-dialog:not(.is-wide) .vz-cta{grid-area:3/1/4/2;justify-self:start;margin:0 var(--lado) var(--lado);padding-inline:24px;font-size:20px}
+  .vz-dialog:not(.is-wide) .vz-mandos{grid-area:3/2/4/3;align-self:end;margin:0 8px 10px}
+  .vz-dialog:not(.is-wide) .vz-next{position:relative;grid-area:1/3/-1/4;width:100%;height:100%;padding:0;border-radius:0;background:var(--ink);align-items:end}
+  .vz-dialog:not(.is-wide) .vz-next[hidden]{display:none}
+  .vz-dialog:not(.is-wide) .vz-next img{position:absolute;inset:0;width:100%;height:100%;opacity:.42;transition:opacity .25s}
+  .vz-dialog:not(.is-wide) .vz-next:hover img{opacity:.8}
+  .vz-dialog:not(.is-wide) .vz-next::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(180deg,rgba(27,27,27,0),var(--ink))}
+  .vz-dialog:not(.is-wide) .vz-next span{position:relative;z-index:1;padding:var(--lado);font-size:16px}
+  .vz-dialog:not(.is-wide) .vz-next strong{margin-top:4px;font-size:clamp(28px,5.6dvh,48px)}
+  .vz-dialog:not(.is-wide) .vz-next:focus-visible{outline-offset:-4px}
+  /* The film: edge to edge, with everything else in one line at the foot */
+  .vz-dialog.is-wide .vz-marco{grid-template:minmax(0,1fr) auto/auto minmax(0,1fr) auto;align-items:center;gap:0 28px;padding:0 24px}
+  .vz-dialog.is-wide .vz-escena{position:relative;inset:auto;z-index:0;grid-area:1/1/2/-1;align-self:stretch;margin:0 -24px}
+  .vz-dialog.is-wide .vz-escena::after{content:none}
+  .vz-dialog.is-wide .vz-escena video{position:absolute;inset:0;object-position:50% 0}
+  .vz-dialog.is-wide .vz-ficha{grid-area:2/1}
+  .vz-dialog.is-wide p.vz-titulo{font-size:30px}
+  .vz-dialog.is-wide p.vz-sub{margin-top:2px;font-size:14px}
+  .vz-dialog.is-wide .vz-mandos{grid-area:2/2;margin:14px 0}
+  .vz-dialog.is-wide .vz-cta{grid-area:2/3;margin:0;padding-inline:22px;font-size:20px}
+  .vz-close{top:20px;right:20px}
+}
+@media (min-aspect-ratio:1/1) and (max-width:999px){.vz-dialog.is-wide .vz-sub{display:none}}
+/* A phone on its side: the picture first */
+@media (min-aspect-ratio:1/1) and (max-height:499px){
+  .vz-dialog.is-wide .vz-marco{grid-template:1fr auto/minmax(0,1fr);padding:0 16px}
+  .vz-dialog.is-wide .vz-escena{position:absolute;inset:0;margin:0;z-index:-1}
+  .vz-dialog.is-wide .vz-escena::after{content:"";height:90px}
+  .vz-dialog.is-wide :is(.vz-ficha,.vz-cta){display:none}
+  .vz-dialog.is-wide .vz-mandos{grid-area:2/1;margin:0}
+  .vz-dialog:not(.is-wide) :is(p.vz-frase,.vz-hora){display:none}
 }

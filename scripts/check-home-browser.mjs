@@ -22,7 +22,7 @@ const browser=await chromium.launch({executablePath:process.env.LST_CHROMIUM_PAT
 const report={checks:0,issues:[],errors:[],views:[]};
 const check=(name,pass,detail)=>{report.checks++;if(!pass)report.issues.push({name,detail});};
 const PAPER='rgb(255, 250, 231)',INK='rgb(27, 27, 27)';
-const SECTIONS=['hp-hero','viajes','reservar','niveles','nosotros','experiencia','dudas','hp-close'];
+const SECTIONS=['hp-hero','viajes','experiencia','reservar','niveles','nosotros','dudas','hp-close'];
 const watch=(page,tag)=>{page.on('pageerror',e=>report.errors.push({tag,message:e.message}));page.on('console',m=>{if(m.type()==='error')report.errors.push({tag,console:m.text()});});};
 const eager=page=>page.evaluate(async()=>{for(const i of document.images)i.loading='eager';await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
 const double=page=>page.evaluate(()=>{const es=[...document.querySelectorAll('body,body *')],sizes=es.map(e=>parseFloat(getComputedStyle(e).fontSize));es.forEach((e,i)=>e.style.fontSize=sizes[i]*2+'px');});
