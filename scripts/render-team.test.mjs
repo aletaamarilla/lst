@@ -134,12 +134,20 @@ test('with nobody assigned, or someone hidden, the trip reads exactly as it does
   assert.equal(renderTrip(hidden[0], hidden), before);
 });
 
-test('Conócenos and the footer lead to the team only while there is one', async () => {
+test('Conócenos, the menus and the footer lead to the team only while there is one', async () => {
   const about = await readFile('dist/conocenos/index.html', 'utf8');
   assert.match(renderTeamRegion('/conocenos/', about, team, trips), /class="tm-strip"[\s\S]*href="\/equipo\/">Conoce al equipo</);
   assert.doesNotMatch(renderTeamRegion('/conocenos/', about, [], []), /\/equipo\//);
   const linked = applyTeamLink(about, true);
-  assert.equal(count(linked, '<a href="/equipo/">Equipo</a>'), 1);
+  const menus = html => [...html.matchAll(/<nav (?:id="main-nav"|class="(?:static-navigation|lst-footer-links))[\s\S]*?<\/nav>/g)].map(([nav]) => nav);
+  assert.equal(menus(linked).length, 3);
+  for (const nav of menus(linked)) assert.match(nav, />Conócenos<\/a><a href="\/equipo\/">Equipo<\/a>/);
+  for (const nav of menus(applyTeamLink(linked, false))) assert.doesNotMatch(nav, /equipo/);
+  // On the page itself the menu says so, and it survives the build going over it again.
+  const own = renderTeam(team, trips);
+  assert.match(own, /<nav id="main-nav"[\s\S]*?<a href="\/equipo\/" aria-current="page">Equipo<\/a>/);
+  assert.equal(applyTeamLink(own, true), own);
+  assert.doesNotMatch(renderPerson(team[0], trips), /href="\/equipo\/" aria-current/);
   assert.equal(applyTeamLink(linked, true), linked);
   assert.equal(applyTeamLink(linked, false), applyTeamLink(about, false));
 });

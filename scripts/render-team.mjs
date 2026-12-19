@@ -45,10 +45,11 @@ function scene(person, {first = false, caption = ''} = {}) {
   return `<div class="tm-scene${state}" data-slug="${person.slug}" data-w="${cover.width}" data-h="${cover.height}" data-face="${[face.x, face.y, face.h].map(round).join(',')}"${face.known ? '' : ' data-guess'} style="--photo:url('${escape(sizedPhoto(cover.src, 64))}')"><img class="tm-scene-photo" ${source} alt="${escape(cover.alt)}"${first ? ' fetchpriority="high"' : ''}>${name}${cutout ? `<img class="tm-scene-cut" ${source} alt="" aria-hidden="true" data-mask="${CUTOUTS}${photoId(cover.src)}.png">` : ''}${caption}</div>`;
 }
 
-const header = `<header class="site-header"><a class="brand" href="/" aria-label="Let's Surf Together, inicio"><img class="brand-light" src="/assets/brand/logo-white.svg" alt="Let's Surf Together" width="774" height="126"><img class="brand-dark" src="/assets/brand/logo-black.svg" alt="" width="774" height="126" aria-hidden="true"></a><a class="lst-header-trip" href="/viajes/">Ver viajes</a><button class="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span></button><nav id="main-nav" aria-label="Navegación principal">${tripsMenu()}<a href="/niveles/">Niveles</a><a href="/conocenos/">Conócenos</a><a href="/preguntas-frecuentes/">FAQs</a><a class="lst-nav-contact" data-whatsapp="orientacion" href="${whatsapp(GENERAL_QUESTION)}" target="_blank" rel="noopener noreferrer">Hablamos</a></nav></header>`;
+// The menu marks where you are: on «Equipo» itself, not on someone's page.
+const header = kind => `<header class="site-header"><a class="brand" href="/" aria-label="Let's Surf Together, inicio"><img class="brand-light" src="/assets/brand/logo-white.svg" alt="Let's Surf Together" width="774" height="126"><img class="brand-dark" src="/assets/brand/logo-black.svg" alt="" width="774" height="126" aria-hidden="true"></a><a class="lst-header-trip" href="/viajes/">Ver viajes</a><button class="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span></button><nav id="main-nav" aria-label="Navegación principal">${tripsMenu()}<a href="/niveles/">Niveles</a><a href="/conocenos/">Conócenos</a><a href="${TEAM_ROUTE}"${kind ? '' : ' aria-current="page"'}>Equipo</a><a href="/preguntas-frecuentes/">FAQs</a><a class="lst-nav-contact" data-whatsapp="orientacion" href="${whatsapp(GENERAL_QUESTION)}" target="_blank" rel="noopener noreferrer">Hablamos</a></nav></header>`;
 
 // Without JavaScript nothing places the name on the cover, so the page shows its heading and the menu as plain links.
-const withoutScript = '<noscript><nav class="static-navigation lst-width" aria-label="Navegación sin JavaScript"><a href="/viajes/">Viajes</a><a href="/niveles/">Niveles</a><a href="/conocenos/">Conócenos</a><a href="/preguntas-frecuentes/">FAQs</a></nav><style>body.hp-page .tm-id h1.tm-vh{position:static;width:auto;height:auto;margin:0 0 4px;overflow:visible;clip-path:none}</style></noscript>';
+const withoutScript = `<noscript><nav class="static-navigation lst-width" aria-label="Navegación sin JavaScript"><a href="/viajes/">Viajes</a><a href="/niveles/">Niveles</a><a href="/conocenos/">Conócenos</a><a href="${TEAM_ROUTE}">Equipo</a><a href="/preguntas-frecuentes/">FAQs</a></nav><style>body.hp-page .tm-id h1.tm-vh{position:static;width:auto;height:auto;margin:0 0 4px;overflow:visible;clip-path:none}</style></noscript>`;
 
 const page = ({title, description, image, body, kind = ''}) => `<!doctype html>
 <html lang="es"><head>
@@ -56,7 +57,7 @@ const page = ({title, description, image, body, kind = ''}) => `<!doctype html>
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">${image ? `<meta property="og:image" content="${escape(shareCrop(image))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escape(image.alt)}">` : ''}
 <link rel="preconnect" href="https://cdn.sanity.io"><link rel="preload" href="/assets/fonts/aura.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/home.css"><link rel="stylesheet" href="/homepage.css"><link rel="stylesheet" href="/about.css"><link rel="stylesheet" href="/equipo.css">
 </head><body class="home-modern hp-page about-page team-page${kind}"><a class="skip-link" href="#contenido">Saltar al contenido</a>
-${header}
+${header(kind)}
 <main id="contenido" tabindex="-1">
 ${withoutScript}
 ${body}
@@ -160,12 +161,14 @@ export function renderTeamRegion(route, html, people, trips) {
   return html.replace(markers, () => `<!-- ${name}:start -->${render(people, trips)}<!-- ${name}:end -->`);
 }
 
-// «Equipo» in the footer, only while the page exists. Idempotent, like the rest of the build helpers.
-const ABOUT_LINK = '<a href="/conocenos/">Conócenos</a>', TEAM_LINK = `<a href="${TEAM_ROUTE}">Equipo</a>`;
+// «Equipo» next to «Conócenos» in the menu, in its version without JavaScript and in the footer, only while the page exists.
+// Idempotent, like the rest of the build helpers.
+const MENUS = /<nav (?:id="main-nav"|class="(?:static-navigation|lst-footer-links)[ "])[\s\S]*?<\/nav>/g;
+const ABOUT_LINK = /<a href="\/conocenos\/"(?: aria-current="page")?>Conócenos<\/a>/, TEAM_LINK = /<a href="\/equipo\/"(?: aria-current="page")?>Equipo<\/a>/;
 export function applyTeamLink(html, published) {
-  return html.replace(/<nav class="lst-footer-links"[\s\S]*?<\/nav>/, nav => {
-    const clean = nav.replace(TEAM_LINK, '');
-    return published ? clean.replace(ABOUT_LINK, ABOUT_LINK + TEAM_LINK) : clean;
+  return html.replace(MENUS, nav => {
+    const link = TEAM_LINK.exec(nav)?.[0] ?? `<a href="${TEAM_ROUTE}">Equipo</a>`, clean = nav.replace(TEAM_LINK, '');
+    return published ? clean.replace(ABOUT_LINK, about => about + link) : clean;
   });
 }
 

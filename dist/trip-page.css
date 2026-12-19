@@ -822,6 +822,12 @@ body.tp.trip-designed .trip-coaches .coach-copy>p.coach-dates:not(.coach-role){m
 body.tp.trip-designed .trip-coaches .coach-empty{display:grid;place-items:center;aspect-ratio:16/10;border-radius:4px;background:var(--sea);font:400 110px/1 var(--tp-display);text-transform:uppercase;color:rgba(255,250,231,.3)}
 body.tp.trip-designed .trip-coaches .coach+.coach:not(.coaches-2 *){margin-top:28px}
 @media (min-width:900px){body.tp.trip-designed .trip-meta-crew a{flex-direction:row;align-items:center;gap:9px}}
+/* Con el equipo son cuatro datos: hasta que caben en una línea, dos y dos. */
+@media (min-width:900px) and (max-width:1199px){
+ body.tp.trip-designed .trip-essential-facts:has(.trip-meta-crew){grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.tp.trip-designed .trip-essential-facts:has(.trip-meta-crew)>div:nth-child(odd){padding-left:0;border-left:0}
+ body.tp.trip-designed .trip-essential-facts:has(.trip-meta-crew)>div:nth-child(n+3){border-top:1px solid var(--tp-rule)}
+}
 /* Coaches: foto en acción + retrato. Dos coaches comparten una tira de fotos unida por un «+». */
 body.tp.trip-designed .trip-coaches{margin-top:36px;padding:26px 18px 18px;border-radius:4px;background:var(--tp-ink);color:var(--tp-paper)}
 body.tp.trip-designed .trip-coaches h3{font:400 clamp(30px,6vw,44px)/.92 var(--tp-display);text-transform:uppercase;color:var(--tp-orange);margin:0 0 12px;text-align:center}
