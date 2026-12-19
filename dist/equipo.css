@@ -19,6 +19,8 @@ body.hp-page .tm-scene:not(.is-placed) img{inset:0;width:100%;height:100%;object
 /* Foto vertical muy cerrada en una portada apaisada: centrada, con los bordes fundidos en la misma foto desenfocada */
 .tm-scene.is-inset::before{content:"";position:absolute;inset:-70px;background:var(--photo) center/cover no-repeat;filter:blur(42px) brightness(.58) saturate(.8)}
 .tm-scene.is-inset{--tm-side:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);--tm-roof:linear-gradient(180deg,transparent,#000 52px)}
+/* Sin este recorte, Chrome deja una línea de un píxel en cada borde de la máscara. */
+.tm-scene.is-inset :is(.tm-scene-photo,.tm-scene-cut){clip-path:inset(0 2px)}
 .tm-scene.is-inset .tm-scene-photo{-webkit-mask:var(--tm-side),var(--tm-roof);-webkit-mask-composite:source-in;mask:var(--tm-side),var(--tm-roof);mask-composite:intersect}
 .tm-scene.is-inset .tm-scene-cut{-webkit-mask:var(--mask) 0 0/100% 100% no-repeat,var(--tm-side),var(--tm-roof);-webkit-mask-composite:source-in;mask:var(--mask) 0 0/100% 100% no-repeat,var(--tm-side),var(--tm-roof);mask-composite:intersect}
 /* Arriba, sombra para la cabecera; abajo, la foto se funde con lo que viene después. */
