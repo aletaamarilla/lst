@@ -1,6 +1,7 @@
 // Social preview tags and schema.org JSON-LD for every public page.
 // Both are written between markers so the versioned output can be rebuilt idempotently.
 import {departuresFor} from './trip-model.mjs';
+import {shareCrop} from './team-photo.mjs';
 
 export const organization = Object.freeze({
   name: 'Let’s Surf Together',
@@ -26,7 +27,7 @@ const PAGE_IMAGES = {
 };
 const sections = {
   '/viajes/': 'Viajes', '/niveles/': 'Niveles', '/conocenos/': 'Conócenos', '/preguntas-frecuentes/': 'Preguntas frecuentes',
-  '/prepara-tu-viaje/': 'Prepara tu viaje',
+  '/prepara-tu-viaje/': 'Prepara tu viaje', '/equipo/': 'Equipo',
   '/organiza-tu-viaje/': 'Organiza tu propio viaje', '/grupos-y-empresas/': 'Grupos y empresas',
   '/aviso-legal/': 'Aviso legal', '/condiciones/': 'Condiciones', '/privacidad/': 'Privacidad', '/cookies/': 'Cookies',
 };
@@ -66,10 +67,29 @@ function serviceNode(route, html, site) {
     areaServed: placesFrom(html).map(place => ({'@type': 'Place', name: place}))};
 }
 
-function organizationNode(site) {
+// A person is one entity on the whole site: their page defines it and everything else points at it.
+// «affiliation», not «worksFor»: some of them only collaborate.
+const personId = (slug, site) => `${site.origin}/equipo/${slug}/#persona`;
+function personNode(person, site) {
+  const photo = person.portrait ?? person.cover;
+  return {'@type': 'Person', '@id': personId(person.slug, site), name: person.fullName, ...(person.fullName !== person.name ? {alternateName: person.name} : {}),
+    jobTitle: person.role, description: person.line, url: `${site.origin}/equipo/${person.slug}/`, ...(photo ? {image: shareCrop(photo)} : {}),
+    ...(person.instagram ? {sameAs: [`https://www.instagram.com/${person.instagram}/`]} : {}), affiliation: {'@id': `${site.origin}/#organization`}};
+}
+const personLink = ({slug, fullName}, site) => ({'@type': 'Person', '@id': personId(slug, site), name: fullName, url: `${site.origin}/equipo/${slug}/`});
+
+function teamNode(people, html, site) {
+  const url = `${site.origin}/equipo/`;
+  return {'@type': 'CollectionPage', '@id': `${url}#pagina`, url, name: title(html), description: description(html), inLanguage: 'es-ES', about: {'@id': `${site.origin}/#organization`},
+    mainEntity: {'@type': 'ItemList', numberOfItems: people.length, itemListElement: people.map((person, i) => ({'@type': 'ListItem', position: i + 1, item: personNode(person, site)}))}};
+}
+
+function organizationNode(site, people) {
+  // The founder has a page of their own once it is published.
+  const founder = people.find(person => person.name === organization.founder);
   return {'@type': 'Organization', '@id': `${site.origin}/#organization`, name: organization.name, alternateName: organization.alternateName,
     url: `${site.origin}/`, logo: `${site.origin}/assets/brand/logo-black.svg`, image: `${site.origin}${DEFAULT_IMAGE}`,
-    description: organization.description, foundingDate: organization.foundingDate, founder: {'@type': 'Person', name: organization.founder},
+    description: organization.description, foundingDate: organization.foundingDate, founder: founder ? personLink(founder, site) : {'@type': 'Person', name: organization.founder},
     email: organization.email, telephone: organization.telephone,
     address: {'@type': 'PostalAddress', addressLocality: organization.locality, addressCountry: organization.country},
     sameAs: organization.sameAs,
@@ -79,6 +99,7 @@ function organizationNode(site) {
 function breadcrumb(route, name, site) {
   const items = [{name: 'Inicio', path: '/'}];
   if (route.startsWith('/viajes/') && route !== '/viajes/') items.push({name: 'Viajes', path: '/viajes/'});
+  if (route.startsWith('/equipo/') && route !== '/equipo/') items.push({name: 'Equipo', path: '/equipo/'});
   items.push({name, path: route});
   return {'@type': 'BreadcrumbList', itemListElement: items.map((item, i) => ({'@type': 'ListItem', position: i + 1, name: item.name, item: `${site.origin}${item.path}`}))};
 }
@@ -97,16 +118,21 @@ function tripNode(trip, route, html, site) {
       availability: `https://schema.org/${availability[d.availability ?? trip.availability] ?? 'InStock'}`,
       ...(d.earlyBird ? {priceValidUntil: d.earlyBird.until} : {}),
       ...(d.start ? {validThrough: d.start} : {})}))} : {}),
-    ...(departures.length ? {subTrip: departures.map(d => ({'@type': 'Trip', name: `${trip.name} · ${d.date}`, departureTime: d.start, arrivalTime: d.end}))} : {})};
+    ...(departures.length ? {subTrip: departures.map(d => ({'@type': 'Trip', name: `${trip.name} · ${d.date}`, departureTime: d.start, arrivalTime: d.end,
+      ...(d.crew?.length ? {provider: [{'@id': `${site.origin}/#organization`}, ...d.crew.map(member => personLink(member, site))]} : {})}))} : {})};
 }
 
-export function structuredData(route, html, trips, site) {
-  const graph = [organizationNode(site)];
+export function structuredData(route, html, trips, site, people = []) {
+  const graph = [organizationNode(site, people)];
   if (route === '/') graph.push({'@type': 'WebSite', '@id': `${site.origin}/#website`, name: organization.name, url: `${site.origin}/`, inLanguage: 'es-ES', publisher: {'@id': `${site.origin}/#organization`}});
   const slug = /^\/viajes\/([^/]+)\/$/.exec(route)?.[1];
   const trip = slug && trips.find(t => t.slug === slug);
   if (trip) graph.push(tripNode(trip, route, html, site), breadcrumb(route, trip.name, site));
   else if (sections[route]) graph.push(breadcrumb(route, sections[route], site));
+  if (route === '/equipo/') graph.push(teamNode(people, html, site));
+  const person = people.find(({slug: own}) => route === `/equipo/${own}/`);
+  if (person) graph.push({'@type': 'ProfilePage', '@id': `${site.origin}${route}#pagina`, url: `${site.origin}${route}`, name: title(html), inLanguage: 'es-ES', mainEntity: {'@id': personId(person.slug, site)}},
+    personNode(person, site), breadcrumb(route, person.fullName, site));
   if (services[route]) graph.push(serviceNode(route, html, site));
   // Trip pages also use <details> for other blocks: take their FAQs from Sanity.
   const faqs = trip ? (trip.faqs ?? []).map(([q, a]) => [plain(q), plain(a)]).filter(([q, a]) => q && a) : faqsFrom(html);
@@ -123,7 +149,7 @@ export function socialTags(html, route, site) {
   if (!has('og:description') && description(html)) tags.push(['og:description', description(html)]);
   if (!has('og:image')) tags.push(['og:image', absolute(PAGE_IMAGES[route] ?? DEFAULT_IMAGE, site)], ['og:image:width', '1200'], ['og:image:height', '630']);
   if (!has('og:url')) tags.push(['og:url', `${site.origin}${route}`]);
-  if (!has('og:type')) tags.push(['og:type', 'website']);
+  if (!has('og:type')) tags.push(['og:type', /^\/equipo\/[^/]+\/$/.test(route) ? 'profile' : 'website']);
   if (!has('og:site_name')) tags.push(['og:site_name', organization.name]);
   if (!has('og:locale')) tags.push(['og:locale', 'es_ES']);
   const meta = tags.map(([p, c]) => `<meta property="${p}" content="${escapeAttr(c)}">`).join('');
@@ -131,11 +157,11 @@ export function socialTags(html, route, site) {
 }
 
 const region = /<!-- seo:start -->[\s\S]*?<!-- seo:end -->/;
-export function applyStructuredData(html, route, trips, site, {public: isPublic}) {
+export function applyStructuredData(html, route, trips, site, {public: isPublic, people = []}) {
   const clean = html.replace(region, '');
   if (!isPublic) return clean;
-  const json = JSON.stringify(structuredData(route, clean, trips, site)).replace(/</g, '\\u003c');
+  const json = JSON.stringify(structuredData(route, clean, trips, site, people)).replace(/</g, '\\u003c');
   const block = `<!-- seo:start -->${socialTags(clean, route, site)}<script type="application/ld+json">${json}</script><!-- seo:end -->`;
   if (!clean.includes('</head>')) throw Error(`Falta </head> en ${route}`);
-  return clean.replace('</head>', `${block}</head>`);
+  return clean.replace('</head>', () => `${block}</head>`); // A function: «$» in a text is not a pattern.
 }

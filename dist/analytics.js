@@ -40,6 +40,7 @@
     traffic_type: internal ? 'internal' : external ? 'external' : 'developer',
     page_type: page.page_type,
     ...(page.destination_slug ? {destination_slug: page.destination_slug} : {}), // A trip's view is its page_view with page_type=trip.
+    ...(page.team_member ? {team_member: page.team_member} : {}), // Whose page it is, by its address: «lucas».
     ...(external ? {} : {debug_mode: true}) // GA4 reads any value as "on": only present outside real traffic.
   };
 
@@ -177,7 +178,9 @@
   document.addEventListener('click', event => {
     if (!granted || !(event.target instanceof Element)) return;
     const opened = hostOf(event.target.closest('a'));
-    if (SOCIAL.has(opened)) send('social_click', {link_type: SOCIAL.get(opened)});
+    // The Instagram of someone in the team is not LST's own community.
+    if (event.target.closest('a[data-team-profile]')) send('social_click', {link_type: 'team_instagram'});
+    else if (SOCIAL.has(opened)) send('social_click', {link_type: SOCIAL.get(opened)});
     const partner = event.target.closest('a[data-partner]')?.getAttribute('data-partner');
     if (partner) send('partner_click', {partner});
     const element = event.target.closest('a[data-whatsapp], a[data-registration], [data-open-dates], a.dossier-link');
@@ -189,6 +192,18 @@
     else if (element.matches('[data-open-dates]')) send('dates_open', {cta_location});
     else send('pdf_click', {cta_location});
   }, true);
+
+  // The team: whose page is opened and which trip it leads to. Read once the page has handled the click,
+  // because on a phone the first tap on a name only shows that person on the cover (equipo.js cancels it).
+  document.addEventListener('click', event => {
+    if (!granted || event.defaultPrevented || !(event.target instanceof Element)) return;
+    const team_member = event.target.closest('a[data-team-member]')?.getAttribute('data-team-member');
+    if (team_member) { send('team_member_click', {team_member}); return; }
+    const trip = event.target.closest('a[data-team-trip]');
+    if (!trip) return;
+    const destination_slug = trip.getAttribute('data-team-trip'); // Empty on the link to every trip.
+    send('team_trip_click', destination_slug ? {destination_slug} : {});
+  });
 
   document.addEventListener('lst:level-test', event => {
     const level = event.detail?.level;

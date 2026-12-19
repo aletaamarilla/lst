@@ -22,7 +22,7 @@ En «Destino» puedes cambiar la descripción «¿Por qué este destino?», la *
 
 En «Programa» se editan los títulos y textos del plan, actividades, spots, alojamiento, inclusiones, exclusiones y acompañamiento. Los títulos del programa se muestran literalmente. El nombre y el texto del acompañamiento salen de ese viaje; sin información no se atribuye un coordinador concreto.
 
-**Coaches del viaje:** en «Programa» → «Acompañamiento» → **Coaches del viaje** puedes añadir uno o dos coaches con su nombre, qué hacen en el viaje («Coach de surf», «Coach de surfskate»), una presentación breve, hasta tres cosas que trabajan contigo, una foto en acción y, si quieres, un retrato. Con dos coaches la ficha muestra sus fotos juntas unidas por un «+»; con uno, foto y texto lado a lado. El título y la descripción de «Acompañamiento» hacen de entradilla. Si no añades coaches, se mantiene la tarjeta de acompañamiento de siempre.
+**Coaches del viaje:** en «Programa» → «Acompañamiento» → **Coaches del viaje** puedes añadir uno o dos coaches con su nombre, qué hacen en el viaje («Coach de surf», «Coach de surfskate»), una presentación breve, hasta tres cosas que trabajan contigo, una foto en acción y, si quieres, un retrato. Con dos coaches la ficha muestra sus fotos juntas unidas por un «+»; con uno, foto y texto lado a lado. El título y la descripción de «Acompañamiento» hacen de entradilla. Si no añades coaches, se mantiene la tarjeta de acompañamiento de siempre. Si la salida tiene rellena la lista **Quién va** (ver «Equipo»), esa lista manda y estos coaches no salen.
 
 Si un documento muestra **Contenido compartido del viaje**, contiene una fecha adicional de un viaje ya agrupado. Abre el documento enlazado para editar sus textos, fotos o programa. Los controles compartidos se ocultan en la fecha adicional para evitar cambios sin efecto; sus fechas, tarifas, disponibilidad, capacidad, PDF y condiciones propias siguen siendo editables. Para añadir nuevas fechas, usa preferentemente la lista «Salidas» del viaje principal.
 
@@ -35,6 +35,22 @@ En cada salida puedes indicar **Señal y condiciones de esta salida**. Cada camp
 Los campos antiguos de presentación y antetítulo que la plantilla ya no utiliza quedan ocultos en Studio para no ofrecer controles sin efecto; sus datos se conservan para compatibilidad. La home general, el diseño, navegación y formularios se mantienen en código.
 
 La ampliación del esquema debe desplegarse para editar estos campos desde el Studio alojado. La migración editorial y el orden de publicación están documentados en [Migración editorial](sanity/2026-10-31-editorial/README.md). La vista local carga su copia al iniciar: los cambios en Studio necesitan publicarse/reconstruirse o volver a preparar la copia local y reiniciar el servidor.
+
+## Equipo
+
+En el Studio, **Persona del equipo** tiene una ficha por persona. Al publicarla aparecen su página, su nombre en «Equipo», su cara en «Conócenos» y, si va a algún viaje, su sitio en la ficha de ese viaje.
+
+- **Añadir a alguien:** crea la ficha, rellena **Quién es** y sube las fotos. Antes de publicar, confirma que esa persona está de acuerdo con su texto y sus fotos: la página sale en Google.
+- **Foto de portada:** vertical u horizontal, nítida, de 2.000 píxeles o más y con sitio por encima de la cabeza, porque ahí va el nombre en grande. Pulsa el icono de recorte y coloca el círculo sobre la cara.
+- **El nombre detrás de la persona:** ese efecto necesita un recorte de la foto que se prepara aparte. Hasta que esté, el nombre sale igual de grande pero sin pasar por detrás. Avisa al cambiar una foto de portada.
+- **Frase:** una o dos frases, hasta 160 caracteres. Es lo que enseñan Google y WhatsApp al compartir su ficha.
+- **En qué te ayuda:** de uno a tres puntos, en general. Lo que hará en un viaje concreto se escribe en ese viaje.
+- **Quitar a alguien:** apaga **Mostrar en la web** y publica. Desaparecen su página, su cara y su sitio en los viajes. Si algún texto de un viaje la nombra, cámbialo a mano.
+- **Dirección de su ficha:** no la cambies después de publicar; los enlaces compartidos dejarían de funcionar.
+
+**Quién va a cada salida.** En el viaje, «Fechas y nivel» → «Salidas» → la fecha → **Quién va**: elige una o dos personas, escribe qué hace cada una en ese viaje («Coordina el viaje», «Coach de surfskate») y, si quieres, una frase y hasta tres puntos. Cada fecha tiene su lista. Solo salen personas con la ficha publicada y visible. Con la lista vacía, la ficha del viaje queda como hasta ahora.
+
+Si la ficha de una persona llega con un error, la web se publica sin ella y el motivo queda en el registro del despliegue en Vercel.
 
 ## Marcas colaboradoras
 

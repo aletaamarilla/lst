@@ -3,6 +3,7 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {renderTrip} from './render-trips.mjs';
 import {renderRegistration} from './render-registration.mjs';
+import {applyTeamLink} from './render-team.mjs';
 
 const snapshot = JSON.parse(await readFile('dist/catalog-snapshot.json', 'utf8'));
 if (snapshot.source !== 'sanity-published' || !Array.isArray(snapshot.trips)) {
@@ -14,8 +15,8 @@ for (const trip of snapshot.trips) {
   for (const slug of [trip.slug, ...(trip.aliases ?? [])]) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || routes.has(slug)) throw Error('Ruta de viaje no válida o duplicada.');
     routes.add(slug);
-    pages.push([`dist/viajes/${slug}/index.html`, renderTrip(trip, snapshot.trips, snapshot.partners)]);
-    pages.push([`dist/inscripciones/${slug}/index.html`, renderRegistration(trip, slug)]);
+    pages.push([`dist/viajes/${slug}/index.html`, applyTeamLink(renderTrip(trip, snapshot.trips, snapshot.partners), snapshot.people.length > 0)]);
+    pages.push([`dist/inscripciones/${slug}/index.html`, applyTeamLink(renderRegistration(trip, slug), snapshot.people.length > 0)]);
   }
 }
 // All target files must exist; this operation updates presentation, not route inventory.

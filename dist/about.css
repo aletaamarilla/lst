@@ -48,6 +48,23 @@ body.hp-page.about-page .ab-team-points h3{margin:0 0 6px;font:400 26px/1 var(--
 body.hp-page.about-page .ab-team-points p{max-width:32ch;margin:0 auto;font-size:16px;line-height:1.45;color:rgba(255,250,231,.88)}
 body.hp-page.about-page .ab-team-cta{margin:24px 0 0;text-align:center}
 
+/* Caras redondas, solas o en fila solapada */
+body.hp-page .tm-face{display:block;flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--hp-paper);background:var(--hp-paper-2)}
+body.hp-page img.tm-face{max-width:none}
+body.hp-page .tm-face-empty{display:grid;place-items:center;padding-top:.12em;font:400 20px/1 var(--hp-display);text-transform:uppercase;color:var(--hp-muted)}
+.tm-faces{display:flex;justify-content:center}
+.tm-faces .tm-face+.tm-face{margin-left:-12px}
+
+/* CONÓCENOS: las caras del equipo debajo de las tres frases */
+.tm-strip{margin-top:28px;text-align:center}
+.tm-strip-faces{display:flex;flex-wrap:wrap;justify-content:center;max-width:324px;margin:0 auto;padding:0 0 8px 10px;text-decoration:none}
+body.hp-page .tm-strip-faces .tm-face{width:52px;height:52px;margin:0 0 -8px -10px;border-color:var(--hp-sea)}
+body.hp-page.about-page .tm-strip .ab-team-cta{display:grid;gap:10px;justify-content:center;margin-top:26px}
+@media (min-width:900px){
+  .tm-strip-faces{max-width:none}
+  body.hp-page.about-page .tm-strip .ab-team-cta{display:flex;flex-wrap:wrap}
+}
+
 /* RESPETO: la foto del atardecer de fondo */
 body.hp-page .ab-respect{position:relative;isolation:isolate;overflow:hidden;background:var(--hp-ink);color:var(--hp-paper);padding-block:min(70vw,300px) 56px;text-align:center}
 body.hp-page.about-page .ab-respect-bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 40%}

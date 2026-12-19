@@ -109,7 +109,7 @@ function open({page = {page_type: 'home'}, html = '', hostname = HOST, cookie = 
     // What the visitor did; the view a trip's page reports on loading is read apart, with views().
     events: () => sent().filter(event => event.name !== 'trip_page_view'),
     views: () => sent().filter(event => event.name === 'trip_page_view'),
-    click(target) { for (const fn of listeners.click ?? []) fn({target}); },
+    click(target, {defaultPrevented = false} = {}) { for (const fn of listeners.click ?? []) fn({target, defaultPrevented}); },
     dispatch(type, detail) { for (const fn of listeners[type] ?? []) fn({detail}); },
     choose(answer) {
       if (!notice) consentButton.click();
@@ -620,4 +620,36 @@ test('a custom-trip request Brevo accepts is a lead of its page; a failed one sa
   elsewhere.dispatch('lst:custom-trip-accepted');
   elsewhere.dispatch('lst:custom-trip-failed', {status: 503});
   assert.deepEqual(elsewhere.events(), [], 'only the two request pages announce these');
+});
+
+// --- The team ---------------------------------------------------------------------------------
+const {adaptPeople} = await import('./people.mjs');
+const {renderPerson, renderTeam} = await import('./render-team.mjs');
+const member = (name, group) => ({name, slug: {current: name.toLowerCase()}, group, role: 'Coach', line: 'Frase.', help: ['Ayuda'], text: 'Texto.', instagram: name.toLowerCase()});
+const members = adaptPeople([member('Ada', 'tecnica'), member('Bea', 'camara')], {}, () => {});
+const outing = [{...published.find(t => t.state === 'confirmed')}];
+outing[0].departures = outing[0].departures.map(d => ({...d, crew: [{slug: 'ada', name: 'Ada', fullName: 'Ada', role: 'Coach', points: []}]}));
+
+test('the team pages say whose page is opened and which trip it leads to', () => {
+  const site = open({page: {page_type: 'team'}, html: renderTeam(members, outing)});
+  for (const element of site.elements.filter(e => e.matches('a[data-team-member], a[data-team-trip]'))) site.click(element);
+  const events = site.events();
+  assert.deepEqual([...new Set(events.filter(e => e.name === 'team_member_click').map(e => e.team_member))].sort(), ['ada', 'bea']);
+  assert.ok(events.some(e => e.name === 'team_trip_click' && e.destination_slug === outing[0].slug));
+  assert.ok(events.some(e => e.name === 'team_trip_click' && !('destination_slug' in e)), 'the button to every trip');
+});
+
+test('the first tap on a name, which only shows the person, is not a visit to their page', () => {
+  const site = open({page: {page_type: 'team'}, html: renderTeam(members, [])});
+  site.click(site.elements.find(e => e.matches('a[data-scene]')), {defaultPrevented: true});
+  assert.deepEqual(site.events(), []);
+});
+
+test('on a profile every hit says whose it is, and their Instagram is not LST\'s', () => {
+  const site = open({page: {page_type: 'team_member', team_member: 'ada'}, html: renderPerson(members[0], outing)});
+  assert.equal(site.config().team_member, 'ada');
+  for (const element of site.elements.filter(e => e.matches('a[data-whatsapp], a[data-team-profile], a[data-team-trip]'))) site.click(element);
+  assert.ok(site.events().every(e => e.team_member === 'ada'));
+  assert.deepEqual(site.events().filter(e => e.name === 'social_click').map(e => e.link_type), ['team_instagram']);
+  assert.ok(site.events().filter(e => e.name === 'whatsapp_click').every(e => PLACES.includes(e.cta_location)));
 });

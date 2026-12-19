@@ -2,16 +2,22 @@
 // the trips on sale today and the pages that hold the details.
 import {organization} from './structured-data.mjs';
 import {departuresFor, levelLabel, tripPriceDetails, formatPrice, isFull} from './trip-model.mjs';
+import {nameList, tripCrew} from './people.mjs';
 
 function tripLine(trip, site) {
+  const {members, shared} = tripCrew(trip);
+  const crew = members.length ? `con ${nameList(members.map(member => `${member.fullName} (${[member.role, ...(shared ? [] : [member.departures.map(d => d.date).join('; ')])].join(', ')})`))}` : null;
   const departures = trip.state === 'confirmed' ? departuresFor(trip) : [];
   const {departure, from} = tripPriceDetails(trip);
   const price = departures.length && !isFull(trip) && departure?.price != null ? `${from ? 'desde ' : ''}${formatPrice(departure.price)} por persona` : null;
-  const facts = [departures.length ? departures.map(d => d.date).join('; ') : 'Fechas por anunciar', levelLabel(trip), trip.place, price].filter(Boolean);
+  const facts = [departures.length ? departures.map(d => d.date).join('; ') : 'Fechas por anunciar', levelLabel(trip), trip.place, price, crew].filter(Boolean);
   return `- [Viaje de surf a ${trip.name}](${site.origin}/viajes/${trip.slug}/): ${facts.join(' · ')}`;
 }
 
-export function llmsTxt(trips, site) {
+// Most lines already open with the role: «Fotógrafa de surf, dentro y fuera del agua».
+const whoIs = ({role, line}) => line.toLowerCase().startsWith(role.split(' ')[0].toLowerCase()) ? line : `${role}. ${line}`;
+
+export function llmsTxt(trips, site, people = []) {
   const page = (name, route, note) => `- [${name}](${site.origin}${route}): ${note}`;
   return `# ${organization.name}
 
@@ -26,7 +32,12 @@ ${page('Todos los viajes', '/viajes/', 'catálogo con fechas, niveles y precios'
 ${page('Grupos y empresas', '/grupos-y-empresas/', 'viajes de surf a medida para empresas (team building), colegios, universidades, clubs, amigos y familias')}
 ${page('Organiza tu propio viaje', '/organiza-tu-viaje/', 'viajes de surf diseñados con creadores de contenido y especialistas para su comunidad')}
 
-## Información
+${people.length ? `## Equipo
+
+${people.map(person => page(person.fullName, `/equipo/${person.slug}/`, whoIs(person))).join('\n')}
+${page('Todo el equipo', '/equipo/', 'quién es quién y quién va a cada salida')}
+
+` : ''}## Información
 
 ${page('Guía de niveles de surf', '/niveles/', 'qué sabe hacer un surfista en cada nivel, qué le falta para subir, con qué tabla y olas surfea, y un test')}
 ${page('Preguntas frecuentes', '/preguntas-frecuentes/', 'ir por tu cuenta, nivel, material, seguro, reserva y cancelación')}

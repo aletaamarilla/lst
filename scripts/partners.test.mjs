@@ -169,7 +169,7 @@ test('a full build shows the published brands, and a wrong or hidden one leaves 
   const root = await mkdtemp(path.join(os.tmpdir(), 'lst-partners-'));
   const build = async (name, docs) => {
     const out = path.join(root, name);
-    await buildSite({today: '2026-11-01', out, read: async () => [], readPartners: async () => docs});
+    await buildSite({today: '2026-11-01', out, read: async () => [], readPartners: async () => docs, readPeople: async () => []});
     const pages = Object.fromEntries(await Promise.all(PARTNER_PAGES.map(async route => [route, await readFile(path.join(out, route, 'index.html'), 'utf8')])));
     return {pages, snapshot: JSON.parse(await readFile(path.join(out, 'catalog-snapshot.json'), 'utf8'))};
   };
@@ -196,7 +196,7 @@ test('the brands are read from Sanity once, published only, and a change rebuild
   assert.equal(urls.length, 1);
   assert.equal(urls[0].searchParams.get('perspective'), 'published');
   assert.match(urls[0].searchParams.get('query'), /_type == "partner"/);
-  assert.match(sanityWebhook.rule.filter, /before\(\)\._type in \["trip", "partner"\] \|\| after\(\)\._type in \["trip", "partner"\]/);
+  assert.match(sanityWebhook.rule.filter, /before\(\)\._type in \["trip", "partner", "person"\] \|\| after\(\)\._type in \["trip", "partner", "person"\]/);
 });
 
 test('a trip on sale leads to «Prepara tu viaje»; one without dates does not', () => {

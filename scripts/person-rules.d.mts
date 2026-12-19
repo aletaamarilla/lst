@@ -1,0 +1,11 @@
+export type PersonGroup = 'tecnica' | 'camara' | 'cabeza' | 'viaje';
+export const PERSON_GROUPS: Readonly<Record<PersonGroup, {title: string; label: string}>>;
+export const PERSON_LIMITS: Readonly<Record<'name' | 'fullName' | 'role' | 'line' | 'help' | 'photos' | 'crew' | 'crewRole' | 'crewLine' | 'crewPoints', number>>;
+export function personNameProblem(value: unknown): string;
+export function personRoleProblem(value: unknown): string;
+export function personLineProblem(value: unknown): string;
+export function personFullNameProblem(value: unknown): string;
+export function personTextProblem(value: unknown): string;
+export function personSlugProblem(value: unknown): string;
+export function instagramProblem(value: unknown): string;
+export function personHelpProblem(value: unknown): string;

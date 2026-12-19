@@ -26,7 +26,8 @@ export async function querySanity(query, {perspective = 'published', params = {}
 
 export function readPublishedTrips({env = process.env, ...options} = {}) {
   return querySanity(`*[_type == "trip" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))] | order(_createdAt asc, _id asc) {
-    ..., "hero": hero{..., "url": asset->url}, "cardImage": cardImage{..., "url": asset->url},
+    ..., "departures": departures[]{..., "crew": crew[]{role, line, points, "person": person->slug.current}},
+    "hero": hero{..., "url": asset->url}, "cardImage": cardImage{..., "url": asset->url},
     "gallery": gallery[]{..., "url": asset->url},
     "activities": activities[]{..., "image": image{..., "url": asset->url}},
     "spots": spots[]{..., "image": image{..., "url": asset->url}},
@@ -40,6 +41,17 @@ export function readPublishedPartners({env = process.env, ...options} = {}) {
   return querySanity(`*[_type == "partner" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))] {
     _updatedAt, name, slug, visible, topic, discount, url, linkDiscount, code, text,
     "logo": select(defined(logo.asset) => {"url": logo.asset->url, "width": logo.asset->metadata.dimensions.width, "height": logo.asset->metadata.dimensions.height})
+  }`, {...options, token: env.SANITY_READ_TOKEN, perspective: 'published'});
+}
+
+// The LST team. Same token and perspective: a person still in draft never reaches the site.
+const photo = name => `"${name}": select(defined(${name}.asset) => {"alt": ${name}.alt, "hotspot": ${name}.hotspot, "url": ${name}.asset->url, "width": ${name}.asset->metadata.dimensions.width, "height": ${name}.asset->metadata.dimensions.height})`;
+export const PEOPLE_FIELDS = `_updatedAt, name, fullName, visible, group, position, role, line, help, text, instagram, photosTitle, slug,
+    ${['cover', 'portrait', 'action'].map(photo).join(',\n    ')},
+    "photos": photos[defined(asset)]{alt, hotspot, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height}`;
+export function readPublishedPeople({env = process.env, ...options} = {}) {
+  return querySanity(`*[_type == "person" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))] {
+    ${PEOPLE_FIELDS}
   }`, {...options, token: env.SANITY_READ_TOKEN, perspective: 'published'});
 }
 

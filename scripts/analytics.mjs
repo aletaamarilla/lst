@@ -10,10 +10,10 @@ export function analyticsConfig(env = process.env, site = siteConfig(env)) {
   return Object.freeze({id, host: new URL(site.origin).hostname});
 }
 
-const STATIC_TYPES = {'/': 'home', '/viajes/': 'catalog', '/niveles/': 'levels', '/conocenos/': 'about', '/preguntas-frecuentes/': 'faq', '/prepara-tu-viaje/': 'prepare',
+const STATIC_TYPES = {'/': 'home', '/viajes/': 'catalog', '/niveles/': 'levels', '/conocenos/': 'about', '/preguntas-frecuentes/': 'faq', '/prepara-tu-viaje/': 'prepare', '/equipo/': 'team',
   '/organiza-tu-viaje/': 'custom_creators', '/grupos-y-empresas/': 'custom_groups'};
 
-// Controlled values only: page type and the published trip that owns the route (never a departure).
+// Controlled values only: page type, the published trip that owns the route (never a departure) and the address of a person's page.
 export function analyticsPage(route, trips) {
   const match = /^\/(viajes|inscripciones)\/([^/]+)\/$/.exec(route);
   if (match) {
@@ -21,6 +21,8 @@ export function analyticsPage(route, trips) {
     if (!owner) return {page_type: 'trip_unavailable'};
     return {page_type: match[1] === 'viajes' ? 'trip' : 'registration', destination_slug: owner.slug};
   }
+  const person = /^\/equipo\/([a-z0-9-]+)\/$/.exec(route)?.[1];
+  if (person) return {page_type: 'team_member', team_member: person};
   return {page_type: STATIC_TYPES[route] ?? 'legal'};
 }
 

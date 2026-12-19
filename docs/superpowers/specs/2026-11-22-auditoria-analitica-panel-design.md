@@ -184,7 +184,9 @@ Criterios: nombres de GA4 donde existen, lo que Data Studio lee sin trucos, y ni
 | Solicitud aceptada por Brevo | `generate_lead` (recomendado por GA4) | `trip_id` (salida) |
 | Solicitud enviada que falla | `registration_error` | `error_category` |
 | Terminar el test de nivel | `level_test_complete` | `surf_level` |
-| Instagram o grupo de WhatsApp | `social_click` | `link_type` |
+| Instagram o grupo de WhatsApp | `social_click` | `link_type` (`team_instagram` si es el de alguien del equipo) |
+| Ir a la ficha de alguien del equipo | `team_member_click` | `team_member` |
+| Pasar del equipo a un viaje | `team_trip_click` | `destination_slug` (vacío en el enlace a todos los viajes) |
 
 - **Se quitan:** `measurement_version` (solo servía al admin compartido), `destination_view` (el `page_view` de una ficha ya lleva su `destination_slug`), y la distinción entre `destination_whatsapp_click` y `whatsapp_click`: un solo evento, y la ficha se sabe por `destination_slug`.
 - **`destination_slug` viaja en todos los envíos** de las páginas de un viaje, incluidas las vistas de página; ya no hace falta repetirlo en cada evento.
@@ -232,6 +234,7 @@ Aplicado en la propiedad de LST con la sesión de Antonio y comprobado recargand
   3. *Búsquedas en Google*: clics, apariciones, CTR, posición media y consultas; con datos reales de la web anterior.
   4. *Salud de la medición* (interna, no va en el envío al cliente): visitas por tipo de tráfico (público, equipo, pruebas), errores al enviar la inscripción por motivo, botones pulsados por lugar (vigilar el valor `unclassified`) y visitas por canal, para compararlas con los clics de Search Console. Sin datos hasta el lanzamiento.
   5. *Marcas colaboradoras* (19/12/2026, colocada antes de «Salud de la medición»): personas en «Prepara tu viaje», clics en marcas, WhatsApp desde esa página y tabla marca por lugar. Usa la décima dimensión, «LST marca» (`partner`). Filtros propios: «Solo Prepara tu viaje» (ruta que empieza por `/prepara-tu-viaje`, porque el `page_view` llega sin `page_type`) y «Solo clics en marcas» (`partner_click`). «Dónde se pulsa» es un campo calculado que traduce `page_type`. Sin datos hasta que se publique la web.
+  6. *Equipo* (19/12/2026, copia de la anterior, colocada entre ella y «Salud de la medición»): personas en las páginas del equipo, clics en personas, idas del equipo a un viaje y tabla persona por lugar. Usa la undécima dimensión, «LST persona» (`team_member`). Filtros propios: «Solo paginas del equipo» (ruta que empieza por `/equipo`), «Solo clics en personas» (`team_member_click`) y «Solo del equipo a un viaje» (`team_trip_click`). «Desde dónde» es un campo calculado solo de esa tabla: no cambia «Dónde se pulsa». Sin datos hasta que se publique el equipo.
 
   Se eliminó la página «Campañas» heredada (duplicaba la primera con campos de Travelhood).
 - **Fuente de GA4 refrescada:** se quitaron los campos de Travelhood (TH Destino, TH Fecha de salida…) y quedan los nueve de LST, más las métricas de eventos clave `keyEvents.generate_lead` y `keyEvents.whatsapp_click`.

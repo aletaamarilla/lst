@@ -26,7 +26,7 @@ updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(header);
 const mobileMenu = window.matchMedia('(max-width: 999px)');
 // In the phone menu each section says what is inside it (hidden on the desktop bar).
-const navNotes = {'/viajes/': 'Fechas, destinos y precios', '/niveles/': '¿En qué ola estás?', '/conocenos/': 'Quién hay detrás de LST', '/preguntas-frecuentes/': 'Lo que todo el mundo pregunta'};
+const navNotes = {'/viajes/': 'Fechas, destinos y precios', '/niveles/': '¿En qué ola estás?', '/conocenos/': 'Quién hay detrás de LST', '/equipo/': 'Coaches, fotógrafos y especialistas', '/preguntas-frecuentes/': 'Lo que todo el mundo pregunta'};
 nav.querySelectorAll('a').forEach(link => {
   const note = link.classList.contains('lst-nav-contact') ? 'Te respondemos por WhatsApp' : navNotes[new URL(link.href, location.href).pathname];
   if (!note || link.querySelector('.nav-sub')) return;
