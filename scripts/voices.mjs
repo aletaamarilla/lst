@@ -50,9 +50,10 @@ function panel(id, group, cta, sizes) {
 const wall = (ids, group, cta, sizes) => `<ul class="vz-muro">${ids.map((id, place) => panel(id, group, cta, sizes(place))).join('')}</ul>`;
 
 // The button under a video on the home leads to the trip it was filmed on, or to the list while that trip is not published.
+// It says the place and not the trip's name, which in Sanity may carry the level («Marruecos nivel 1-2») and breaks the button.
 export function renderHomeVoices(trips) {
   const trip = trips.find(t => t.slug === 'marruecos' && t.state === 'confirmed');
-  const cta = trip ? {label: `Ver el viaje a ${trip.name}`, href: `/viajes/${trip.slug}/`} : {label: 'Elegir salida', href: '#viajes'};
+  const cta = trip ? {label: 'Ver el viaje a Marruecos', href: `/viajes/${trip.slug}/`} : {label: 'Elegir salida', href: '#viajes'};
   return `
 <section class="vz vz-home" id="voces" aria-labelledby="voces-title">
 <div class="hp-wrap">

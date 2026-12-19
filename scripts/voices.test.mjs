@@ -68,6 +68,8 @@ test('the home button goes to the trip while it is published, and to the list ot
   assert.deepEqual(ctas(renderHomeVoices(trips)), ['/viajes/marruecos/']);
   assert.deepEqual(ctas(renderHomeVoices([])), ['#viajes']);
   assert.deepEqual(ctas(renderHomeVoices([{...morocco, state: 'upcoming'}])), ['#viajes']);
+  const labels = renderHomeVoices([{...morocco, name: 'Marruecos nivel 1-2'}]).match(/data-cta-label="[^"]+"/g);
+  assert.deepEqual([...new Set(labels)], ['data-cta-label="Ver el viaje a Marruecos"']);
 });
 
 test('on the trip page the voices replace the written testimonial, and only where someone was filmed', () => {
