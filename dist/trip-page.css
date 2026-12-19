@@ -42,7 +42,8 @@ body.tp.trip-designed .tp-practical-card{align-content:start}
 body.tp.trip-designed .trip-cover::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
  background:linear-gradient(180deg,rgba(27,27,27,.55) 0%,rgba(27,27,27,0) 24%,rgba(27,27,27,0) 42%,rgba(27,27,27,.78) 78%,var(--tp-ink) 100%)}
 /* El nombre del viaje y su frase, sobre el borde inferior de la foto. Los datos van abajo, con la entradilla. */
-body.tp.trip-designed .trip-essentials{position:relative;z-index:4;width:auto;max-width:none;margin:calc(var(--tp-overlap) * -1) 0 0;padding:0 max(20px,calc((100% - 1180px)/2)) 30px;background:none;border:0;color:var(--tp-paper);
+/* Al menos tan alto como lo que sube sobre la foto: con un título pequeño, la foto tapaba las fechas. */
+body.tp.trip-designed .trip-essentials{display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:var(--tp-overlap);position:relative;z-index:4;width:auto;max-width:none;margin:calc(var(--tp-overlap) * -1) 0 0;padding:0 max(20px,calc((100% - 1180px)/2)) 30px;background:none;border:0;color:var(--tp-paper);
  border-image:linear-gradient(transparent 0 var(--tp-overlap),var(--tp-ink) var(--tp-overlap)) fill 0//0}
 body.tp.trip-designed .trip-essentials::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:var(--tp-paper);
  -webkit-mask:var(--tp-wave) 0 0/240px 28px repeat-x;mask:var(--tp-wave) 0 0/240px 28px repeat-x}
