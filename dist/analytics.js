@@ -162,7 +162,7 @@
     ['.dock-whatsapp', 'mobile_bar'], ['.dock-cta', 'mobile_bar'], ['.hp-bar-wa', 'mobile_bar'],
     ['.departure-enquiry', 'departure'], ['.trip-registration', 'departure'], ['.essential-dates', 'departure'],
     ['.departure-dossier', 'departure'], ['.departure-dialog *', 'departure'], ['.trip-native-dates *', 'departure'],
-    ['.trip-team-contact', 'trip_info'], ['.group-fit-contact', 'trip_info'],
+    ['.trip-team-contact', 'trip_info'], ['.group-fit-contact', 'trip_info'], ['.vz-dialog *', 'trip_info'],
     ['.trip-summary *', 'trip_info'], ['.dossier-link', 'trip_info'],
     ['.rg-whatsapp', 'registration'], ['.am-whatsapp', 'registration'],
     ['[data-guide-enquiry]', 'levels'], ['#nivel *', 'levels'],
@@ -208,6 +208,11 @@
   document.addEventListener('lst:level-test', event => {
     const level = event.detail?.level;
     if (Number.isInteger(level) && level >= 1 && level <= 4) send('level_test_complete', {surf_level: String(level)});
+  });
+  // The player announces which video starts; the identifier is the one in scripts/voices.mjs.
+  document.addEventListener('lst:video', event => {
+    const video = event.detail?.video;
+    if (typeof video === 'string' && /^[a-z0-9-]{1,40}$/.test(video)) send('video_play', {video});
   });
   // The form announces facts; only controlled values go on: a step number and a start date.
   document.addEventListener('lst:registration-step', event => {

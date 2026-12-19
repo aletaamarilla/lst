@@ -414,6 +414,18 @@ test('finishing the level test reports the level, from 1 to 4 and nothing else',
     [['level_test_complete', '1', 'levels'], ['level_test_complete', '4', 'levels']]);
 });
 
+test('starting a video is one event with its identifier, and the way to the form from the player counts as registration', () => {
+  const site = open({page: trip});
+  for (const video of ['anass', 'asturias-2026', 'Con Espacios', '', 7]) site.dispatch('lst:video', {video});
+  site.dispatch('lst:video');
+  site.click(el('a', {'data-registration': 'x', class: 'vz-cta'}, el('div', {class: 'vz-dialog'})));
+  assert.deepEqual(site.events().map(e => [e.name, e.video, e.cta_location]),
+    [['video_play', 'anass', undefined], ['video_play', 'asturias-2026', undefined], ['registration_click', undefined, 'trip_info']]);
+  const refused = open({consent: false});
+  refused.dispatch('lst:video', {video: 'anass'});
+  assert.deepEqual(refused.events(), []);
+});
+
 test('links to Instagram and to the WhatsApp group are community clicks, apart from contact', async () => {
   const site = open({html: await readFile('dist/index.html', 'utf8')});
   site.click(site.elements.find(e => e.matches('.lst-footer-ig')));

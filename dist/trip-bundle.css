@@ -2799,3 +2799,118 @@ body.tp.trip-designed .trip-coaches>.text-link{display:flex;justify-content:cent
  body.tp.trip-designed .trip-coaches .coach-copy>p:not(.coach-role),body.tp.trip-designed .trip-coaches .coaches-intro p{font-size:14px;line-height:1.55}
  body.tp.trip-designed .trip-coaches .coach-focus{margin-top:10px;gap:5px}
 }
+/* voces.css */
+/* Video reviews and trip film (scripts/voices.mjs). Used by the home page and, inside the bundle, by the trip pages. */
+
+.vz{--vz-thumb:88px}
+.vz-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Home block */
+.vz-home{background:var(--paper);padding-block:4px 56px}
+/* Like the rest of the site: centred on phones, left on wide screens */
+.vz-home .hp-h2{text-align:left}
+.vz-home .vz-intro{margin:12px 0 0;max-width:44ch;font:400 16px/1.5 var(--body);color:var(--muted)}
+@media (max-width:719px){
+  .vz-home .hp-h2,.vz-home .vz-intro{text-align:center}
+  .vz-home .vz-intro{margin-inline:auto}
+}
+
+/* One voice: a frame of the video on the left, the quote on the right */
+.vz-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+.vz-row{position:relative;display:grid;grid-template-columns:var(--vz-thumb) minmax(0,1fr);background:var(--paper-2);border-radius:4px;overflow:hidden}
+.vz-row:focus-within{outline:3px solid var(--orange);outline-offset:2px}
+.vz-thumb{position:relative;min-height:calc(var(--vz-thumb)*16/9);background:var(--ink)}
+.vz .vz-thumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vz-thumb::after{content:"";position:absolute;inset:auto 0 0;height:44%;background:linear-gradient(to top,rgba(27,27,27,.78),rgba(27,27,27,0))}
+.vz-go{position:absolute;z-index:1;left:8px;bottom:8px;display:flex;align-items:center;gap:7px;font:600 12px/1 var(--body);color:#fff;font-variant-numeric:tabular-nums}
+.vz-go i{display:grid;place-items:center;width:30px;height:30px;background:var(--orange);border-radius:2px}
+.vz-go svg{display:block;width:12px;height:12px;fill:var(--ink)}
+.vz-copy{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:12px 14px;min-width:0;text-align:left}
+.vz-about{margin:0;font:400 13px/1.3 var(--body);color:var(--sea)}
+.vz-copy blockquote{margin:0;font:500 16px/1.3 var(--body);letter-spacing:-.012em;color:var(--ink);text-wrap:pretty}
+.vz-who{margin:0;font:400 13px/1.4 var(--body);color:var(--muted);text-wrap:pretty}
+.vz-who strong{display:block;font-weight:600;color:var(--ink)}
+.vz-play{position:absolute;inset:0;z-index:2;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vz-play:focus{outline:0}
+/* Nothing to press until voces.js is there */
+html:not(.vz-ready) .vz :is(.vz-play,.vz-go){display:none}
+.vz-row:hover .vz-go i{background:var(--paper)}
+
+/* Inside the dark block «Puedes venir por tu cuenta» of a trip page */
+.vz-dark{--vz-thumb:76px;grid-column:1/-1;padding:0}
+/* On phones the block gives up its own padding to the photograph */
+@media (max-width:699px){.vz-dark{padding:0 18px 8px}}
+.vz-dark .vz-list{gap:0}
+@media (min-width:700px){.vz-dark .vz-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}}
+.vz-dark .vz-row{background:transparent;border-radius:0;overflow:visible}
+/* The block sits in «Nivel», whose lists have their own indent, lines and markers: this outranks them */
+body.tp.trip-designed .trip-community .vz-list{margin:0}
+body.tp.trip-designed .trip-community .vz-row{padding:16px 0;border:0;border-top:1px solid rgba(255,250,231,.22)}
+body.tp.trip-designed .trip-community .vz-row::before{content:none}
+.vz-dark .vz-thumb{border-radius:4px;overflow:hidden}
+.vz-dark .vz-about{color:#fffae7b8}
+.vz-dark .vz-copy{padding-block:0;padding-right:0}
+.vz-dark .vz-copy blockquote{color:var(--paper)}
+.vz-dark .vz-who{color:#fffae7b8}
+.vz-dark .vz-who strong{color:var(--paper)}
+
+/* A single voice above «Reserva tu plaza» */
+.vz-one{--vz-thumb:80px;margin-bottom:26px}
+.vz-one .vz-list{margin-top:0}
+
+/* The film inside the photo strip «Así se vive un viaje» */
+.vz-film{position:relative}
+.vz-film .vz-film-frame{position:relative;border-radius:4px;overflow:hidden;background:var(--ink)}
+.vz-film .vz-film-frame::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(to top,rgba(27,27,27,.78),rgba(27,27,27,0))}
+.vz-film .vz-go{left:12px;bottom:12px;font-size:13px}
+.vz-film .vz-go i{width:38px;height:38px}
+.vz-film .vz-go svg{width:14px;height:14px}
+.vz-film:focus-within .vz-film-frame{outline:3px solid var(--orange);outline-offset:2px}
+
+/* Player */
+.vz-dialog{border:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:#000;color:var(--paper);overflow:hidden}
+.vz-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.vz-dialog::backdrop{background:rgba(15,15,15,.88)}
+.vz-stage{position:relative;min-height:0;display:grid;place-items:center;background:#000}
+.vz-stage video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.vz-error{position:absolute;inset:auto 16px 50%;margin:0;padding:12px 14px;border-radius:4px;background:var(--paper);color:var(--ink);font:500 15px/1.4 var(--body);text-align:center}
+.vz-close{position:absolute;z-index:2;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:2px;background:var(--paper);color:var(--ink);cursor:pointer}
+.vz-close svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+.vz-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--ink)}
+.vz-bar-who{margin:0;font:400 13px/1.35 var(--body);color:#fffae7b8}
+.vz-bar-who strong{display:block;font-weight:600;font-size:15px;color:var(--paper)}
+.vz-next{padding:8px 0;border:0;background:none;font:500 14px/1 var(--body);color:var(--paper);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.vz-next[hidden]{display:none}
+.vz-dialog .vz-cta:is(a,a:visited){color:var(--ink)}
+.vz-cta{grid-column:1/-1;display:grid;place-items:center;min-height:48px;padding:10px 18px;border-radius:2px;background:var(--orange);color:var(--ink);font:400 20px/1 var(--display);text-transform:uppercase;text-decoration:none;letter-spacing:.01em}
+.vz-cta:hover{background:var(--paper)}
+.vz-close:focus-visible,.vz-next:focus-visible,.vz-cta:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+@media (min-width:720px){
+  .vz-dialog{inset:0;margin:auto;width:fit-content;height:fit-content;min-width:min(480px,94vw);max-width:94vw;max-height:94dvh;border-radius:4px;background:var(--ink)}
+  .vz-stage{background:var(--ink)}
+  .vz-dialog[open]{display:grid;grid-template-rows:auto auto}
+  .vz-stage video{width:auto;height:min(74dvh,760px);max-width:94vw}
+  .vz-dialog.is-wide .vz-stage video{width:min(1100px,94vw);height:auto;max-height:78dvh}
+  .vz-bar{grid-template-columns:minmax(0,1fr) auto auto}
+  .vz-cta{grid-column:auto;min-height:44px;font-size:18px}
+}
+
+@media (min-width:900px){
+  .vz{--vz-thumb:118px}
+  .vz-home{padding-block:8px 72px}
+  .vz-home .vz-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+  .vz-copy{padding:16px 18px}
+  .vz-copy blockquote{font-size:18px}
+  .vz-dark{--vz-thumb:96px}
+  .vz-one{--vz-thumb:96px;max-width:560px}
+  .vz-film{grid-column:span 2}
+  .vz-film .vz-film-frame img{aspect-ratio:auto;height:100%}
+}
+
+/* On wide screens the film takes two places of the strip and is seen in landscape */
+@media (min-width:900px){
+  .vz-film{display:flex;flex-direction:column}
+  .vz-film .vz-film-frame{flex:1;min-height:0}
+  .vz-film .vz-film-frame img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+}
