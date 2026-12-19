@@ -33,6 +33,7 @@ execFileSync(process.execPath,['--check',root+'/registration.js']);
 execFileSync(process.execPath,['--check',root+'/app.js']);
 execFileSync(process.execPath,['--check',root+'/home.js']);
 execFileSync(process.execPath,['--check',root+'/trip.js']);
+execFileSync(process.execPath,['--check',root+'/voces.js']);
 execFileSync(process.execPath,['--check',root+'/levels.js']);
 execFileSync(process.execPath,['--check',root+'/catalog.js']);
 execFileSync(process.execPath,['--check',root+'/catalog-filter.js']);

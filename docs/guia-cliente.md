@@ -28,6 +28,8 @@ Si un documento muestra **Contenido compartido del viaje**, contiene una fecha a
 
 Las FAQs propias tienen prioridad sobre las sugerencias generales para la misma pregunta. Las condiciones de cancelación pueden mantenerse aquí o en las condiciones del viaje, según el contenido aprobado. La «Opinión de un viajero» es opcional: al retirarla desaparece de la ficha y no se recupera una cita por el nombre del destino.
 
+**Vídeos de viajeros:** las frases con vídeo de la portada y de Marruecos no se editan en Studio; están en el código de la web. En un viaje con vídeos, estos ocupan el sitio de la «Opinión de un viajero», que deja de verse aunque siga escrita. Para añadir o quitar un vídeo, envíanos el archivo original y el permiso de la persona que sale.
+
 En cada salida puedes indicar **Señal y condiciones de esta salida**. Cada campo vacío hereda el valor general del viaje. Si las señales difieren entre fechas, el resumen no anuncia una señal común: cada fecha conserva la suya. Capacidad es el máximo del grupo; disponibilidad es un estado manual, no un contador de reservas.
 
 Los campos antiguos de presentación y antetítulo que la plantilla ya no utiliza quedan ocultos en Studio para no ofrecer controles sin efecto; sus datos se conservan para compatibilidad. La home general, el diseño, navegación y formularios se mantienen en código.

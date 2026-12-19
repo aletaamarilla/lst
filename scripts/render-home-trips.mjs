@@ -3,6 +3,7 @@ import {departuresFor, levelLabel, levelsFor, tripPrice, tripPriceDetails, forma
 import {registrationDepartures, registrationUrl} from './brevo.mjs';
 import {liveEarlyBird, earlyBirdWas, earlyBirdPriceAttrs, earlyBirdOnly, earlyBirdShortLine} from './early-bird.mjs';
 import {sizedPhoto, photoSrcset} from './photo.mjs';
+import {renderHomeFilm, renderHomeVoices} from './voices.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
@@ -175,6 +176,8 @@ export function renderHomeTrips(current, trips) {
   let html = region(current, 'home-trips', `\n${tickets}\n`, true);
   html = region(html, 'home-next', nextCard);
   html = region(html, 'home-bar', bar);
+  html = region(html, 'home-voices', renderHomeVoices(trips));
+  html = region(html, 'home-film', renderHomeFilm());
   html = region(html, 'home-words', `<span class="hp-rot" aria-hidden="true" data-words="${escape(JSON.stringify(words.map(w => `${w}?`)))}"><span>surfear?</span></span>`);
   return html;
 }
