@@ -1,10 +1,12 @@
 import {readFile, writeFile, mkdir, cp, rm, rename, readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {readPublishedTrips, readPublishedPartners} from './sanity.mjs';
+import {readPublishedTrips, readPublishedPartners, readPublishedPeople} from './sanity.mjs';
 import {adaptTrips, madridToday} from './sanity-trips.mjs';
 import {adaptPartners} from './partners.mjs';
 import {PARTNER_PAGES, renderPartnerPage} from './render-partners.mjs';
+import {CUTOUTS, adaptPeople, withCrew} from './people.mjs';
+import {TEAM_REGIONS, TEAM_ROUTE, applyTeamLink, renderTeamRegion, teamPages} from './render-team.mjs';
 import {assertDossiersReachable} from './dossier-check.mjs';
 import {DOSSIER_ROUTE, dossierPages, redirectPage} from './dossier-pages.mjs';
 import {renderTrip} from './render-trips.mjs';
@@ -34,11 +36,15 @@ async function htmlFiles(dir, base = dir) {
   return found;
 }
 
-export async function buildSite({out = 'dist', read = readPublishedTrips, readPartners = readPublishedPartners, template = 'dist', site = siteConfig(), analytics = analyticsConfig(process.env, site), today = madridToday(), verifyDossiers = null} = {}) {
+// What scripts/team-cutouts.mjs left in the repository. Without it the covers come out without depth.
+export const readCutouts = async dir => JSON.parse(await readFile(path.join(dir, CUTOUTS, 'recortes.json'), 'utf8').catch(error => { if (error.code === 'ENOENT') return '{}'; throw error; }));
+
+export async function buildSite({out = 'dist', read = readPublishedTrips, readPartners = readPublishedPartners, readPeople = readPublishedPeople, template = 'dist', site = siteConfig(), analytics = analyticsConfig(process.env, site), today = madridToday(), verifyDossiers = null} = {}) {
   const target = path.resolve(out);
   // Fetch once and validate everything before touching the existing output.
-  const [tripDocuments, partnerDocuments] = await Promise.all([read(), readPartners()]);
-  const trips = adaptTrips(tripDocuments, {today}), partners = adaptPartners(partnerDocuments);
+  const [tripDocuments, partnerDocuments, personDocuments] = await Promise.all([read(), readPartners(), readPeople()]);
+  const people = adaptPeople(personDocuments, await readCutouts(template));
+  const trips = withCrew(adaptTrips(tripDocuments, {today}), people), partners = adaptPartners(partnerDocuments);
   await verifyDossiers?.(trips);
   const parent = path.dirname(target);
   await mkdir(parent, {recursive: true});
@@ -84,6 +90,16 @@ export async function buildSite({out = 'dist', read = readPublishedTrips, readPa
       const output = path.join(stage, route, 'index.html');
       await writeFile(output, renderPartnerPage(route, await readFile(output, 'utf8'), partners));
     }
+    for (const route of TEAM_REGIONS) {
+      const output = path.join(stage, route, 'index.html');
+      await writeFile(output, renderTeamRegion(route, await readFile(output, 'utf8'), people, trips));
+    }
+    // The template is the previous output: whoever is no longer published must not keep their page.
+    await rm(path.join(stage, TEAM_ROUTE), {recursive: true, force: true});
+    for (const [route, html] of teamPages(people, trips)) {
+      await mkdir(path.join(stage, route), {recursive: true});
+      await writeFile(path.join(stage, route, 'index.html'), html);
+    }
     // Dossier links are rewritten after the crawler files, so they skip meta, analytics and the sitemap.
     const dossierRoot = path.join(stage, DOSSIER_ROUTE);
     await rm(dossierRoot, {recursive: true, force: true});
@@ -94,11 +110,13 @@ export async function buildSite({out = 'dist', read = readPublishedTrips, readPa
       routes.push(route);
       const output = path.join(stage, file);
       const meta = pageMeta(route, trips, site);
-      const html = applySiteMeta(await readFile(output, 'utf8'), meta, site);
+      const html = applySiteMeta(applyTeamLink(await readFile(output, 'utf8'), people.length > 0), meta, site);
       // Social previews and schema.org only on pages that are their own canonical URL.
-      const structured = applyStructuredData(html, route, trips, site, {public: meta.canonical === route});
+      const structured = applyStructuredData(html, route, trips, site, {public: meta.canonical === route, people});
       await writeFile(output, applyAnalytics(structured, analyticsPage(route, trips), analytics));
     }
+    const missing = path.join(stage, '404.html'); // The only page outside the loop: its footer is the same.
+    await writeFile(missing, applyTeamLink(await readFile(missing, 'utf8'), people.length > 0));
     await writeFile(path.join(stage, 'robots.txt'), robotsTxt(site));
     await writeFile(path.join(stage, 'sitemap.xml'), sitemapXml(routes, trips, site));
     // A link already sent by email never 404s: vercel.json rewrites unknown /dossier/* to this catalogue fallback.
@@ -110,10 +128,10 @@ export async function buildSite({out = 'dist', read = readPublishedTrips, readPa
     }
     await writeFile(path.join(stage, TRIP_BUNDLE), await tripBundle(stage));
     // The summary for AI assistants only exists where crawlers are invited.
-    if (site.indexable) await writeFile(path.join(stage, 'llms.txt'), llmsTxt(trips, site));
+    if (site.indexable) await writeFile(path.join(stage, 'llms.txt'), llmsTxt(trips, site, people));
     else await rm(path.join(stage, 'llms.txt'), {force: true});
     // Only the whitelisted public model; never tokens, raw CMS documents or import evidence.
-    await writeFile(path.join(stage, 'catalog-snapshot.json'), JSON.stringify({source: 'sanity-published', trips, partners}, null, 2) + '\n');
+    await writeFile(path.join(stage, 'catalog-snapshot.json'), JSON.stringify({source: 'sanity-published', trips, partners, people}, null, 2) + '\n');
     try { await rename(target, backup); moved = true; } catch (error) { if (error.code !== 'ENOENT') throw error; }
     try { await rename(stage, target); } catch (error) { if (moved) { await rename(backup, target); moved = false; } throw error; }
     if (moved) await rm(backup, {recursive: true, force: true});

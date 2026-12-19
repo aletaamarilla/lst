@@ -18,6 +18,7 @@ import {CUSTOM_TRIP_ROUTES, previewProblem} from './custom-trips.mjs';
 import {DOSSIER_ROUTE, dossierPages, redirectPage} from './dossier-pages.mjs';
 import {partnerProblems} from './partners.mjs';
 import {PARTNER_PAGES,renderPartnerPage} from './render-partners.mjs';
+import {TEAM_REGIONS,TEAM_ROUTE,applyTeamLink,personRoute,renderTeamRegion,teamPages} from './render-team.mjs';
 const site=siteConfig();
 // Generated pages carry the GA4 block when this deployment measures, as build.mjs writes them.
 const analytics=analyticsConfig(process.env,site);
@@ -26,8 +27,10 @@ const args=process.argv.slice(2);
 if(args.some(a=>!a.startsWith('--dir=')))throw Error('Uso: check.mjs [--dir=/ruta/local]');
 const snapshot=JSON.parse(await readFile(path.join(root,'catalog-snapshot.json'),'utf8'));
 if(snapshot.source!=='sanity-published')throw Error('El catálogo debe proceder de Sanity publicado');
-const trips=snapshot.trips,partners=snapshot.partners;
+const trips=snapshot.trips,partners=snapshot.partners,people=snapshot.people;
 if(!partners)throw Error('El catálogo no trae las marcas colaboradoras');
+if(!Array.isArray(people))throw Error('El catálogo no trae las personas del equipo');
+const withTeam=html=>applyTeamLink(html,people.length>0);
 const errors=[];
 execFileSync(process.execPath,['--check',root+'/registration.js']);
 execFileSync(process.execPath,['--check',root+'/app.js']);
@@ -38,13 +41,18 @@ execFileSync(process.execPath,['--check',root+'/catalog.js']);
 execFileSync(process.execPath,['--check',root+'/catalog-filter.js']);
 execFileSync(process.execPath,['--check',root+'/a-medida.js']);
 execFileSync(process.execPath,['--check',root+'/a-medida-core.js']);
+execFileSync(process.execPath,['--check',root+'/equipo.js']);
 for(const [file,render] of [['index.html',renderHomeTrips],['viajes/index.html',renderCatalog],['niveles/index.html',renderLevelTrips]]){
  const current=await readFile(path.join(root,file),'utf8');
  if(render(current,trips)!==current)errors.push(`Generated view out of date: ${file}`);
 }
 for(const route of PARTNER_PAGES){const current=await readFile(path.join(root,route,'index.html'),'utf8');if(renderPartnerPage(route,current,partners)!==current)errors.push(`Brands out of date: ${route}`);}
-for(const t of trips)for(const slug of [t.slug,...(t.aliases??[])]){const current=await readFile(path.join(root,'viajes',slug,'index.html'),'utf8');const route=`/viajes/${slug}/`,meta=pageMeta(route,trips,site);if(current!==applyAnalytics(applyStructuredData(applySiteMeta(renderTrip(t,trips,partners),meta,site),route,trips,site,{public:meta.canonical===route}),analyticsPage(route,trips),analytics))errors.push(`Trip page out of date: ${slug}`);}
-for(const t of trips)for(const slug of [t.slug,...(t.aliases??[])]){const file=path.join(root,'inscripciones',slug,'index.html');const html=await readFile(file,'utf8');if(html!==applyAnalytics(applySiteMeta(renderRegistration(t,slug),pageMeta(`/inscripciones/${slug}/`,trips,site),site),analyticsPage(`/inscripciones/${slug}/`,trips),analytics))errors.push(`Registration page out of date: ${slug}`);if(registrationDepartures(t).length&&!html.includes(`action="${brevoConfig.action}"`))errors.push(`Brevo endpoint missing: ${slug}`);}
+for(const route of TEAM_REGIONS){const current=await readFile(path.join(root,route,'index.html'),'utf8');if(renderTeamRegion(route,current,people,trips)!==current)errors.push(`Team out of date: ${route}`);}
+// The team pages are exactly the published people: nobody hidden keeps theirs.
+const team=teamPages(people,trips);
+for(const [route,html] of team){const current=await readFile(path.join(root,route,'index.html'),'utf8').catch(()=>null);if(current!==applyAnalytics(applyStructuredData(applySiteMeta(html,pageMeta(route,trips,site),site),route,trips,site,{public:true,people}),analyticsPage(route,trips),analytics))errors.push(`Team page out of date: ${route}`);}
+for(const t of trips)for(const slug of [t.slug,...(t.aliases??[])]){const current=await readFile(path.join(root,'viajes',slug,'index.html'),'utf8');const route=`/viajes/${slug}/`,meta=pageMeta(route,trips,site);if(current!==applyAnalytics(applyStructuredData(applySiteMeta(withTeam(renderTrip(t,trips,partners)),meta,site),route,trips,site,{public:meta.canonical===route,people}),analyticsPage(route,trips),analytics))errors.push(`Trip page out of date: ${slug}`);}
+for(const t of trips)for(const slug of [t.slug,...(t.aliases??[])]){const file=path.join(root,'inscripciones',slug,'index.html');const html=await readFile(file,'utf8');if(html!==applyAnalytics(applySiteMeta(withTeam(renderRegistration(t,slug)),pageMeta(`/inscripciones/${slug}/`,trips,site),site),analyticsPage(`/inscripciones/${slug}/`,trips),analytics))errors.push(`Registration page out of date: ${slug}`);if(registrationDepartures(t).length&&!html.includes(`action="${brevoConfig.action}"`))errors.push(`Brevo endpoint missing: ${slug}`);}
 async function walk(dir){const files=[];for(const e of await readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())files.push(...await walk(p));else files.push(p);}return files;}
 const files=await walk(root);
 // Dossier links are bare redirects, not site pages: each must be exactly what build.mjs writes for its departure.
@@ -52,6 +60,7 @@ const dossierRoot=path.join(root,DOSSIER_ROUTE)+path.sep;
 const expectedDossiers=new Map([['index.html',redirectPage('/viajes/')],...dossierPages(trips).map(p=>[path.join(p.id,'index.html'),redirectPage(p.target)])]);
 for(const file of files.filter(f=>f.startsWith(dossierRoot))){const rel=path.relative(dossierRoot,file);if(!expectedDossiers.has(rel))errors.push(`Unexpected dossier file: ${file}`);else if(await readFile(file,'utf8')!==expectedDossiers.get(rel))errors.push(`Dossier link out of date: ${file}`);}
 for(const rel of expectedDossiers.keys())try{await access(path.join(dossierRoot,rel));}catch{errors.push(`Missing dossier link: ${rel}`);}
+for(const file of files.filter(f=>f.startsWith(path.join(root,TEAM_ROUTE)))){const route=routeOf(path.relative(root,file));if(!team.has(route))errors.push(`Page of someone who is not published: ${file}`);}
 const pages=new Map();
 for(const file of files.filter(f=>f.endsWith('.html')&&!f.startsWith(dossierRoot))){
  const html=await readFile(file,'utf8');const matches=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
@@ -67,7 +76,7 @@ for(const file of files.filter(f=>f.endsWith('.html')&&!f.startsWith(dossierRoot
  {const route=routeOf(path.relative(root,file)),meta=pageMeta(route,trips,site),ld=/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
   if(meta.canonical===route){if(!ld)errors.push(`Missing structured data: ${file}`);else{try{const data=JSON.parse(ld[1]);if(!data['@graph']?.some(n=>n['@type']==='Organization'))errors.push(`Structured data without organization: ${file}`);}catch{errors.push(`Invalid structured data: ${file}`);}}if(!/<meta property="og:image" content="https:/.test(html))errors.push(`Missing og:image: ${file}`);
    // Hand-written pages only (trip names come from the CMS): longer texts are cut in search results.
-   if(!/^\/viajes\/[^/]+\/$/.test(route)){const pageTitle=/<title>([^<]*)<\/title>/.exec(html)?.[1]??'',pageDescription=/<meta name="description" content="([^"]*)"/.exec(html)?.[1]??'';if(pageTitle.length>60)errors.push(`Title over 60 characters (${pageTitle.length}): ${file}`);if(pageDescription.length>160)errors.push(`Description over 160 characters (${pageDescription.length}): ${file}`);}}
+   if(!/^\/viajes\/[^/]+\/$/.test(route)){const pageTitle=/<title>([^<]*)<\/title>/.exec(html)?.[1]??'',pageDescription=/<meta name="description" content="([^"]*)"/.exec(html)?.[1]??'',plain=s=>s.replace(/&(?:amp|quot|lt|gt|#39);/g,'x');if(plain(pageTitle).length>60)errors.push(`Title over 60 characters (${plain(pageTitle).length}): ${file}`);if(plain(pageDescription).length>160)errors.push(`Description over 160 characters (${plain(pageDescription).length}): ${file}`);}}
   else if(ld)errors.push(`Structured data on a non-canonical page: ${file}`);}
  // Forms only where people ask for something: a trip's registration and the two custom-trip requests.
  const formRoute=file.startsWith(path.join(root,'inscripciones')+path.sep)||CUSTOM_TRIP_ROUTES.includes(routeOf(path.relative(root,file)));
@@ -92,7 +101,7 @@ for(const [file,{html,ids}] of pages){
 for(const file of files.filter(f=>f.endsWith('.css'))){const css=await readFile(file,'utf8');for(const m of css.matchAll(/url\(['"]?([^)'" ]+)/g)){if(m[1].startsWith('/'))try{await access(path.join(root,m[1]));}catch{errors.push(`Missing CSS asset ${m[1]}`)}}}
 // Crawler files must describe exactly the pages of this deployment.
 const publicRoutes=[...pages.keys()].map(file=>routeOf(path.relative(root,file)));
-for(const [name,expected] of [[TRIP_BUNDLE,await tripBundle(root)],['robots.txt',robotsTxt(site)],['sitemap.xml',sitemapXml(publicRoutes,trips,site)],['llms.txt',site.indexable?llmsTxt(trips,site):null]]){
+for(const [name,expected] of [[TRIP_BUNDLE,await tripBundle(root)],['robots.txt',robotsTxt(site)],['sitemap.xml',sitemapXml(publicRoutes,trips,site)],['llms.txt',site.indexable?llmsTxt(trips,site,people):null]]){
  const current=await readFile(path.join(root,name),'utf8').catch(()=>null);
  if(current!==expected)errors.push(`${name} missing or out of date for this deployment`);
 }
@@ -126,7 +135,10 @@ for(const t of trips){
  if(!home.includes(`href="/viajes/${t.slug}/"`))errors.push(`Home missing trip route ${t.slug}`);
  const page=pages.get(path.join(root,'viajes',t.slug,'index.html'));
  if(page){
-  if(!page.html.includes('href="/conocenos/#acompanamiento"'))errors.push(`Missing LST accompaniment link ${t.slug}`);
+  // Who goes: the people of this trip, each leading to their page, or the general text about the team.
+  const crew=new Set((t.state==='confirmed'?t.departures:[]).flatMap(d=>(d.crew??[]).map(personRoute)));
+  for(const route of crew)if(!page.html.includes(`href="${route}"`))errors.push(`Trip without the page of who goes ${t.slug}: ${route}`);
+  if(!page.html.includes(`href="${crew.size?TEAM_ROUTE:'/conocenos/#acompanamiento'}"`))errors.push(`Missing LST accompaniment link ${t.slug}`);
   if(!page.html.includes('href="/niveles/"'))errors.push(`Missing internal level guide ${t.slug}`);
   if(!page.html.includes(levelLabel(t)))errors.push(`Missing configured level ${t.slug}`);
   if(/booking-page-nav|Explora el viaje/.test(page.html))errors.push(`Removed sidebar navigation returned ${t.slug}`);
@@ -144,7 +156,8 @@ for(const t of trips){
  else if(t.state==='upcoming'&&!page.html.includes('Por confirmar'))errors.push(`Pending state unclear ${t.slug}`);
 }
 for(const [file,{html}] of pages){
- if(/salidas? de ejemplo|fechas? de muestra|fechas? ficticias?|MAQUETA/i.test(html))errors.push(`Obsolete sample labels: ${file}`);
+ // Not on the team's pages: «maqueta» may well be what someone does.
+ if(!file.startsWith(path.join(root,'equipo')+path.sep)&&/salidas? de ejemplo|fechas? de muestra|fechas? ficticias?|MAQUETA/i.test(html))errors.push(`Obsolete sample labels: ${file}`);
  if(/<details class="inclusion-list/.test(html))errors.push(`Inclusions should always remain visible: ${file}`);
 }
 const faq=pages.get(path.join(root,'preguntas-frecuentes/index.html'));
@@ -154,7 +167,7 @@ if(faq){
  if(!faq.html.includes('El mensaje inicia una consulta.'))errors.push('FAQ must distinguish enquiry from confirmation');
  if([...faq.html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].some(m=>!['/app.js','/analytics.js'].includes(m[1])))errors.push('FAQ must not need additional JavaScript');
 }
-for(const route of ['/niveles/','/conocenos/','/viajes/','/preguntas-frecuentes/','/prepara-tu-viaje/',...CUSTOM_TRIP_ROUTES]){
+for(const route of ['/niveles/','/conocenos/','/viajes/','/preguntas-frecuentes/','/prepara-tu-viaje/',...CUSTOM_TRIP_ROUTES,...team.keys()]){
  const html=pages.get(path.join(root,route,'index.html'))?.html??'';
  const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0]??'';
  for(const link of ['/viajes/',...CUSTOM_TRIP_ROUTES,'/niveles/','/conocenos/','/preguntas-frecuentes/'])if(!header.includes(`href="${link}"`))errors.push(`Missing primary link ${link} on ${route}`);
@@ -166,6 +179,7 @@ for(const [file,{html}] of pages){
  const links=html.match(/<nav class="lst-footer-links"[\s\S]*?<\/nav>/)?.[0];
  if(links&&!CUSTOM_TRIP_ROUTES.every(route=>links.includes(`href="${route}"`)))errors.push(`Footer without the custom trips: ${file}`);
  if(links&&!links.includes('href="/prepara-tu-viaje/"'))errors.push(`Footer without «Prepara tu viaje»: ${file}`);
+ if(links&&links.includes(`href="${TEAM_ROUTE}"`)!==people.length>0)errors.push(`Footer and team page do not match: ${file}`);
 }
 for(const t of trips){const page=pages.get(path.join(root,'viajes',t.slug,'index.html'));if(page&&!page.html.includes(`href="/grupos-y-empresas/?destino=${t.slug}#billete"`))errors.push(`Trip without its group request: ${t.slug}`);}
 for(const route of ['/','/viajes/','/preguntas-frecuentes/']){

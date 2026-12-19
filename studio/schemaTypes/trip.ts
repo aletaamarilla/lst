@@ -3,6 +3,7 @@ import {earlyBirdField} from './earlyBird'
 import {sharedTripContentFields} from '../../scripts/trip-content-fields.mjs'
 import {dossierProblem} from '../../scripts/dossier-url.mjs'
 import {DossierLinkInput} from './dossierLink'
+import {crewField} from './person'
 
 const editorialCards = (name: string, title: string) => defineField({name, title, type: 'array', group: 'program', of: [defineArrayMember({
   name: 'visualCard', type: 'object', fields: [
@@ -85,6 +86,7 @@ export const trip = defineType({
           defineField({name: 'end', title: 'Fecha de fin', type: 'date', validation: (rule) => rule.required().min(rule.valueOfField('start'))}),
           defineField({name: 'brevoValue', title: 'Valor VIAJE_SURF en Brevo (opcional)', type: 'number', description: 'ID numérico de la opción de esta fecha en el formulario Brevo. Debe existir allí antes de publicar. Las ocho salidas del formulario inicial ya están vinculadas por destino y fechas exactas. Rellena este campo para nuevas fechas o si cambia el ID.', validation: rule => rule.integer().min(1)}),
           defineField({name: 'duration', title: 'Duración (p. ej., 7 noches)', type: 'string'}),
+          crewField,
           defineField({name: 'availability', title: 'Disponibilidad de esta salida (opcional)', type: 'string', options: {list: [{title: 'Plazas disponibles', value: 'available'}, {title: 'Últimas plazas', value: 'last_places'}, {title: 'Completo', value: 'full'}, {title: 'Consultar disponibilidad', value: 'enquiry'}], layout: 'radio'}, description: 'Vacío = hereda la disponibilidad general del viaje. Estado manual para esta fecha.'}),
           defineField({name: 'capacity', title: 'Capacidad de esta salida (opcional)', type: 'object', description: 'Vacío = hereda la capacidad general del viaje.', fields: [
             defineField({name: 'total', title: 'Capacidad total', type: 'number', validation: r => r.integer().min(1)}),

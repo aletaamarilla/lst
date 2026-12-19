@@ -9,6 +9,7 @@
     "check": "node scripts/check.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test scripts/*.test.mjs",
+    "equipo:recortes": "node scripts/team-cutouts.mjs",
     "studio:dev": "npm --prefix studio run dev --",
     "studio:build": "npm --prefix studio run build --",
     "studio:check": "npm --prefix studio run check --",

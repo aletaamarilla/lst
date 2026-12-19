@@ -2729,6 +2729,22 @@ body.tp.trip-designed .trip-dock .dock-price .eb-was{font:400 18px/1 var(--tp-di
 body.tp.trip-designed .trip-dock .dock-offer{font-weight:600;color:var(--tp-orange)}
 body.tp.trip-designed .departure-option-price .eb-was{margin-right:6px;font:400 20px/1 var(--tp-display);color:var(--tp-muted)}
 body.tp.trip-designed .departure-option-booking>.eb-line{grid-column:1/-1;font:600 13px/1.4 var(--tp-body);color:var(--orange-text)}
+/* Quién va: las caras junto a los datos del viaje y, en el bloque de coaches, el enlace a cada ficha. */
+body.tp.trip-designed .tm-faces{display:flex}
+body.tp.trip-designed .tm-faces .tm-face+.tm-face{margin-left:-10px}
+body.tp.trip-designed .tm-face{display:block;flex:none;width:34px;height:34px;max-width:none;border-radius:50%;object-fit:cover;border:2px solid var(--tp-paper,#fffae7);background:#f3ecd2}
+body.tp.trip-designed .tm-face-empty{display:grid;place-items:center;padding-top:.12em;font:400 17px/1 var(--tp-display);text-transform:uppercase}
+body.tp.trip-designed .trip-essential-facts:has(.trip-meta-crew){align-items:stretch}
+body.tp.trip-designed .trip-essential-facts .trip-meta-crew dd{display:block}
+body.tp.trip-designed .trip-meta-crew a{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:34px;font-size:15px;font-weight:600;line-height:1.25;color:inherit;text-decoration:none}
+body.tp.trip-designed .trip-meta-crew a>span:last-child{text-decoration:underline;text-decoration-color:var(--tp-orange);text-decoration-thickness:2px;text-underline-offset:4px}
+body.tp.trip-designed .trip-coaches{scroll-margin-top:120px}
+body.tp.trip-designed .trip-coaches .coach-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;color:var(--tp-paper);font-size:15px;font-weight:600;text-underline-offset:5px}
+body.tp.trip-designed .trip-coaches .coach-more svg{flex:none}
+body.tp.trip-designed .trip-coaches .coach-copy>p.coach-dates:not(.coach-role){margin:-4px 0 8px;font-weight:600}
+body.tp.trip-designed .trip-coaches .coach-empty{display:grid;place-items:center;aspect-ratio:16/10;border-radius:4px;background:var(--sea);font:400 110px/1 var(--tp-display);text-transform:uppercase;color:rgba(255,250,231,.3)}
+body.tp.trip-designed .trip-coaches .coach+.coach:not(.coaches-2 *){margin-top:28px}
+@media (min-width:900px){body.tp.trip-designed .trip-meta-crew a{flex-direction:row;align-items:center;gap:9px}}
 /* Coaches: foto en acción + retrato. Dos coaches comparten una tira de fotos unida por un «+». */
 body.tp.trip-designed .trip-coaches{margin-top:36px;padding:26px 18px 18px;border-radius:4px;background:var(--tp-ink);color:var(--tp-paper)}
 body.tp.trip-designed .trip-coaches h3{font:400 clamp(30px,6vw,44px)/.92 var(--tp-display);text-transform:uppercase;color:var(--tp-orange);margin:0 0 12px;text-align:center}

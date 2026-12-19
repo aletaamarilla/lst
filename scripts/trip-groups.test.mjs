@@ -111,16 +111,16 @@ test('canonical and dated URLs survive splitting, regrouping and withdrawal',asy
  const dir=await mkdtemp(path.join(os.tmpdir(),'lst-fixed-programme-')),out=path.join(dir,'site');
  const docs=documents();
  try{
-  await buildSite({readPartners: async () => [], today:'2026-11-01',out,read:async()=>docs});
+  await buildSite({readPartners: async () => [], readPeople: async () => [], today:'2026-11-01',out,read:async()=>docs});
   for(const [slug,aliases] of [['maldivas',maldives],['marruecos',[morocco[0]]],['marruecos-avanzado',[morocco[1]]]]){
    const canonical=await readFile(path.join(out,'viajes',slug,'index.html'),'utf8');
    const noSeo=html=>html.replace(/<!-- seo:start -->[\s\S]*?<!-- seo:end -->/,'');
    for(const alias of aliases)assert.equal(noSeo(await readFile(path.join(out,'viajes',alias,'index.html'),'utf8')),noSeo(canonical));
   }
-  await buildSite({readPartners: async () => [], today:'2026-11-01',out,template:out,read:async()=>docs.filter(d=>d.slug.current!==morocco[1])});
+  await buildSite({readPartners: async () => [], readPeople: async () => [], today:'2026-11-01',out,template:out,read:async()=>docs.filter(d=>d.slug.current!==morocco[1])});
   for(const slug of ['marruecos-avanzado',morocco[1]])assert.match(await readFile(path.join(out,'viajes',slug,'index.html'),'utf8'),/no está publicado/);
   assert.match(await readFile(path.join(out,'viajes/marruecos/index.html'),'utf8'),/Material de iniciación/);
-  await buildSite({readPartners: async () => [], today:'2026-11-01',out,template:out,read:async()=>[]});
+  await buildSite({readPartners: async () => [], readPeople: async () => [], today:'2026-11-01',out,template:out,read:async()=>[]});
   assert.match(await readFile(path.join(out,'viajes/maldivas/index.html'),'utf8'),/no está publicado/);
  }finally{await rm(dir,{recursive:true,force:true});}
 });

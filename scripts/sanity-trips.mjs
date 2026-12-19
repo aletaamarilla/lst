@@ -3,6 +3,7 @@ import {validateRegistrationMappings} from './brevo.mjs';
 import {tripName, consolidateTrips, aggregateAvailability} from './trip-groups.mjs';
 import {departurePricing, validateEarlyBird} from './trip-pricing.mjs';
 import {isSanityFileUrl} from './dossier-url.mjs';
+import {departureCrew} from './people.mjs';
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const optional = value => value == null || value === '';
@@ -83,6 +84,8 @@ export function adaptTrip(doc, {today} = {}) {
     if (!/^[A-Za-z0-9_-]+$/.test(d._key ?? '') || keys.has(d._key)) throw Error(`Clave de salida inválida: ${slug}`);
     keys.add(d._key);
     if (d.levels?.length || d.levelRequirement || d.programme) throw Error(`Separa el nivel y el programa en otro viaje: ${slug}/${d._key}`);
+    // A mistake in «Quién va» costs that person their place, never the trip.
+    const crew = departureCrew(d.crew, `${name}, ${d.start}`);
     const departure = {id: d._key, date: dates(d), start: d.start, end: d.end, duration: text(d.duration, 'duration') || 'Por confirmar',
       price: positive(d.price, 'price'), state: doc.state,
       ...(d.dossier ? {dossier: dossierUrl(d.dossier, 'departure.dossier')} : {}),
@@ -90,6 +93,7 @@ export function adaptTrip(doc, {today} = {}) {
       ...(d.capacity ? {capacity: validateCapacity(d.capacity, slug)} : {}),
       ...(d.brevoValue != null ? {brevoValue: validateBrevoValue(d.brevoValue)} : {}),
       ...(d.message ? {message: text(d.message, 'message')} : {}),
+      ...(crew.length ? {crew} : {}),
       ...(d.payment ? {payment: {depositAmount: positive(d.payment.depositAmount ?? doc.payment?.depositAmount, 'departure.payment.depositAmount'), terms: text(d.payment.terms, 'departure.payment.terms') || text(doc.payment?.terms, 'payment.terms')}} : {}),
       ...(d.earlyBird != null ? {earlyBird: validateEarlyBird(d.earlyBird, d.price, d.start)} : {})};
     return {...departure, ...departurePricing(departure, {today: today ?? madridToday(), state: doc.state, availability: doc.availability ?? (doc.capacity?.available === 0 ? 'full' : undefined), capacity: doc.capacity})};
