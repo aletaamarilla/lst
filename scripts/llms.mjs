@@ -30,6 +30,7 @@ ${page('Organiza tu propio viaje', '/organiza-tu-viaje/', 'viajes de surf diseñ
 
 ${page('Guía de niveles de surf', '/niveles/', 'qué sabe hacer un surfista en cada nivel, qué le falta para subir, con qué tabla y olas surfea, y un test')}
 ${page('Preguntas frecuentes', '/preguntas-frecuentes/', 'ir por tu cuenta, nivel, material, seguro, reserva y cancelación')}
+${page('Prepara tu viaje', '/prepara-tu-viaje/', 'qué debe cubrir el seguro obligatorio, internet en destino, neopreno y surfskate, con los descuentos de las marcas con las que colabora LST')}
 ${page('Conócenos', '/conocenos/', 'cómo empezó LST y cómo son los días de viaje')}
 ${page('Términos de participación', '/condiciones/', 'reserva, pagos y cancelación')}
 

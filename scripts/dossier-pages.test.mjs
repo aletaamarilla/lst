@@ -56,7 +56,7 @@ test('build writes one page per departure and a fallback for links that are gone
   const out = path.join(temp, 'dist');
   const page = path.join(out, 'dossier/marruecos-2027-01-17/index.html');
   try {
-    await buildSite({today: '2026-11-01', out, read: async () => documents});
+    await buildSite({readPartners: async () => [], today: '2026-11-01', out, read: async () => documents});
     const html = await readFile(page, 'utf8');
     assert.match(html, /url=\/descargas\/marruecos-2027-01-17-v2\.pdf"/);
     assert.doesNotMatch(html, /gtag|googletagmanager/);
@@ -64,7 +64,7 @@ test('build writes one page per departure and a fallback for links that are gone
     // The deploy check (vercel.json buildCommand) must accept the redirect pages.
     execFileSync(process.execPath, ['scripts/check.mjs', `--dir=${out}`], {stdio: 'pipe'});
     // A departure that is gone loses its page; vercel.json sends unknown dossier links to this fallback.
-    await buildSite({today: '2026-11-01', out, read: async () => []});
+    await buildSite({readPartners: async () => [], today: '2026-11-01', out, read: async () => []});
     await assert.rejects(readFile(page, 'utf8'), {code: 'ENOENT'});
     assert.match(await readFile(path.join(out, 'dossier/index.html'), 'utf8'), /url=\/viajes\/"/);
   } finally { await rm(temp, {recursive: true, force: true}); }

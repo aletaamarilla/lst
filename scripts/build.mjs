@@ -1,8 +1,10 @@
 import {readFile, writeFile, mkdir, cp, rm, rename, readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {readPublishedTrips} from './sanity.mjs';
+import {readPublishedTrips, readPublishedPartners} from './sanity.mjs';
 import {adaptTrips, madridToday} from './sanity-trips.mjs';
+import {adaptPartners} from './partners.mjs';
+import {PARTNER_PAGES, renderPartnerPage} from './render-partners.mjs';
 import {assertDossiersReachable} from './dossier-check.mjs';
 import {DOSSIER_ROUTE, dossierPages, redirectPage} from './dossier-pages.mjs';
 import {renderTrip} from './render-trips.mjs';
@@ -32,10 +34,11 @@ async function htmlFiles(dir, base = dir) {
   return found;
 }
 
-export async function buildSite({out = 'dist', read = readPublishedTrips, template = 'dist', site = siteConfig(), analytics = analyticsConfig(process.env, site), today = madridToday(), verifyDossiers = null} = {}) {
+export async function buildSite({out = 'dist', read = readPublishedTrips, readPartners = readPublishedPartners, template = 'dist', site = siteConfig(), analytics = analyticsConfig(process.env, site), today = madridToday(), verifyDossiers = null} = {}) {
   const target = path.resolve(out);
   // Fetch once and validate everything before touching the existing output.
-  const trips = adaptTrips(await read(), {today});
+  const [tripDocuments, partnerDocuments] = await Promise.all([read(), readPartners()]);
+  const trips = adaptTrips(tripDocuments, {today}), partners = adaptPartners(partnerDocuments);
   await verifyDossiers?.(trips);
   const parent = path.dirname(target);
   await mkdir(parent, {recursive: true});
@@ -67,7 +70,7 @@ export async function buildSite({out = 'dist', read = readPublishedTrips, templa
       for (const slug of [trip.slug, ...(trip.aliases ?? [])]) {
         const dir = path.join(stage, 'viajes', slug);
         await mkdir(dir, {recursive: true});
-        await writeFile(path.join(dir, 'index.html'), renderTrip(trip, trips));
+        await writeFile(path.join(dir, 'index.html'), renderTrip(trip, trips, partners));
         const registrationDir = path.join(registrationRoot, slug);
         await mkdir(registrationDir, {recursive: true});
         await writeFile(path.join(registrationDir, 'index.html'), renderRegistration(trip, slug));
@@ -76,6 +79,10 @@ export async function buildSite({out = 'dist', read = readPublishedTrips, templa
     for (const [file, render] of [['index.html', renderHomeTrips], ['viajes/index.html', renderCatalog], ['niveles/index.html', renderLevelTrips]]) {
       const output = path.join(stage, file);
       await writeFile(output, render(await readFile(output, 'utf8'), trips));
+    }
+    for (const route of PARTNER_PAGES) {
+      const output = path.join(stage, route, 'index.html');
+      await writeFile(output, renderPartnerPage(route, await readFile(output, 'utf8'), partners));
     }
     // Dossier links are rewritten after the crawler files, so they skip meta, analytics and the sitemap.
     const dossierRoot = path.join(stage, DOSSIER_ROUTE);
@@ -106,7 +113,7 @@ export async function buildSite({out = 'dist', read = readPublishedTrips, templa
     if (site.indexable) await writeFile(path.join(stage, 'llms.txt'), llmsTxt(trips, site));
     else await rm(path.join(stage, 'llms.txt'), {force: true});
     // Only the whitelisted public model; never tokens, raw CMS documents or import evidence.
-    await writeFile(path.join(stage, 'catalog-snapshot.json'), JSON.stringify({source: 'sanity-published', trips}, null, 2) + '\n');
+    await writeFile(path.join(stage, 'catalog-snapshot.json'), JSON.stringify({source: 'sanity-published', trips, partners}, null, 2) + '\n');
     try { await rename(target, backup); moved = true; } catch (error) { if (error.code !== 'ENOENT') throw error; }
     try { await rename(stage, target); } catch (error) { if (moved) { await rename(backup, target); moved = false; } throw error; }
     if (moved) await rm(backup, {recursive: true, force: true});

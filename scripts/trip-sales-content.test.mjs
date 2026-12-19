@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {salesPitch, practicalDetails, salesFaqs} from './trip-sales-content.mjs';
 
-const {trips} = JSON.parse(await readFile('dist/catalog-snapshot.json', 'utf8'));
+const {trips, partners} = JSON.parse(await readFile('dist/catalog-snapshot.json', 'utf8'));
 const bySlug = slug => {
   const trip = trips.find(item => item.slug === slug);
   assert(trip, 'Missing current trip fixture: ' + slug);
   return trip;
 };
-const practicalText = trip => practicalDetails(trip).map(item => item.text).join(' ');
-const allText = trip => JSON.stringify([salesPitch(trip), practicalDetails(trip), salesFaqs(trip)]);
+const practicalText = trip => practicalDetails(trip, partners).map(item => item.text).join(' ');
+const allText = trip => JSON.stringify([salesPitch(trip), practicalDetails(trip, partners), salesFaqs(trip)]);
 
 test('editorial framing comes from CMS fields regardless of the destination slug', () => {
   const trip = {...bySlug('el-palmar'), tagline: 'Una frase nueva.', destinationDescription: 'Un texto aprobado & propio.'};
@@ -40,7 +40,7 @@ test('a trip whose lists say nothing about equipment still tells you to ask, and
 });
 
 test('every trip states the compulsory travel insurance; school cover is not presented as a substitute', () => {
-  for (const slug of ['el-palmar', 'senegal', 'maldivas']) assert.match(practicalText(bySlug(slug)), /seguro de viaje es obligatorio[\s\S]*IATI Seguros/);
+  for (const slug of ['el-palmar', 'senegal', 'maldivas']) assert.match(practicalText(bySlug(slug)), /seguro de viaje es obligatorio/);
   assert.match(practicalText(bySlug('el-palmar')), /seguro de la escuela local, que no sustituye al seguro de viaje/);
   assert.match(practicalText(bySlug('senegal')), /No está incluido en el precio/);
   assert.doesNotMatch(practicalText(bySlug('maldivas')), /seguro de viaje incluido/);

@@ -14,7 +14,7 @@ for (const trip of snapshot.trips) {
   for (const slug of [trip.slug, ...(trip.aliases ?? [])]) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || routes.has(slug)) throw Error('Ruta de viaje no válida o duplicada.');
     routes.add(slug);
-    pages.push([`dist/viajes/${slug}/index.html`, renderTrip(trip, snapshot.trips)]);
+    pages.push([`dist/viajes/${slug}/index.html`, renderTrip(trip, snapshot.trips, snapshot.partners)]);
     pages.push([`dist/inscripciones/${slug}/index.html`, renderRegistration(trip, slug)]);
   }
 }

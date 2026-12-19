@@ -6,6 +6,7 @@ import {liveEarlyBird, earlyBirdWas, earlyBirdPriceAttrs, earlyBirdOnly, earlyBi
 import {earlyBirdUntilShort} from './trip-pricing.mjs';
 import {groupedInclusions} from './trip-experience.mjs';
 import {salesPitch, practicalDetails, salesFaqs} from './trip-sales-content.mjs';
+import {partnerAnchor} from './partners.mjs';
 import {compactDepartureDate, levelProfileTitle, surfRhythm} from './trip-decision.mjs';
 import {SURF_LEVELS, levelFigure, levelWave} from './surf-levels.mjs';
 import {TRIP_BUNDLE} from './trip-styles.mjs';
@@ -163,7 +164,7 @@ function dateDialog(trip){
  return `<dialog class="departure-dialog" id="departure-dialog" aria-labelledby="departure-dialog-title" aria-describedby="departure-dialog-description"><div class="departure-dialog-heading"><div><p class="eyebrow">${escape(trip.name)} / ${departures.length} SALIDAS</p><h2 id="departure-dialog-title">Elige tu fecha</h2></div><button class="departure-close" type="button">Cerrar <span aria-hidden="true">×</span></button></div><p id="departure-dialog-description" class="departure-dialog-intro">${escape(levelLabel(trip))} · Mismo programa en todas las fechas.</p><div class="departure-dialog-list">${options}</div><p class="departure-dialog-help">Solicitar plaza no realiza ningún pago. El equipo confirma la disponibilidad contigo.</p></dialog>`;
 }
 
-export function renderTrip(trip, trips = []){
+export function renderTrip(trip, trips = [], partners = {}){
 const real=trip.state==='confirmed';
 const departures=departuresFor(trip);
 const multiple=departures.length>1;
@@ -172,7 +173,7 @@ const pricing=tripPriceDetails(trip);
 const shownDeparture=pricing.departure;
 const offer=real&&!isFull(trip)&&shownDeparture&&!isFull(shownDeparture)&&liveEarlyBird(shownDeparture);
 const pitch=salesPitch(trip);
-const practical=practicalDetails(trip);
+const practical=practicalDetails(trip,partners);
 const extraFaqs=salesFaqs(trip);
 const faqs=[...trip.faqs,...extraFaqs.filter(([q])=>!trip.faqs.some(([key])=>key===q))];
 const cta=isFull(trip)?'Consultar viaje completo':real?'Consultar plaza':'Consultar destino';
@@ -227,7 +228,13 @@ const keyFactFirst=text=>{
  const cut=colon>0&&sentence.slice(0,colon).trim().split(/\s+/).length>=4?colon:sentence.length;
  return `<strong>${escape(value.slice(0,cut))}</strong>${escape(value.slice(cut))}`;
 };
-const practicalSection=practicalCards.length?`<section id="practico" class="trip-block tp-practical" aria-labelledby="practical-title"><h2 id="practical-title">Antes de reservar</h2><p class="tp-practical-intro">Cómo llegar, el seguro y cómo se paga.</p><div class="tp-practical-ticket">${practicalCards.map(item=>`<article class="tp-practical-row"><h3>${practicalIcon(item.title)}<span>${escape(item.title)}</span></h3><p>${keyFactFirst(item.text)}</p></article>`).join('')}</div></section>`:'';
+// Una tarjeta puede llevar unas palabras que enlazan a una marca (el seguro): solo esas, el resto sigue siendo texto.
+const practicalCopy=({text,partnerLink})=>{
+ const copy=keyFactFirst(text);if(!partnerLink)return copy;
+ const words=escape(partnerLink.text),at=copy.lastIndexOf(words);
+ return copy.slice(0,at)+partnerAnchor(partnerLink.partner,partnerLink.text)+copy.slice(at+words.length);
+};
+const practicalSection=practicalCards.length?`<section id="practico" class="trip-block tp-practical" aria-labelledby="practical-title"><h2 id="practical-title">Antes de reservar</h2><p class="tp-practical-intro">Cómo llegar, el seguro y cómo se paga.</p><div class="tp-practical-ticket">${practicalCards.map(item=>`<article class="tp-practical-row"><h3>${practicalIcon(item.title)}<span>${escape(item.title)}</span></h3><p>${practicalCopy(item)}</p></article>`).join('')}</div><p class="tp-practical-more"><a class="text-link" href="/prepara-tu-viaje/">Seguro, internet y material: prepara tu viaje</a></p></section>`:'';
 // Niveles de este viaje: los cuatro niveles de LST con su dibujo a escala (persona, tabla y ola) y la ola
 // en palabras de surfista; los niveles del viaje van en color y el resto apagados.
 const tripLevels=levelsFor(trip);

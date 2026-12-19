@@ -34,6 +34,20 @@ Los campos antiguos de presentación y antetítulo que la plantilla ya no utiliz
 
 La ampliación del esquema debe desplegarse para editar estos campos desde el Studio alojado. La migración editorial y el orden de publicación están documentados en [Migración editorial](sanity/2026-10-31-editorial/README.md). La vista local carga su copia al iniciar: los cambios en Studio necesitan publicarse/reconstruirse o volver a preparar la copia local y reiniciar el servidor.
 
+## Marcas colaboradoras
+
+En el Studio, **Marca colaboradora** tiene una ficha por marca: IATI Seguros, Holafly, Deeply y Station Skate. Al publicar un cambio se actualizan solas la página «Prepara tu viaje» y, si es la marca del seguro, también las fichas de los viajes, las preguntas frecuentes y las condiciones.
+
+- **Cambiar un descuento, un código o un enlace:** edita el campo y publica. Escribe el descuento solo con el número.
+- **Quitar una marca:** apaga **Mostrar en la web** y publica. Su apartado se queda, sin la marca. La ficha se conserva por si vuelve.
+- **Cambiar una marca por otra:** apaga y publica la antigua; después crea la nueva en el mismo **Apartado**. Cada apartado muestra una sola marca y el Studio no deja publicar dos.
+- **El enlace ya aplica el descuento:** enciéndelo solo si al entrar por el enlace el precio sale rebajado sin escribir un código. Si está apagado, el código es obligatorio.
+- **Texto:** una a tres frases sobre la marca. El descuento, el código y el botón se añaden solos. El texto de Holafly nombra a IATI: si cambias de seguro, revísalo también.
+- **Logo:** opcional, en PNG o JPG, recortado. Sin logo aparece el nombre.
+- **Identificador:** es el nombre de la marca en los informes de visitas; no lo cambies.
+
+Los apartados, sus consejos, las fotos y el diseño de la página se mantienen en código. Si una ficha llega con un error, la web se publica sin esa marca y el motivo queda en el registro del despliegue en Vercel.
+
 ## Inscripciones Brevo (implementación local, pendiente de despliegue)
 
 Cada destino tiene `/inscripciones/{slug}/`, por ejemplo `/inscripciones/el-palmar/`. Los botones «Inscribirme» de la ficha y del selector llevan al formulario común. Una salida única queda seleccionada; si hay varias, se pide elegir fecha. Los enlaces de una fecha concreta incluyen `?salida={id-de-la-salida}`; los enlaces históricos fechados también seleccionan su fecha. Si esa fecha está completa se exige una nueva elección y se avisa, sin sustituirla automáticamente.

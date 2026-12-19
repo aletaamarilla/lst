@@ -1,4 +1,6 @@
 // Service claims are derived from current CMS data; PDF-only offers are never fallbacks.
+import {insuranceOffer} from './partners.mjs';
+
 const clean = value => String(value ?? '').replace(/\s*\(p\.\s*\d+[^)]*\)/gi, '').replace(/\s+/g, ' ').trim();
 const list = value => Array.isArray(value) ? value.map(clean).filter(Boolean) : [];
 const included = trip => list(trip.includes);
@@ -12,7 +14,7 @@ export function salesPitch(trip) {
   return {title: trip.tagline || '', text: trip.destinationDescription || 'Consulta el programa de este viaje y pregunta al equipo si tienes dudas antes de solicitar plaza.'};
 }
 
-export function practicalDetails(trip) {
+export function practicalDetails(trip, partners = {}) {
   if (trip.state !== 'confirmed') return [];
   const inc = included(trip), exc = excluded(trip), details = [];
   const transfers = inc.filter(item => /transfers|traslados/i.test(item));
@@ -35,8 +37,10 @@ export function practicalDetails(trip) {
   const parts = ['El seguro de viaje es obligatorio: debe cubrir accidentes, asistencia médica y la práctica de surf, y en viajes internacionales también repatriación. Envía el justificante antes del inicio.'];
   if (schoolInsurance) parts.push('Las clases incluyen el seguro de la escuela local, que no sustituye al seguro de viaje.');
   if (insuranceExcluded) parts.push('No está incluido en el precio.');
-  parts.push('Con el enlace de LST tienes descuento en IATI Seguros.');
-  details.push({title: 'El seguro para tu viaje', text: join(parts)});
+  // The brand comes from Sanity and can be hidden there; the page turns these words into its link.
+  const brand = partners.seguro, offer = brand && insuranceOffer(brand);
+  if (offer) parts.push(offer.text);
+  details.push({title: 'El seguro para tu viaje', text: join(parts), ...(offer ? {partnerLink: {partner: brand, text: offer.link}} : {})});
   return details;
 }
 

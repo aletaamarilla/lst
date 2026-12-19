@@ -15,7 +15,7 @@ Rutina para informar cada mes de cómo va la web y los anuncios. Tarda unos 30 m
 
 ## Antes de enviar
 
-1. Abre el informe con el periodo del mes cerrado (páginas «Cómo va la web», «Anuncios» y «Búsquedas en Google»).
+1. Abre el informe con el periodo del mes cerrado (páginas «Cómo va la web», «Anuncios», «Búsquedas en Google» y «Marcas colaboradoras»).
 2. Comprueba que las visitas de Google en GA4 guardan proporción con los clics de Search Console del mismo mes (Search Console no depende del aviso de cookies, GA4 sí). Una caída brusca de esa proporción indica que algo ha dejado de medirse: se investiga antes de enviar nada.
 3. En la página interna «Salud de la medición», revisa el reparto de visitas por tipo de tráfico, los errores del formulario por motivo, que no haya botones sin clasificar (`unclassified`) y la comparación de «Organic Search» con los clics de Search Console. Esa página no va en el envío al cliente.
 4. Las «Solicitudes enviadas» del informe son las que GA4 midió, es decir, de visitas que aceptaron la medición: puede haber más en Brevo. Dilo así al cliente; no se concilia con Brevo.
@@ -31,5 +31,6 @@ Rutina para informar cada mes de cómo va la web y los anuncios. Tarda unos 30 m
 - Las acciones de una ficha (ver fechas, ir a inscripción, WhatsApp) no son un embudo: pueden ocurrir en cualquier orden.
 - «Solicitudes enviadas» es lo que Brevo aceptó y GA4 midió, solo del público (el tráfico del equipo no cuenta), y no es una plaza confirmada. «Idas a inscripción» es el paso al formulario, no una reserva.
 - En la tabla de viajes, «Vistas del viaje» son las visitas a la ficha y «Visitas a la inscripción» las de la página del formulario; no se suman.
+- «Marcas colaboradoras»: «Personas en la página» y «WhatsApp desde la página» son solo de «Prepara tu viaje». «Clics en marcas» y la tabla «Qué marcas interesan más» suman toda la web (esa página, las fichas de los viajes, las preguntas frecuentes y las condiciones), y la tabla dice desde dónde se pulsó. Un clic es alguien que fue a la web de la marca, no una compra: las ventas con el código de Lucas solo las sabe cada marca.
 - Los anuncios actuales llevan a WhatsApp o a mensajes, no a la web: GA4 no los ve. Para esas campañas solo valen las cifras de Meta (gasto, impresiones, clics y conversaciones iniciadas). Si algún día hay una campaña con destino `web`, las etiquetas de campaña de `docs/superpowers/specs/2026-11-22-auditoria-analitica-panel-design.md` (parte 3) permiten verla en GA4.
 - Visitas del equipo: abrir una vez `?equipo=1` en cada dispositivo las marca como internas (`?equipo=0` lo deshace). Las «Solicitudes enviadas» ya las excluyen; el resto de cifras las cuentan hasta que se activen los filtros de tráfico interno de GA4, lo que se decide con datos reales porque no se puede deshacer.

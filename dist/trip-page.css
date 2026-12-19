@@ -741,6 +741,11 @@ body.tp.trip-designed .tp-practical-row p strong{font-weight:700}
  body.tp.trip-designed .tp-practical-row+.tp-practical-row::before{left:-37px}
  body.tp.trip-designed .tp-practical-row+.tp-practical-row::after{right:-37px}
 }
+/* Debajo del billete, la salida hacia «Prepara tu viaje»; el enlace del seguro, dentro de su frase. */
+body.tp.trip-designed .tp-practical-row p a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--tp-orange);text-decoration-thickness:2px;text-underline-offset:3px}
+body.tp.trip-designed .tp-practical-more{margin:6px 0 0;text-align:center}
+body.tp.trip-designed .tp-practical-more .text-link{display:inline-block;padding:12px 0;font-size:15px;line-height:1.4;text-decoration:underline;text-decoration-color:var(--tp-orange);text-decoration-thickness:2px}
+@media (min-width:700px){body.tp.trip-designed .tp-practical-more{text-align:left}}
 /* SPOTS Y FUERA DEL AGUA (nov 2026, 4ª pasada: «las fotos son gigantes»). Sin carrusel: cada sitio es una
    fila con una foto pequeña, su nombre y una frase; en escritorio, dos columnas. */
 body.tp.trip-designed .visual-track{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);gap:0;overflow:visible;scroll-snap-type:none;margin:12px 0 0;padding:0}

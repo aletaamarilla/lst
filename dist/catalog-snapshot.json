@@ -1187,5 +1187,52 @@
         "senegal-2027-02-28"
       ]
     }
-  ]
+  ],
+  "partners": {
+    "seguro": {
+      "id": "iati",
+      "name": "IATI Seguros",
+      "url": "https://www.iatiseguros.com/?r=20286752693526",
+      "discount": 5,
+      "viaLink": true,
+      "text": "Colaboramos con IATI Seguros. Según su web, IATI Mochilero cubre el surf sin suplemento, salvo en competición, e incluye búsqueda y salvamento. Escapadas, para España y Europa, incluye deportes de aventura, pero no nombra el surf.",
+      "logo": {
+        "src": "https://cdn.sanity.io/images/q5bj2rn2/production/ced09b0d8429c1738e58ca2e4b08456593e4db42-512x512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    "internet": {
+      "id": "holafly",
+      "name": "Holafly",
+      "url": "https://www.filify.co/SHR8M",
+      "discount": 5,
+      "viaLink": true,
+      "code": "LUCASURFTRAINER",
+      "text": "Colaboramos con Holafly, que tiene datos ilimitados para Marruecos, Senegal y Maldivas. Si contratas el seguro con IATI, mira antes si el tuyo trae su eSIM gratis: 1 GB para los dos primeros días.",
+      "logo": {
+        "src": "https://cdn.sanity.io/images/q5bj2rn2/production/75d499c2b784fde61ce565f5837968675b351e82-450x150.png",
+        "width": 450,
+        "height": 150
+      }
+    },
+    "neopreno": {
+      "id": "deeply",
+      "name": "Deeply",
+      "url": "https://deeply.com/es-es",
+      "discount": 10,
+      "viaLink": false,
+      "code": "LUCASURFTRAINER",
+      "text": "Colaboramos con Deeply, una marca de neoprenos y material de surf."
+    },
+    "surfskate": {
+      "id": "station_skate",
+      "name": "Station Skate",
+      "url": "https://stationskate.com/",
+      "discount": 10,
+      "viaLink": false,
+      "code": "LUCAS10",
+      "text": "Si te engancha y quieres seguir practicando al volver, colaboramos con Station Skate."
+    }
+  }
 }

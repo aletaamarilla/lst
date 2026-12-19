@@ -426,6 +426,20 @@ test('links to Instagram and to the WhatsApp group are community clicks, apart f
   assert.ok(site.events().every(e => e.traffic_type === 'external' && e.page_type === 'home'));
 });
 
+// The brands LST works with (Sanity, scripts/partners.mjs): which one was opened, and from which trip. The brand is
+// written on the link, so changing its address or adding another brand in Sanity keeps the report right.
+test('opening a brand is one event with the brand, apart from contact and community', () => {
+  const site = open({page: trip});
+  for (const partner of ['iati', 'station_skate']) site.click(el('a', {href: 'https://example.com/', 'data-partner': partner}));
+  site.click(el('a', {href: 'https://example.com/?u=deeply.com'}));
+  site.click(el('a', {href: '/prepara-tu-viaje/'}));
+  assert.deepEqual(site.events().map(e => [e.name, e.partner, e.destination_slug]),
+    [['partner_click', 'iati', 'maldivas'], ['partner_click', 'station_skate', 'maldivas']]);
+  const refused = open({consent: false});
+  refused.click(el('a', {href: 'https://example.com/', 'data-partner': 'iati'}));
+  assert.deepEqual(refused.events(), []);
+});
+
 // --- Every measurable button of the published site has a known place ----------------------------
 async function pages(dir = 'dist') {
   const found = [];

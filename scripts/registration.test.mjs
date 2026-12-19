@@ -90,7 +90,7 @@ test('registration links are additive and remain available in the native date fa
 test('build generates forms and aliases, preserves static serving and removes forms when unpublished',async()=>{
  const temp=await mkdtemp(path.join(os.tmpdir(),'lst-brevo-'));const out=path.join(temp,'dist');
  try {
-  await buildSite({today:'2026-11-01',out,read:async()=>documents});
+  await buildSite({readPartners: async () => [], today:'2026-11-01',out,read:async()=>documents});
   assert.match(await readFile(path.join(out,'inscripciones/maldivas/index.html'),'utf8'),/name="VIAJE_SURF"/);
   assert.match(await readFile(path.join(out,'inscripciones/maldivas-2027-03-28/index.html'),'utf8'),/value="8"[^>]* checked/);
   const server=createSiteServer({root:out});await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -99,7 +99,7 @@ test('build generates forms and aliases, preserves static serving and removes fo
    for(const suffix of ['','/'])assert.equal((await fetch(base+'/inscripciones/el-palmar'+suffix)).status,200);
    assert.equal((await fetch(base+'/inscripciones/desconocido/')).status,404);
   } finally {await new Promise(r=>server.close(r));}
-  await buildSite({today:'2026-11-01',out,read:async()=>[]});
+  await buildSite({readPartners: async () => [], today:'2026-11-01',out,read:async()=>[]});
   assert.doesNotMatch(await readFile(path.join(out,'inscripciones/maldivas/index.html'),'utf8'),/<form\b/);
   assert.doesNotMatch(await readFile(path.join(out,'inscripciones/maldivas-2027-03-28/index.html'),'utf8'),/<form\b/);
  } finally {await rm(temp,{recursive:true,force:true});}

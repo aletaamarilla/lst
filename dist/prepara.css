@@ -1,0 +1,181 @@
+/* Prepara tu viaje (dic 2026), con el sistema de la home (homepage.css).
+   LA IDEA: en el surf, las marcas que te apoyan van pegadas en la punta de la tabla. La portada es esa tabla,
+   clavada en la arena delante de la foto, con una pegatina por marca que lleva a su bloque. La misma pegatina
+   vuelve en el billete de cada descuento. Los colores de las marcas solo aparecen en sus pegatinas.
+   Las marcas, sus logos y sus descuentos vienen de Sanity (scripts/render-partners.mjs).
+   Cada bloque enseña una cosa concreta: lo que cubre el seguro, un móvil, una foto a sangre y otra del grupo. */
+body.hp-page.prep-page{padding-bottom:0;--pt-waves:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 48'%3E%3Cpath d='M0 12c20-9 40-9 60 0s40 9 60 0 30-7 40-4M0 36c20-9 40-9 60 0s40 9 60 0 30-7 40-4' fill='none' stroke='%23FFFAE7' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E") 0 0/160px 48px}
+/* styles.css ya reserva 92 px para la cabecera, que mide 78: la banda queda pegada a ella. */
+body.hp-page.prep-page section[id]{scroll-margin-top:-14px}
+
+/* PORTADA. En móvil, cartel: caravana, título y tabla. Las patas de los camellos quedan justo sobre el título. */
+.lp-hero.pt-hero{display:block;min-height:0;padding:0;background:var(--hp-ink)}
+.pt-hero .lp-hero-photo{inset:0 0 auto;height:460px;overflow:hidden}
+.hp-page .pt-hero .lp-hero-photo img{height:561px;margin-top:-100px;object-position:58% 50%}
+.pt-hero::before{bottom:auto;height:461px;background:linear-gradient(180deg,rgba(27,27,27,.6) 0%,rgba(27,27,27,.08) 30%,rgba(27,27,27,.25) 52%,var(--hp-ink) 100%)}
+.pt-hero .lp-edge{z-index:3}
+.pt-hero-in{display:grid;justify-items:center;padding-top:188px}
+body.hp-page.prep-page .pt-hero .lp-hero-sub{max-width:31ch}
+
+/* LA TABLA. La ola de papel de la portada la tapa por abajo: queda clavada. */
+.pt-board{position:relative;z-index:2;width:min(316px,100%);margin-top:22px;padding:78px 16px 46px;color:var(--hp-ink);transform:rotate(-1.5deg);transform-origin:50% 100%}
+.pt-board-shape{position:absolute;inset:0 0 auto;z-index:-1;width:100%;height:auto;filter:drop-shadow(10px 6px 14px rgba(0,0,0,.45))}
+.pt-board-foam{fill:#fffdf5;stroke:var(--hp-ink);stroke-width:3}
+.pt-board-pin{fill:none;stroke:var(--hp-orange);stroke-width:3}
+.pt-board-stringer{fill:none;stroke:var(--hp-ink);stroke-width:1.5;opacity:.28}
+.pt-board-mark{fill:var(--hp-orange)}
+.pt-board ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;margin:0;padding:0;list-style:none}
+body.hp-page .pt-board a{display:grid;grid-template-rows:74px auto auto;justify-items:center;align-items:center;min-height:118px;color:var(--hp-ink);text-align:center;text-decoration:none}
+.pt-board strong{margin-top:6px;font-family:var(--hp-display);font-weight:400;font-size:22px;line-height:1;text-transform:uppercase}
+.pt-board a>span:last-child{font-size:13.5px;line-height:1.3;color:var(--hp-muted)}
+body.hp-page .pt-board a:hover strong{text-decoration:underline;text-decoration-color:var(--hp-orange);text-decoration-thickness:3px;text-underline-offset:4px}
+body.hp-page .pt-board a:focus-visible{outline:3px solid var(--hp-orange);outline-offset:2px;border-radius:4px}
+
+/* LAS PEGATINAS: vinilo con su corte blanco. Sin logo, el nombre de la marca con la letra de LST. */
+.pt-sticker{--turn:-4deg;display:grid;place-items:center;flex:none;box-sizing:border-box;border:4px solid #fff;border-radius:8px;background:#fff;box-shadow:0 1px 0 rgba(27,27,27,.28),0 5px 9px -4px rgba(27,27,27,.5);transform:rotate(var(--turn));
+  font-family:var(--hp-display);font-size:24px;line-height:.92;text-align:center;text-transform:uppercase;transition:transform .18s}
+.hp-page .pt-sticker img{display:block;width:100%;height:auto;max-width:none;border-radius:4px}
+.pt-sticker-internet{--turn:5deg}
+.pt-sticker-neopreno{--turn:3deg}
+.pt-sticker-surfskate{--turn:-5deg}
+/* El ancho lo calcula render-partners.mjs con la forma del logo, para que ninguno pese más que otro. */
+.pt-sticker-logo{width:var(--w);border-radius:11px}
+.hp-page .pt-sticker-logo img{border-radius:7px}
+.pt-sticker-name{box-sizing:border-box;width:min-content;min-width:104px;max-width:124px;overflow-wrap:break-word;padding:10px 12px;background:var(--hp-ink);color:var(--hp-paper)}
+.pt-sticker-name:is(.pt-sticker-internet,.pt-sticker-surfskate){background:var(--hp-sea)}
+.pt-board a:hover .pt-sticker{transform:rotate(0) scale(1.05)}
+/* Al entrar, se pegan una detrás de otra. Es el único movimiento de la página que nadie ha pedido. */
+@keyframes pt-stick{from{opacity:0;transform:rotate(calc(var(--turn)*-2)) scale(1.5)}70%{opacity:1;transform:rotate(var(--turn)) scale(.95)}to{transform:rotate(var(--turn)) scale(1)}}
+.pt-board .pt-sticker{animation:pt-stick .34s ease-out backwards}
+.pt-board li:nth-child(1) .pt-sticker{animation-delay:.35s}
+.pt-board li:nth-child(2) .pt-sticker{animation-delay:.5s}
+.pt-board li:nth-child(3) .pt-sticker{animation-delay:.65s}
+.pt-board li:nth-child(4) .pt-sticker{animation-delay:.8s}
+
+/* LOS BLOQUES */
+body.hp-page .pt-block{position:relative;padding-block:48px 56px;background:var(--hp-paper)}
+.pt-block-in{display:grid;gap:24px}
+.pt-block-in>*{min-width:0;overflow-wrap:anywhere}
+body.hp-page .pt-block h2{margin:0;font-family:var(--hp-display);font-weight:400;text-transform:uppercase;letter-spacing:0;line-height:.94;font-size:clamp(38px,10vw,56px);text-align:center;text-wrap:balance}
+body.hp-page.prep-page .pt-copy>p{margin:0 0 .8em;max-width:60ch;font-size:16.5px;line-height:1.55;color:inherit}
+body.hp-page.prep-page .pt-copy>p a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--hp-orange);text-decoration-thickness:2px;text-underline-offset:4px}
+.pt-icon{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pt-icon .icon-accent{stroke:var(--hp-orange)}
+
+/* El seguro: la hoja con lo que tiene que cubrir y su sello. */
+body.hp-page .pt-insurance{background:var(--pt-waves),var(--hp-sea);color:var(--hp-paper)}
+.pt-cover{position:relative;padding:22px 20px 18px;border-radius:4px;background:#fffdf5;color:var(--hp-ink);box-shadow:0 22px 40px -24px rgba(0,0,0,.75)}
+body.hp-page .pt-cover h3{margin:0 88px 8px 0;font-family:var(--hp-display);font-weight:400;font-size:28px;line-height:1;text-transform:uppercase;letter-spacing:0}
+.pt-cover ul{margin:0;padding:0;list-style:none}
+.pt-cover li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:center;padding:11px 0;font-size:17px;font-weight:600;line-height:1.3}
+.pt-cover li+li{border-top:2px dashed var(--hp-rule)}
+.pt-cover li:last-child{padding-bottom:0}
+.pt-cover small{display:block;font-size:14px;font-weight:500;color:var(--hp-muted)}
+.pt-stamp{position:absolute;top:-20px;right:-6px;display:grid;place-items:center;width:104px;height:104px;border:4px double var(--hp-orange);border-radius:50%;background:#fffdf5;color:var(--orange-text,var(--hp-orange));font-family:var(--hp-display);font-size:18px;line-height:1;text-transform:uppercase;transform:rotate(13deg)}
+
+/* Internet: un móvil que asoma por el borde, con dos avisos que dicen dónde hay datos. */
+body.hp-page .pt-internet{padding-bottom:56px}
+.pt-phone{position:relative;display:grid;justify-items:center;height:330px;overflow:hidden;border-bottom:3px solid var(--hp-ink)}
+.pt-phone-body{position:relative;width:236px;height:440px;overflow:hidden;border:9px solid var(--hp-ink);border-radius:32px;background:var(--hp-ink);color:#fff}
+.hp-page .pt-phone-body img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:60% 50%;border-radius:22px;filter:brightness(.72)}
+.pt-phone-time{position:absolute;top:34px;left:0;right:0;font-family:var(--hp-display);font-size:64px;line-height:1;text-align:center}
+.pt-phone-bars{position:absolute;top:14px;right:18px;width:20px;height:13px;background:linear-gradient(90deg,#fff 0 4px,transparent 0 5.3px,rgba(255,255,255,.4) 0 9.3px,transparent 0 10.6px,rgba(255,255,255,.4) 0 14.6px,transparent 0 16px,rgba(255,255,255,.4) 0);clip-path:polygon(0 70%,25% 70%,25% 46%,52% 46%,52% 23%,78% 23%,78% 0,100% 0,100% 100%,0 100%)}
+.pt-phone ul{position:absolute;top:132px;left:50%;display:grid;gap:10px;width:min(320px,100%);margin:0;padding:0;list-style:none;transform:translateX(-50%)}
+.pt-phone li{padding:13px 16px 13px 18px;border-left:6px solid var(--hp-sea);border-radius:4px;background:#fffdf5;color:var(--hp-ink);box-shadow:0 12px 22px -12px rgba(27,27,27,.7);line-height:1.3}
+.pt-phone li:last-child{border-left-color:var(--hp-orange)}
+.pt-phone li strong{display:block;font-size:16.5px;font-weight:700}
+.pt-phone li span{font-size:15px;color:var(--hp-muted)}
+
+/* Neopreno: la foto a sangre, como los capítulos de Niveles. */
+body.hp-page .pt-wetsuit{padding-top:0;background:var(--hp-ink);color:var(--hp-paper);isolation:isolate}
+.pt-wetsuit-photo{position:relative;z-index:-1;margin:0;height:300px;overflow:hidden}
+.hp-page .pt-wetsuit-photo img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:60% 50%}
+.pt-wetsuit-photo::after{content:"";position:absolute;inset:40% 0 -1px;background:linear-gradient(180deg,rgba(27,27,27,0),var(--hp-ink))}
+.pt-wetsuit figcaption,.pt-skate figcaption{position:absolute;top:12px;right:12px;z-index:1;padding:4px 8px;border-radius:2px;background:rgba(27,27,27,.6);color:rgba(255,250,231,.92);font-size:12.5px;font-weight:600;line-height:1.2}
+.pt-wetsuit .pt-block-in{margin-top:-52px}
+
+/* Surfskate: el grupo, con la foto hasta el borde de la pantalla. */
+body.hp-page .pt-skate{background:var(--hp-paper-2)}
+body.hp-page .pt-skate-photo{position:relative;margin:0 calc(var(--hp-gr)*-1) 0 calc(var(--hp-gl)*-1)}
+.hp-page .pt-skate-photo img{display:block;width:100%;height:auto;max-width:none;aspect-ratio:3/2;object-fit:cover}
+
+/* EL DESCUENTO: un billete con su corte, del color contrario al de la banda. */
+.pt-deal{--ticket:var(--hp-ink);--on:var(--hp-paper);--cut:80px;position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center;margin-top:30px;padding:0 16px;color:var(--on);filter:drop-shadow(0 14px 16px rgba(0,0,0,.28))}
+:is(.pt-insurance,.pt-wetsuit) .pt-deal{--ticket:#fffdf5;--on:var(--hp-ink)}
+.pt-deal::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:4px;background:var(--ticket);
+  -webkit-mask:radial-gradient(circle at 0 calc(100% - var(--cut)),transparent 9px,#000 9.5px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% calc(100% - var(--cut)),transparent 9px,#000 9.5px) 100% 0/51% 100% no-repeat;
+  mask:radial-gradient(circle at 0 calc(100% - var(--cut)),transparent 9px,#000 9.5px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% calc(100% - var(--cut)),transparent 9px,#000 9.5px) 100% 0/51% 100% no-repeat}
+.pt-deal .pt-sticker{align-self:start;margin:-14px 0 0 -4px}
+.pt-deal .pt-sticker-logo{width:min(calc(var(--w)*1.2),116px)}
+/* En móvil, la pegatina junto al descuento y debajo, a todo el ancho, cómo se consigue: el código no se parte. */
+.pt-deal-copy{display:contents}
+body.hp-page.prep-page .pt-deal p{margin:0;font-size:16px;line-height:1.45;color:inherit}
+body.hp-page.prep-page .pt-deal-what{display:grid;gap:2px;padding-top:16px;font-weight:600;line-height:1.3}
+body.hp-page.prep-page .pt-deal-how{grid-column:1/-1;padding:12px 0 16px}
+.pt-deal-what strong{font-family:var(--hp-display);font-weight:400;font-size:46px;line-height:.95;word-spacing:-.14em;color:var(--hp-orange)}
+.pt-deal code{display:inline-block;margin-top:2px;padding:2px 8px;border:2px dashed currentColor;border-radius:2px;font-family:var(--hp-body);font-size:15px;font-weight:700;letter-spacing:.02em;white-space:nowrap;user-select:all}
+body.hp-page .pt-deal .hp-btn{grid-column:1/-1;width:100%;margin:16px 0;white-space:normal;text-align:center}
+.pt-deal .hp-btn::before{content:"";position:absolute;left:16px;right:16px;bottom:var(--cut);border-top:2px dashed currentColor;opacity:.3;color:var(--on)}
+
+.pt-disclosure{padding-block:24px;background:var(--hp-paper)}
+body.hp-page.prep-page .pt-disclosure p{margin:0 auto;max-width:64ch;font-size:15px;line-height:1.5;text-align:center;color:var(--hp-ink)}
+
+body.hp-page .pt-close{padding-block:48px;text-align:center}
+body.hp-page .pt-close .hp-h2{font-size:clamp(40px,10vw,56px);line-height:1.04}
+body.hp-page .pt-close p{margin:14px auto 0}
+body.hp-page .pt-close .hp-ctas{justify-content:center;margin-top:22px}
+body.hp-page .pt-close .hp-btn{white-space:normal;text-align:center}
+
+@media (min-width:600px){
+  body.hp-page .pt-skate-photo{margin-inline:0}
+  .hp-page .pt-skate-photo img{border-radius:4px}
+  .pt-hero-in{padding-top:205px}
+}
+@media (min-width:1000px){
+  /* A la izquierda el título, en medio la caravana y a la derecha la tabla. La foto manda por ancho, y las patas
+     de los camellos quedan a 330 px; la tabla empieza en el 72 % para no tapar al surfista. */
+  .lp-hero.pt-hero{height:620px;text-align:left}
+  .pt-hero .lp-hero-photo{height:auto;bottom:2px}
+  .hp-page .pt-hero .lp-hero-photo img{height:auto;aspect-ratio:3/2;margin-top:calc(330px - 34.7vw)}
+  .pt-hero::before{height:auto;bottom:2px;background:linear-gradient(180deg,rgba(27,27,27,.6) 0%,rgba(27,27,27,.06) 28%,rgba(27,27,27,.1) 50%,rgba(27,27,27,.75) 100%)}
+  .pt-hero .lp-hero-cap{top:auto;bottom:44px;right:auto;left:max(12px,var(--hp-gl))}
+  .pt-hero-in{display:block;justify-items:normal;padding-top:318px}
+  .pt-hero-copy{max-width:540px}
+  body.hp-page .pt-hero .lp-hero-sub{margin-inline:0}
+  body.hp-page.prep-page .lp-hero h1{max-width:none;margin-inline:0;text-wrap:balance}
+  .pt-board{position:absolute;left:min(72vw,100vw - 352px);bottom:0;width:312px;margin:0;padding-bottom:64px;transform:rotate(3deg)}
+  body.hp-page .pt-block{padding-block:84px}
+  .pt-block-in{grid-template:"lado titulo" auto "lado texto" 1fr/minmax(0,1fr) minmax(0,1.3fr);gap:18px 64px}
+  .pt-block-in>:is(.pt-cover,.pt-phone,.pt-skate-photo){grid-area:lado;align-self:center}
+  .pt-block-in>.pt-copy{grid-area:texto}
+  body.hp-page .pt-block h2{grid-area:titulo;text-align:left}
+  .pt-cover{padding:30px 30px 24px;transform:rotate(-1.2deg)}
+  .pt-stamp{top:-26px;right:-22px;width:116px;height:116px;font-size:20px}
+  body.hp-page .pt-internet{padding-bottom:0}
+  .pt-internet .pt-copy{padding-bottom:84px}
+  .pt-phone{align-self:end!important;height:430px;border:0}
+  .pt-phone-body{width:270px;height:520px}
+  .pt-phone-time{font-size:76px;top:40px}
+  .pt-phone ul{top:170px;width:350px}
+  body.hp-page .pt-wetsuit{display:grid;align-items:center;min-height:600px;padding-block:72px}
+  .pt-wetsuit-photo{position:absolute;inset:0;height:auto}
+  .hp-page .pt-wetsuit-photo img{object-position:50% 62%}
+  .pt-wetsuit-photo::after{inset:0;background:linear-gradient(90deg,rgba(27,27,27,.94) 0%,rgba(27,27,27,.86) 34%,rgba(27,27,27,0) 66%)}
+  .pt-wetsuit figcaption{top:auto;bottom:16px;right:max(12px,var(--hp-gr))}
+  .pt-wetsuit .pt-block-in{display:block;width:100%;margin-inline:auto;margin-top:0}
+  .pt-wetsuit .pt-block-in>*{max-width:580px}
+  body.hp-page.prep-page .pt-wetsuit .pt-copy>p{max-width:520px}
+  .pt-wetsuit .pt-copy{margin-top:18px}
+  /* Billete apaisado: pegatina, descuento y, tras el corte, el botón. */
+  .pt-deal{--cut:212px;grid-template-columns:auto minmax(0,1fr) 180px;gap:0 20px;max-width:640px;padding:0 16px 0 20px}
+  .pt-deal::before{-webkit-mask:radial-gradient(circle at calc(100% - var(--cut)) 0,transparent 9px,#000 9.5px) 0 0/100% 51% no-repeat,radial-gradient(circle at calc(100% - var(--cut)) 100%,transparent 9px,#000 9.5px) 0 100%/100% 51% no-repeat;
+    mask:radial-gradient(circle at calc(100% - var(--cut)) 0,transparent 9px,#000 9.5px) 0 0/100% 51% no-repeat,radial-gradient(circle at calc(100% - var(--cut)) 100%,transparent 9px,#000 9.5px) 0 100%/100% 51% no-repeat}
+  .pt-deal-copy{display:block;padding:18px 0}
+  body.hp-page.prep-page .pt-deal-what{padding:0}
+  body.hp-page.prep-page .pt-deal-how{padding:4px 0 0}
+  body.hp-page .pt-deal .hp-btn{grid-column:3;margin:0;padding-inline:12px}
+  .pt-deal .hp-btn::before{left:auto;right:var(--cut);top:14px;bottom:14px;border-top:0;border-left:2px dashed currentColor}
+  .pt-skate .pt-block-in{grid-template:"titulo lado" auto "texto lado" 1fr/minmax(0,1.15fr) minmax(0,1fr)}
+  body.hp-page .pt-skate-photo{margin-right:calc(min(0px,(1240px - 100vw)/2) - var(--hp-gr))}
+  .hp-page .pt-skate-photo img{aspect-ratio:auto;height:440px;border-radius:4px 0 0 4px;object-position:46% 50%}
+}

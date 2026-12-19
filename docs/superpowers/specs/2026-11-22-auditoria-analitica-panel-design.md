@@ -231,6 +231,8 @@ Aplicado en la propiedad de LST con la sesión de Antonio y comprobado recargand
   2. *Anuncios*: gasto, conversaciones iniciadas y tabla por campaña y destino con importe, impresiones, clics y conversaciones. Lee la hoja `meta`.
   3. *Búsquedas en Google*: clics, apariciones, CTR, posición media y consultas; con datos reales de la web anterior.
   4. *Salud de la medición* (interna, no va en el envío al cliente): visitas por tipo de tráfico (público, equipo, pruebas), errores al enviar la inscripción por motivo, botones pulsados por lugar (vigilar el valor `unclassified`) y visitas por canal, para compararlas con los clics de Search Console. Sin datos hasta el lanzamiento.
+  5. *Marcas colaboradoras* (19/12/2026, colocada antes de «Salud de la medición»): personas en «Prepara tu viaje», clics en marcas, WhatsApp desde esa página y tabla marca por lugar. Usa la décima dimensión, «LST marca» (`partner`). Filtros propios: «Solo Prepara tu viaje» (ruta que empieza por `/prepara-tu-viaje`, porque el `page_view` llega sin `page_type`) y «Solo clics en marcas» (`partner_click`). «Dónde se pulsa» es un campo calculado que traduce `page_type`. Sin datos hasta que se publique la web.
+
   Se eliminó la página «Campañas» heredada (duplicaba la primera con campos de Travelhood).
 - **Fuente de GA4 refrescada:** se quitaron los campos de Travelhood (TH Destino, TH Fecha de salida…) y quedan los nueve de LST, más las métricas de eventos clave `keyEvents.generate_lead` y `keyEvents.whatsapp_click`.
 - **Pendiente en el informe:** comprobar con datos reales que la tabla viaje por acción, el origen del tráfico y los filtros rinden. Las credenciales de las fuentes son «de lector»: quien abra el informe necesita acceso propio a GA4 y Search Console.

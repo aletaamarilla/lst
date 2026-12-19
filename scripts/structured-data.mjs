@@ -22,9 +22,11 @@ const PAGE_IMAGES = {
   '/': '/assets/og-home.jpg',
   '/grupos-y-empresas/': '/assets/og-grupos-y-empresas.jpg',
   '/organiza-tu-viaje/': '/assets/og-organiza-tu-viaje.jpg',
+  '/prepara-tu-viaje/': '/assets/og-prepara-tu-viaje.jpg',
 };
 const sections = {
   '/viajes/': 'Viajes', '/niveles/': 'Niveles', '/conocenos/': 'Conócenos', '/preguntas-frecuentes/': 'Preguntas frecuentes',
+  '/prepara-tu-viaje/': 'Prepara tu viaje',
   '/organiza-tu-viaje/': 'Organiza tu propio viaje', '/grupos-y-empresas/': 'Grupos y empresas',
   '/aviso-legal/': 'Aviso legal', '/condiciones/': 'Condiciones', '/privacidad/': 'Privacidad', '/cookies/': 'Cookies',
 };

@@ -46,8 +46,8 @@ try {
   const pending = {...structuredClone(form), _id: 'qa-pending', name: 'Destino pendiente QA', slug: {current: 'qa-pending'}, state: 'upcoming', levels: [4], departures: []};
   const full = {...structuredClone(doc), _id: 'qa-full', name: 'Destino completo QA', slug: {current: 'qa-full'}, levels: [3], availability: 'full'};
   const documents = [doc, form, pending, full];
-  await buildSite({today:'2026-11-01', out: path.join(temp, 'empty'), read: async () => []});
-  await buildSite({today:'2026-11-01', out: path.join(temp, 'sample'), read: async () => documents});
+  await buildSite({readPartners: async () => [], today:'2026-11-01', out: path.join(temp, 'empty'), read: async () => []});
+  await buildSite({readPartners: async () => [], today:'2026-11-01', out: path.join(temp, 'sample'), read: async () => documents});
   for (const width of [320, 390, 1440]) {
     const page = await browser.newPage({viewport: {width, height: 900}, reducedMotion: 'reduce'});
     page.on('pageerror', error => errors.push(error.message));

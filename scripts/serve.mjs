@@ -21,8 +21,8 @@ export async function readLocalPreview(file='artifacts/local-trip-preview.json')
   return adaptTrips(data.documents);
 }
 
-export function renderPreviewPage(relative, current, trips) {
-  if(relative==='catalog-snapshot.json')return JSON.stringify({source:'sanity-local-preview',trips},null,2)+'\n';
+export function renderPreviewPage(relative, current, trips, partners={}) {
+  if(relative==='catalog-snapshot.json')return JSON.stringify({source:'sanity-local-preview',trips,partners},null,2)+'\n';
   if(relative==='index.html')return renderHomeTrips(current,trips);
   if(relative==='viajes/index.html')return renderCatalog(current,trips);
   if(relative==='niveles/index.html')return renderLevelTrips(current,trips);
@@ -33,7 +33,7 @@ export function renderPreviewPage(relative, current, trips) {
   }
   const slug=/^viajes\/([^/]+)\/index\.html$/.exec(relative)?.[1];
   const trip=slug&&trips.find(t=>t.slug===slug||t.aliases?.includes(slug));
-  return trip?renderTrip(trip,trips):current;
+  return trip?renderTrip(trip,trips,partners):current;
 }
 
 export function createSiteServer({root=path.resolve('dist'),previewTrips=null}={}) {
@@ -51,7 +51,9 @@ export function createSiteServer({root=path.resolve('dist'),previewTrips=null}={
       // Render against current templates on each request, without modifying release output.
       if(previewTrips&&(extension==='.html'||path.basename(file)==='catalog-snapshot.json')) {
         const relative=path.relative(root,file).split(path.sep).join('/');
-        content=renderPreviewPage(relative,content.toString('utf8'),previewTrips);
+        // The local copy holds trips only: the brands are the ones already in dist.
+        const {partners}=JSON.parse(await readFile(path.join(root,'catalog-snapshot.json'),'utf8').catch(()=>'{}'));
+        content=renderPreviewPage(relative,content.toString('utf8'),previewTrips,partners);
       }
       res.writeHead(200,{'Content-Type':types[extension]||'application/octet-stream','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','X-LST-Data-Source':previewTrips?'sanity-local-preview':'dist'});
       res.end(content);

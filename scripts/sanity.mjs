@@ -35,6 +35,14 @@ export function readPublishedTrips({env = process.env, ...options} = {}) {
   }`, {...options, token: env.SANITY_READ_TOKEN, perspective: 'published'});
 }
 
+// The brands LST works with. Same token and perspective as the trips: drafts never reach the site.
+export function readPublishedPartners({env = process.env, ...options} = {}) {
+  return querySanity(`*[_type == "partner" && !(_id in path("drafts.**")) && !(_id in path("versions.**"))] {
+    _updatedAt, name, slug, visible, topic, discount, url, linkDiscount, code, text,
+    "logo": select(defined(logo.asset) => {"url": logo.asset->url, "width": logo.asset->metadata.dimensions.width, "height": logo.asset->metadata.dimensions.height})
+  }`, {...options, token: env.SANITY_READ_TOKEN, perspective: 'published'});
+}
+
 export function readImportInventory({env = process.env, ...options} = {}) {
   // Raw is restricted to the importer: drafts/releases must participate in collision detection.
   return querySanity('*[]{_id, _type, slug}',

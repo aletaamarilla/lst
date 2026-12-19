@@ -198,7 +198,7 @@ test('one read supplies home, catalogue, levels and details; stale demo content 
   const out = path.join(dir, 'site');
   try {
     let calls = 0;
-    await buildSite({today:'2026-11-01',out, read: async () => {calls++; return [published(0)];}});
+    await buildSite({readPartners: async () => [], today:'2026-11-01',out, read: async () => {calls++; return [published(0)];}});
     assert.equal(calls, 1);
     for (const file of ['index.html', 'viajes/index.html', 'niveles/index.html', `viajes/${published(0).slug.current}/index.html`]) {
       const html = await readFile(path.join(out, file), 'utf8');
@@ -207,7 +207,7 @@ test('one read supplies home, catalogue, levels and details; stale demo content 
     }
     for (const slug of legacySlugs) assert.match(await readFile(path.join(out, 'viajes', slug, 'index.html'), 'utf8'), /no está publicado/);
     // A later unpublish must remove both the card and the previous detail contents.
-    await buildSite({today:'2026-11-01',out, template: out, read: async () => []});
+    await buildSite({readPartners: async () => [], today:'2026-11-01',out, template: out, read: async () => []});
     assert.match(await readFile(path.join(out, 'viajes', published(0).slug.current, 'index.html'), 'utf8'), /no está publicado/);
     for (const file of ['index.html', 'viajes/index.html', 'niveles/index.html']) {
       const html = await readFile(path.join(out, file), 'utf8');
@@ -222,7 +222,7 @@ test('the dossier check receives the adapted trips, and a failing check preserve
   try {
     await writeFile(path.join(dir, 'sentinel'), 'last-valid');
     let received;
-    await assert.rejects(buildSite({today:'2026-11-01', out: dir, read: async () => [published(0)], verifyDossiers: async trips => {received = trips; throw Error('PDF no encontrado');}}), /PDF no encontrado/);
+    await assert.rejects(buildSite({readPartners: async () => [], today:'2026-11-01', out: dir, read: async () => [published(0)], verifyDossiers: async trips => {received = trips; throw Error('PDF no encontrado');}}), /PDF no encontrado/);
     assert.equal(received.length, 1);
     // adaptTrips groups date-specific documents (hossegor-2026-11-20) under one trip (hossegor).
     assert.match(received[0].slug, /^hossegor/);
@@ -235,10 +235,10 @@ test('reading/validation/render errors preserve the last output', async () => {
   try {
     await writeFile(path.join(dir, 'sentinel'), 'last-valid');
     for (const read of [async () => {throw Error('read failed');}, async () => [{...published(0), levels: []}]]) {
-      await assert.rejects(buildSite({today:'2026-11-01', out: dir, read}));
+      await assert.rejects(buildSite({readPartners: async () => [], today:'2026-11-01', out: dir, read}));
       assert.equal(await readFile(path.join(dir, 'sentinel'), 'utf8'), 'last-valid');
     }
-    await assert.rejects(buildSite({today:'2026-11-01', out: dir, template: '/does-not-exist', read: async () => []}));
+    await assert.rejects(buildSite({readPartners: async () => [], today:'2026-11-01', out: dir, template: '/does-not-exist', read: async () => []}));
     assert.equal(await readFile(path.join(dir, 'sentinel'), 'utf8'), 'last-valid');
   } finally { await rm(dir, {recursive: true, force: true}); }
 });

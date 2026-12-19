@@ -170,14 +170,16 @@
   ];
   const locate = element => PLACES.find(([selector]) => element.matches(selector))?.[1] ?? 'unclassified';
 
-  // Community links are known by their host; they are not commercial contact.
-  const SOCIAL = new Map([['instagram.com', 'instagram'], ['www.instagram.com', 'instagram'], ['chat.whatsapp.com', 'whatsapp_group']]);
-  const social = link => SOCIAL.get(/^https?:\/\/([^/?#:]+)/i.exec(link?.getAttribute('href') ?? '')?.[1].toLowerCase());
+  // Community links are known by their host and the brands LST works with by their own mark; they are not commercial contact.
+  const hostOf = link => bare(/^https?:\/\/([^/?#:]+)/i.exec(link?.getAttribute('href') ?? '')?.[1].toLowerCase());
+  const SOCIAL = new Map([['instagram.com', 'instagram'], ['chat.whatsapp.com', 'whatsapp_group']]);
 
   document.addEventListener('click', event => {
     if (!granted || !(event.target instanceof Element)) return;
-    const link_type = social(event.target.closest('a'));
-    if (link_type) send('social_click', {link_type});
+    const opened = hostOf(event.target.closest('a'));
+    if (SOCIAL.has(opened)) send('social_click', {link_type: SOCIAL.get(opened)});
+    const partner = event.target.closest('a[data-partner]')?.getAttribute('data-partner');
+    if (partner) send('partner_click', {partner});
     const element = event.target.closest('a[data-whatsapp], a[data-registration], [data-open-dates], a.dossier-link');
     if (!element) return;
     const cta_location = locate(element);
