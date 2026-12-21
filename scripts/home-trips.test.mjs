@@ -82,7 +82,7 @@ test('each ticket has one action, Ver viaje, to the trip page; registration live
     assert.doesNotMatch(html, /Solicitar plaza|inscripciones|Programa/);
   }
   assert.match(renderHomeTicket(trip('pending', {state: 'upcoming', departures: []})), />Ver destino</);
-  assert.match(renderHomeTicket(hossegor({availability: 'last_places'})), /hp-tag-hot">Últimas plazas/);
+  assert.match(renderHomeTicket(hossegor({availability: 'last_places'})), /hp-tag-hot hp-tag-last">Últimas plazas/);
 });
 
 test('the next departure, hero words and mobile bar come from requestable departures only; no stats band', () => {

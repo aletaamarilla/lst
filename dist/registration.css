@@ -3,7 +3,7 @@
    controles rectos (2 px), etiquetas en Work Sans y botones en Aura. Sin píldoras ni Space Mono. */
 body.rg{
  --field:#fffdf5;--rule:rgba(27,27,27,.16);--rule-strong:rgba(27,27,27,.34);--rule-dark:rgba(255,250,231,.2);
- --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 28' preserveAspectRatio='none'%3E%3Cpath d='M0 28V14C30 2 60 2 90 12s60 14 90 4 45-14 60-2v14Z'/%3E%3C/svg%3E");
+ --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 32' preserveAspectRatio='none'%3E%3Cpath d='M0 32V18C30 6 60 6 90 16s60 14 90 4 45-14 60-2v14Z'/%3E%3C/svg%3E");
  --gutter:max(20px,calc((100% - 1200px)/2));
  padding-bottom:0;overflow-x:clip
 }
@@ -17,7 +17,7 @@ body.rg [hidden],body.rg .input--hidden{display:none!important}
 .rg-hero{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:var(--paper);padding:calc(var(--home-header-height,88px) + 24px) var(--gutter) 72px}
 body.rg .rg-hero-photo{position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 40%}
 .rg-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(27,27,27,.6) 0%,rgba(27,27,27,.3) 35%,rgba(27,27,27,.7) 75%,var(--ink) 100%)}
-.rg-hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:var(--paper);-webkit-mask:var(--wave) 0 0/240px 28px repeat-x;mask:var(--wave) 0 0/240px 28px repeat-x}
+.rg-hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:var(--paper);-webkit-mask:var(--wave) 0 100%/240px 32px repeat-x;mask:var(--wave) 0 100%/240px 32px repeat-x}
 .rg-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;font:700 13px/1.5 var(--body);color:rgba(255,250,231,.92)}
 body.rg .rg-crumbs a{display:inline-flex;align-items:center;min-height:28px;text-underline-offset:4px}
 body.rg .rg-crumbs a:hover{text-decoration:underline}
@@ -175,7 +175,7 @@ body.rg .registration-unavailable p{margin:0 0 22px;color:rgba(255,250,231,.85)}
 
 /* ---------- AYUDA: banda mar con borde de ola ---------- */
 .registration-support{position:relative;padding:48px var(--gutter) 56px;background:var(--sea);color:var(--paper)}
-.registration-support::before{content:"";position:absolute;left:0;right:0;top:-27px;height:28px;background:var(--sea);-webkit-mask:var(--wave) 0 0/240px 28px repeat-x;mask:var(--wave) 0 0/240px 28px repeat-x}
+.registration-support::before{content:"";position:absolute;left:0;right:0;top:-27px;height:28px;background:var(--sea);-webkit-mask:var(--wave) 0 100%/240px 32px repeat-x;mask:var(--wave) 0 100%/240px 32px repeat-x}
 .rg-support-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}
 body.rg .registration-support h2{margin:0;font:400 clamp(34px,6vw,48px)/.92 var(--display);text-transform:uppercase;text-wrap:balance}
 body.rg .registration-support p{margin:10px 0 0;max-width:44ch;font-size:17px;color:rgba(255,250,231,.88)}

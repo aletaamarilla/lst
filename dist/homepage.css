@@ -30,11 +30,13 @@ body.hp-page .hp-btn-line:hover{box-shadow:inset 0 0 0 2px currentColor,inset 0 
 .hp-ctas{display:grid;gap:10px;margin-top:24px}
 .hp-page :focus-visible{outline:3px solid var(--hp-orange);outline-offset:3px}
 /* HERO */
-.hp-hero{position:relative;background:var(--hp-ink);color:var(--hp-paper);isolation:isolate;padding-bottom:20px}
+.hp-hero{position:relative;background:var(--hp-ink);color:var(--hp-paper);isolation:isolate;padding-bottom:48px}
 .hp-hero-bg{position:absolute;inset:0 0 auto;height:min(118vw,540px);z-index:-1}
 .hp-page .hp-hero-bg picture{display:contents}
 .hp-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
-.hp-hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,27,27,.45) 0%,rgba(27,27,27,0) 22%,rgba(27,27,27,0) 45%,rgba(27,27,27,.7) 75%,var(--hp-ink) 100%)}
+/* Sin esto, «body.home-modern img{height:auto}» deja la foto más baja que su caja y se ve el corte sobre la tinta. */
+.hp-page .hp-hero-bg img{height:100%}
+.hp-hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,27,27,.45) 0%,rgba(27,27,27,0) 22%,rgba(27,27,27,0) 42%,rgba(27,27,27,.25) 56%,rgba(27,27,27,.55) 70%,rgba(27,27,27,.82) 85%,var(--hp-ink) 100%)}
 .hp-hero-in{padding-top:min(94vw,420px)}
 .hp-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0;font-family:var(--hp-mono);font-size:13px;letter-spacing:0;text-transform:none;background:rgba(255,250,231,.12);backdrop-filter:blur(6px);padding:6px 10px;border-radius:2px;font-weight:600}
 .hp-eyebrow::before{content:"";width:7px;height:7px;background:var(--hp-orange)}
@@ -56,14 +58,15 @@ body.hp-page .hp-btn-line:hover{box-shadow:inset 0 0 0 2px currentColor,inset 0 
 .hp-page .hp-next,.hp-page .hp-next strong,.hp-page .hp-next-row{color:var(--hp-ink)}
 .hp-page .hp-next img{width:64px;height:64px;object-fit:cover;border-radius:2px}
 .hp-next-body{display:block;min-width:0}
-.hp-next-k{display:block;font-family:var(--hp-mono);font-size:13px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--orange-text)}.hp-next-price{white-space:nowrap}
+.hp-next-k{display:block;font-family:var(--hp-mono);font-size:13px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--orange-text)}
+.hp-next-k .lst-last{margin-left:8px;color:var(--hp-ink);white-space:nowrap}.hp-next-price{white-space:nowrap}
 .hp-next strong{display:block;font-family:var(--hp-display);font-weight:400;font-size:24px;line-height:.95;text-transform:uppercase}
 .hp-next-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:14px}
 .hp-next-go{font-family:var(--hp-display);font-weight:400;font-size:16px;line-height:1;text-transform:uppercase;letter-spacing:.02em;background:var(--hp-ink);color:var(--hp-paper);padding:8px 10px 6px;border-radius:2px;white-space:nowrap}
-/* El hero acaba en una ola de tinta sobre el papel de las salidas. */
-.hp-wave{position:absolute;left:0;right:0;top:-1px;width:100%;height:28px;fill:var(--hp-ink)}
+/* El hero acaba en una ola de papel que sube sobre su borde: la foto llega hasta la ola, sin franja negra. */
+.hp-wave{position:absolute;z-index:1;left:0;right:0;top:-27px;width:100%;height:28px;fill:var(--hp-paper)}
 /* SALIDAS */
-.hp-trips{position:relative;padding-block:56px;--hp-cut:var(--hp-paper)}
+.hp-trips{position:relative;padding-block:40px 56px;--hp-cut:var(--hp-paper)}
 .hp-trips-head{margin-bottom:16px}
 /* Filtro por nivel: cuatro botones rectos con la ola de cada nivel dibujada (más alta cuanto más nivel)
    y lo que significa en palabras de surfista. El elegido va en naranja. Dos por dos en móvil, sin scroll lateral. */
@@ -282,8 +285,8 @@ body.hp-page .hp-bar .hp-btn{padding:12px 18px;min-height:46px}
   .hp-hero-home .hp-hero-copy{max-width:520px}
   .hp-hero-home h1{font-size:clamp(60px,6vw,84px)}
   .hp-hero-home .hp-next{max-width:400px}
-  .hp-hero-home .hp-hero-cap{position:absolute;right:20px;bottom:16px;z-index:1;max-width:none;margin:0;padding:5px 10px;border-radius:2px;background:rgba(27,27,27,.62);color:rgba(255,250,231,.9)}
-  .hp-trips{padding-block:64px}
+  .hp-hero-home .hp-hero-cap{position:absolute;right:20px;bottom:44px;z-index:1;max-width:none;margin:0;padding:5px 10px;border-radius:2px;background:rgba(27,27,27,.62);color:rgba(255,250,231,.9)}
+  .hp-trips{padding-block:48px 64px}
   .hp-rail{grid-template-columns:repeat(3,1fr)}
   .hp-how{padding-block:64px}
   .hp-how-in{display:grid;grid-template-columns:1fr 1.3fr;gap:56px;align-items:start}
@@ -469,22 +472,20 @@ body.hp-page .lp-hero-sub{max-width:34ch;margin:12px auto 0;font-size:17px;line-
   body.hp-page .lp-hero-sub{font-size:19px}
 }
 
-/* ASÍ SE RESERVA (nov 2026, 4ª pasada): en vez de tres números gigantes, el billete de tu plaza con un
-   sello por paso (elegida, solicitada, confirmada), en orden de arriba abajo y separados por cortes. */
+/* ASÍ SE RESERVA: el billete de tu plaza, con un paso por tramo separado por cortes. Dic 2026: el cliente
+   cambia los sellos (elegida, solicitada, confirmada) por los números 1, 2 y 3 para que se lean como pasos. */
 .hp-how .hp-steps{position:relative;margin:24px 0 18px;padding:0 18px;border-radius:4px;background:var(--hp-paper);color:var(--hp-ink);box-shadow:0 22px 40px -26px rgba(0,0,0,.7)}
-.hp-how .hp-steps li{position:relative;grid-template-columns:76px minmax(0,1fr);gap:16px;align-items:center;padding:18px 0;border-top:0;text-align:left}
+.hp-how .hp-steps li{position:relative;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:center;padding:18px 0;border-top:0;text-align:left}
 .hp-how .hp-steps li::before{content:none}
 .hp-how .hp-steps li+li{border-top:2px dashed rgba(27,27,27,.18)}
 .hp-how .hp-steps li+li::after{content:"";position:absolute;top:-10px;left:-27px;right:-27px;height:18px;pointer-events:none;
   background:radial-gradient(circle at 9px 9px,var(--hp-sea) 8.5px,transparent 9px) left/18px 18px no-repeat,radial-gradient(circle at 9px 9px,var(--hp-sea) 8.5px,transparent 9px) right/18px 18px no-repeat}
-.hp-stamp{display:grid;place-items:center;width:74px;height:74px;border:3px double var(--hp-orange);border-radius:50%;color:var(--hp-orange);
-  font-family:var(--hp-display);font-size:12.5px;line-height:1;text-transform:uppercase;letter-spacing:0;transform:rotate(-12deg)}
-.hp-how .hp-steps li:nth-child(2) .hp-stamp{transform:rotate(8deg)}
-.hp-how .hp-steps li:nth-child(3) .hp-stamp{transform:rotate(-4deg);background:var(--hp-orange);color:var(--hp-ink);border-color:var(--hp-ink)}
+.hp-stamp{display:grid;place-items:center;width:60px;height:60px;padding-top:.1em;box-sizing:border-box;border-radius:50%;background:var(--hp-orange);color:var(--hp-ink);
+  font-family:var(--hp-display);font-size:40px;line-height:1;letter-spacing:0}
 .hp-how .hp-steps h3{color:var(--hp-ink)}
 .hp-how .hp-steps p{color:var(--hp-muted);font-size:15px;line-height:1.45}
 @media (max-width:719px){
-  .hp-home .hp-how .hp-steps li{grid-template-columns:76px minmax(0,1fr);justify-items:stretch;gap:14px;text-align:left;padding:18px 0}
+  .hp-home .hp-how .hp-steps li{grid-template-columns:60px minmax(0,1fr);justify-items:stretch;gap:14px;text-align:left;padding:18px 0}
   .hp-home .hp-how .hp-steps p{max-width:none;margin-inline:0}
 }
 @media (min-width:720px){.hp-how .hp-steps{padding:0 26px}.hp-how .hp-steps li+li::after{left:-35px;right:-35px}}

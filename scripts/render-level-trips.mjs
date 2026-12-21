@@ -18,7 +18,7 @@ function tripRow(trip){
  const price=fare?`<span class="lv-trip-price">${from?'<small>desde</small>':''}${offer?earlyBirdWas(fare):''}<span${earlyBirdPriceAttrs(fare,formatPrice(fare.regularPrice))}>${escape(formatPrice(fare.price))}</span></span>`:`<span class="lv-trip-price lv-trip-price-tbc">${escape(tripPrice(trip))}</span>`;
  const offerText=offer?`<span class="lv-trip-offer eb-line"${earlyBirdOnly(fare)}>${escape(earlyBirdShortLine(fare))}</span>`:'';
  const availability=dated?availabilityLabel(trip):'';
- const tag=availability&&availability!=='Plazas disponibles'?`<span class="lv-trip-tag${availability==='Completo'?' is-full':''}">${escape(availability)}</span>`:'';
+ const tag=availability&&availability!=='Plazas disponibles'?`<span class="lv-trip-tag${availability==='Completo'?' is-full':availability==='Últimas plazas'?' is-last':''}">${escape(availability)}</span>`:'';
  const image=trip.cardImage||trip.hero;
  const levels=levelsFor(trip);
  return `<li class="lv-trip" data-trip-levels="${levels.join(' ')}" data-trip-name="${escape(trip.name)}"><a href="/viajes/${escape(trip.slug)}/">${image?`<img src="${escape(sizedPhoto(image,320))}" alt="" width="160" height="120" loading="lazy" decoding="async">`:'<span class="lv-trip-photo-empty" aria-hidden="true"></span>'}<span class="lv-trip-text"><span class="lv-trip-name">${escape(trip.name)}</span>${tag}<span class="lv-trip-when">${escape(when)}</span><span class="lv-trip-levels"><span class="lv-lvbar" aria-hidden="true">${[1,2,3,4].map(l=>`<i${levels.includes(l)?' class="on"':''}></i>`).join('')}</span>${escape(levelLabel(trip))}</span>${offerText}</span>${price}</a></li>`;

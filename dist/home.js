@@ -3,20 +3,23 @@
 // mobile bar timing and the photo-strip arrows.
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Hero: "¿Te vienes a surfear?" goes once through the published destinations
-// and stops back on "surfear?". The word box has a fixed height, so nothing moves.
+// Hero: "¿Te vienes a surfear?" keeps going through the published destinations
+// and back to "surfear?". Until December 2026 it went round once and stopped,
+// which read as broken. It rests while the hero is off screen or the tab is
+// hidden. The word box has a fixed height, so nothing moves.
 const rot = document.querySelector('.hp-rot[data-words]');
 if (rot && !reduceMotion) {
   let words = [];
   try { words = JSON.parse(rot.dataset.words); } catch { words = []; }
   const original = rot.textContent.trim();
-  const sequence = [original, ...words, original];
+  const sequence = [original, ...words];
   let index = 0;
-  const timer = sequence.length > 2 ? setInterval(() => {
-    if (document.hidden) return;
+  let inView = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(rot);
+  if (sequence.length > 1) setInterval(() => {
+    if (document.hidden || !inView) return;
     const current = rot.lastElementChild;
-    index += 1;
-    if (index >= sequence.length - 1) clearInterval(timer);
+    index = (index + 1) % sequence.length;
     const next = document.createElement('span');
     next.textContent = sequence[index];
     next.className = 'is-in';
@@ -24,7 +27,7 @@ if (rot && !reduceMotion) {
     next.getBoundingClientRect();
     setTimeout(() => { current.className = 'is-out'; next.className = ''; }, 20);
     setTimeout(() => current.remove(), 700);
-  }, 2400) : null;
+  }, 2400);
 }
 
 // Mobile: the fixed bar repeats the hero buttons, so it appears only once the

@@ -101,3 +101,14 @@ tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>setLevel(tab));tab.addEv
 const updateHeaderState = () => header.classList.toggle('is-scrolled', window.scrollY > 0);
 updateHeaderState();
 window.addEventListener('scroll', updateHeaderState, {passive: true});
+
+// Photos (Dec 2026, client request): dragging a photo out of the page or saving
+// it from the right-click or long-press menu takes one step more. A photo inside
+// a link keeps the link's own menu («open in a new tab»), so navigation is
+// untouched. Screenshots still work; this only stops the casual save.
+for (const type of ['dragstart', 'contextmenu']) {
+  document.addEventListener(type, event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('img, picture') && !target.closest('a[href]')) event.preventDefault();
+  });
+}

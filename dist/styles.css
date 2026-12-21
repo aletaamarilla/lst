@@ -61,3 +61,15 @@
 .eb-was{display:inline-block;padding-inline:.06em;text-decoration:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M2 13C22 3 40 17 60 9S90 3 98 7' fill='none' stroke='%23ea5934' stroke-width='2.75' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 50% 58%/100% .6em}
 .eb-line{margin:0}
 .eb-was .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* «Últimas plazas» (dic 2026): un punto rojo que late delante del aviso, en la portada, el catálogo, los niveles
+   y la ficha. Sale solo cuando el viaje o la salida tienen «Últimas plazas» en Sanity. Sin animación si se reduce. */
+@keyframes lst-pulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.7)}70%{box-shadow:0 0 0 7px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+.lst-last,.hp-tag-last,.ct-tag-last,.lv-trip-tag.is-last{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.lst-last::before,.hp-tag-last::before,.ct-tag-last::before,.lv-trip-tag.is-last::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:lst-pulse 1.6s ease-out infinite}
+.hp-tag.hp-tag-last,.ct-tag.ct-tag-last,.lv-trip-tag.is-last{background:#1b1b1b;color:#fffae7}
+@media (prefers-reduced-motion:reduce){.lst-last::before,.hp-tag-last::before,.ct-tag-last::before,.lv-trip-tag.is-last::before{animation:none}}
+
+/* Fotos: en iPhone el toque largo sobre una foto ya no ofrece «Guardar»; las fotos dentro de un enlace siguen
+   mostrando el menú del enlace. Lo demás (arrastrar, clic derecho) lo frena app.js. */
+img:not(a img){-webkit-touch-callout:none;-webkit-user-drag:none}

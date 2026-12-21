@@ -63,6 +63,18 @@
 .eb-was{display:inline-block;padding-inline:.06em;text-decoration:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M2 13C22 3 40 17 60 9S90 3 98 7' fill='none' stroke='%23ea5934' stroke-width='2.75' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 50% 58%/100% .6em}
 .eb-line{margin:0}
 .eb-was .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* «Últimas plazas» (dic 2026): un punto rojo que late delante del aviso, en la portada, el catálogo, los niveles
+   y la ficha. Sale solo cuando el viaje o la salida tienen «Últimas plazas» en Sanity. Sin animación si se reduce. */
+@keyframes lst-pulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.7)}70%{box-shadow:0 0 0 7px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+.lst-last,.hp-tag-last,.ct-tag-last,.lv-trip-tag.is-last{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.lst-last::before,.hp-tag-last::before,.ct-tag-last::before,.lv-trip-tag.is-last::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:lst-pulse 1.6s ease-out infinite}
+.hp-tag.hp-tag-last,.ct-tag.ct-tag-last,.lv-trip-tag.is-last{background:#1b1b1b;color:#fffae7}
+@media (prefers-reduced-motion:reduce){.lst-last::before,.hp-tag-last::before,.ct-tag-last::before,.lv-trip-tag.is-last::before{animation:none}}
+
+/* Fotos: en iPhone el toque largo sobre una foto ya no ofrece «Guardar»; las fotos dentro de un enlace siguen
+   mostrando el menú del enlace. Lo demás (arrastrar, clic derecho) lo frena app.js. */
+img:not(a img){-webkit-touch-callout:none;-webkit-user-drag:none}
 /* home.css */
 /* LST home: original identity, surf photography and a clear booking path. */
 body.home-modern{--lst-paper:var(--paper);--lst-ink:var(--ink);--lst-orange:var(--orange);--lst-card:var(--lst-paper);--lst-muted:rgba(27,27,27,.73);--lst-line:rgba(27,27,27,.22);--lst-on-photo:#FFFAE7;--lst-display:Aura,Impact,sans-serif;--home-header-height:88px;background:var(--lst-paper);color:var(--lst-ink);font:400 16px/1.65 'Work Sans',Arial,sans-serif;text-align:left;color-scheme:light}
@@ -1930,7 +1942,9 @@ body.tp.trip-designed{
  --tp-paper:var(--paper);--tp-paper-2:var(--paper-2);--tp-ink:var(--ink);--tp-orange:var(--orange);--tp-sea:#0F4C51;--tp-muted:#625E52;
  --tp-rule:rgba(27,27,27,.16);--tp-rule-dark:rgba(255,250,231,.2);
  --tp-display:Aura,Impact,'Arial Narrow',sans-serif;--tp-body:'Work Sans',Arial,sans-serif;--tp-mono:'Work Sans',Arial,sans-serif;
- --tp-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 28' preserveAspectRatio='none'%3E%3Cpath d='M0 28V14C40 4 80 4 120 14S200 24 240 14V28Z'/%3E%3C/svg%3E");
+ --tp-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 32' preserveAspectRatio='none'%3E%3Cpath d='M0 32V18C40 8 80 8 120 18S200 28 240 18V32Z'/%3E%3C/svg%3E");
+ /* La ola se repite en horizontal. Su patrón mide 32 px y la banda 28: las 4 filas vacías de arriba quedan fuera.
+    Con el patrón justo, el navegador mezcla la fila de arriba con la de abajo y dibuja una línea sobre la ola. */
  --muted:var(--tp-muted);--line:var(--tp-rule);
  --tp-overlap:84px; /* lo que el título se apoya sobre el borde inferior de la foto */
  background:var(--tp-paper);color:var(--tp-ink);font-family:var(--tp-body);
@@ -1953,7 +1967,7 @@ body.tp.trip-designed .trip-level,body.tp.trip-designed .trip-programme,body.tp.
 }
 body.tp.trip-designed .trip-level::before,body.tp.trip-designed .trip-programme::before,body.tp.trip-designed .trip-costs::before{
  content:"";position:absolute;left:-100vmax;right:-100vmax;top:-27px;height:28px;background:var(--band);
- -webkit-mask:var(--tp-wave) 0 0/240px 28px repeat-x;mask:var(--tp-wave) 0 0/240px 28px repeat-x;pointer-events:none
+ -webkit-mask:var(--tp-wave) 0 100%/240px 32px repeat-x;mask:var(--tp-wave) 0 100%/240px 32px repeat-x;pointer-events:none
 }
 /* ---------- PORTADA ---------- */
 body.tp.trip-designed .trip-opening-gallery{position:relative;background:var(--tp-ink)}
@@ -1963,14 +1977,15 @@ body.tp.trip-designed .cover-photo-backdrop{display:none}
 body.tp.trip-designed .cover-carousel-slide{background:var(--cover-ph,none) center/cover no-repeat var(--tp-ink)}
 body.tp.trip-designed .cover-carousel-slide .cover-image-button{background:transparent}
 body.tp.trip-designed .tp-practical-card{align-content:start}
+/* En el móvil el título baja de la foto a la tinta: el degradado acelera poco a poco para que no se vea dónde acaba la foto. */
 body.tp.trip-designed .trip-cover::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
- background:linear-gradient(180deg,rgba(27,27,27,.55) 0%,rgba(27,27,27,0) 24%,rgba(27,27,27,0) 42%,rgba(27,27,27,.78) 78%,var(--tp-ink) 100%)}
+ background:linear-gradient(180deg,rgba(27,27,27,.55) 0%,rgba(27,27,27,0) 24%,rgba(27,27,27,0) 40%,rgba(27,27,27,.3) 55%,rgba(27,27,27,.62) 70%,rgba(27,27,27,.86) 85%,var(--tp-ink) 100%)}
 /* El nombre del viaje y su frase, sobre el borde inferior de la foto. Los datos van abajo, con la entradilla. */
 /* Al menos tan alto como lo que sube sobre la foto: con un título pequeño, la foto tapaba las fechas. */
 body.tp.trip-designed .trip-essentials{display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:var(--tp-overlap);position:relative;z-index:4;width:auto;max-width:none;margin:calc(var(--tp-overlap) * -1) 0 0;padding:0 max(20px,calc((100% - 1180px)/2)) 30px;background:none;border:0;color:var(--tp-paper);
  border-image:linear-gradient(transparent 0 var(--tp-overlap),var(--tp-ink) var(--tp-overlap)) fill 0//0}
 body.tp.trip-designed .trip-essentials::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:var(--tp-paper);
- -webkit-mask:var(--tp-wave) 0 0/240px 28px repeat-x;mask:var(--tp-wave) 0 0/240px 28px repeat-x}
+ -webkit-mask:var(--tp-wave) 0 100%/240px 32px repeat-x;mask:var(--tp-wave) 0 100%/240px 32px repeat-x}
 body.tp.trip-designed .trip-crumbs{font:700 13px var(--tp-mono);letter-spacing:0;color:rgba(255,250,231,.92);margin:0 0 6px;gap:8px}
 body.tp.trip-designed .trip-crumbs a{color:inherit}
 body.tp.trip-designed .trip-crumbs [aria-current]{color:var(--tp-orange)}
@@ -1988,7 +2003,7 @@ body.tp.trip-designed .trip-heading-row .trip-meta-contact:hover{background:var(
 body.tp.trip-designed .trip-heading-row .trip-meta-contact svg{width:16px;height:16px}
 /* Los datos del viaje abren el contenido, como la cabecera de un billete: raya de tinta arriba,
    cuatro casillas separadas por filetes, icono naranja y texto. Debajo, la entradilla. */
-body.tp.trip-designed .trip-essential-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;padding:0;border-top:2px solid var(--tp-ink);border-bottom:1px solid var(--tp-rule);background:none;color:var(--tp-ink)}
+body.tp.trip-designed .trip-essential-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;padding:0;border-top:1px solid var(--tp-rule);border-bottom:1px solid var(--tp-rule);background:none;color:var(--tp-ink)}
 body.tp.trip-designed .trip-essential-facts>div{min-width:0;padding:14px 14px 14px 0}
 body.tp.trip-designed .trip-essential-facts>div:nth-child(even){padding-left:14px;border-left:1px solid var(--tp-rule)}
 body.tp.trip-designed .trip-essential-facts>div:nth-child(n+3){border-top:1px solid var(--tp-rule)}
@@ -2107,6 +2122,9 @@ body.tp.trip-designed .stay-carousel-track .trip-figure img{border-radius:20px}
 body.tp.trip-designed .stay-carousel-track figcaption{font:700 13px var(--tp-mono);color:var(--tp-muted);margin-top:10px}
 /* Qué incluye: banda tinta con tres columnas. */
 body.tp.trip-designed .trip-costs{--band:var(--tp-ink);color:var(--tp-paper);margin-top:40px;padding:44px 0 60px}
+/* Dos bandas seguidas (Niveles → Qué incluye → Plan de surf): la ola de la segunda se apoya en la primera.
+   Con el margen quedaba una tira de papel entre las dos que se leía como un divisor blanco. */
+body.tp.trip-designed :is(.trip-level,.trip-costs,.trip-programme)+:is(.trip-level,.trip-costs,.trip-programme){margin-top:0}
 body.tp.trip-designed .trip-costs h2{color:var(--tp-paper)}
 body.tp.trip-designed .inclusion-grid{display:grid;gap:28px}
 body.tp.trip-designed .inclusion-list{border:0;padding:0;background:none;color:inherit}
@@ -2166,7 +2184,7 @@ body.tp.trip-designed .reserve-conditions-link{font:700 13px var(--tp-mono);text
 /* Sigue mirando: billetes sobre tinta. */
 body.tp.trip-designed .related-section{background:var(--tp-ink);color:var(--tp-paper);padding-block:56px;border:0;position:relative}
 body.tp.trip-designed .related-section::before{content:"";position:absolute;left:0;right:0;top:-1px;height:28px;background:var(--tp-paper);transform:scaleY(-1);
- -webkit-mask:var(--tp-wave) 0 0/240px 28px repeat-x;mask:var(--tp-wave) 0 0/240px 28px repeat-x}
+ -webkit-mask:var(--tp-wave) 0 100%/240px 32px repeat-x;mask:var(--tp-wave) 0 100%/240px 32px repeat-x}
 body.tp.trip-designed .related-section h2{font-family:var(--tp-display);font-weight:400;text-transform:uppercase;font-size:clamp(32px,7vw,48px);line-height:.92;color:var(--tp-paper);margin:0 0 22px}
 body.tp.trip-designed .related-list{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 0 24px;padding-bottom:4px}
 body.tp.trip-designed .related-list::-webkit-scrollbar{display:none}
@@ -2197,6 +2215,11 @@ body.tp.trip-designed .booking-card-top{display:flex;justify-content:space-betwe
 body.tp.trip-designed .booking-trip-name{margin:0;font-family:var(--tp-display);text-transform:uppercase;font-size:20px;line-height:1}
 body.tp.trip-designed .booking-status{margin:0;padding:5px 10px;border-radius:999px;font:700 13px var(--tp-mono);letter-spacing:0;background:var(--tp-orange);color:var(--tp-ink);border:0}
 body.tp.trip-designed .booking-status[data-tone="quiet"]{background:rgba(255,250,231,.14);color:var(--tp-paper)}
+/* Últimas plazas: papel sobre la tarjeta negra y el punto rojo que late (styles.css). */
+body.tp.trip-designed .booking-status[data-tone="limited"]{display:inline-flex;align-items:center;gap:6px;background:var(--tp-paper);color:var(--tp-ink)}
+body.tp.trip-designed .booking-status[data-tone="limited"]::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:lst-pulse 1.6s ease-out infinite}
+body.tp.trip-designed .departure-option-status .lst-last{gap:5px}
+@media (prefers-reduced-motion:reduce){body.tp.trip-designed .booking-status[data-tone="limited"]::before{animation:none}}
 body.tp.trip-designed .booking-card-price{margin:0 24px;font-family:var(--tp-display);line-height:.86}
 body.tp.trip-designed .booking-card-price strong{font-family:var(--tp-display);font-weight:400;font-size:56px;letter-spacing:0;color:var(--tp-paper)}
 body.tp.trip-designed .booking-card-price del{display:block;font:700 13px var(--tp-mono);color:rgba(255,250,231,.55)}
@@ -2385,8 +2408,8 @@ body.tp.trip-designed .trip-programme .plan-item>p{margin:0;padding:0 16px 18px;
  body.tp.trip-designed .trip-programme .day-sequence .rhythm-icon{width:68px;height:68px}
  body.tp.trip-designed .trip-programme .day-sequence .rhythm-label{text-align:center}
  body.tp.trip-designed .trip-programme .day-sequence li:not(:last-child)::after{left:calc(50% + 46px);right:auto;top:25px;width:calc(100% - 76px);height:18px;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 18'%3E%3Cpath d='M0 9c7.5-8 15-8 22.5 0S37.5 17 45 9s11-7 15-5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 50%/60px 18px repeat-x;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 18'%3E%3Cpath d='M0 9c7.5-8 15-8 22.5 0S37.5 17 45 9s11-7 15-5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 50%/60px 18px repeat-x}
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 18'%3E%3Cpath d='M0 9Q10-1 20 9T40 9' fill='none' stroke='black' stroke-width='2.6'/%3E%3C/svg%3E") 0 50%/40px 18px round no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 18'%3E%3Cpath d='M0 9Q10-1 20 9T40 9' fill='none' stroke='black' stroke-width='2.6'/%3E%3C/svg%3E") 0 50%/40px 18px round no-repeat}
  body.tp.trip-designed .trip-programme .surf-plan-grid{grid-template-columns:1fr 1fr;gap:18px}
 }
 @media (prefers-reduced-motion:reduce){body.tp.trip-designed .trip-programme .surf-plan-grid article{transition:none}}
@@ -2440,6 +2463,8 @@ body.tp.trip-designed .tp-practical-card:last-child:nth-child(odd) .tp-practical
     empieza debajo del menú de secciones, así las pestañas tienen todo el ancho y nunca se tapan. */
  body.tp.trip-designed{--tp-sticky-top:var(--home-header-height,88px);--tp-overlap:150px;--tp-gallery-open-bottom:calc(var(--tp-overlap) - 86px)}
  body.tp.trip-designed .trip-cover{--cover-height:clamp(400px,60svh,560px)}
+ /* El título va sobre la foto: la foto llega hasta la ola, sin la franja negra que parecía una línea. */
+ body.tp.trip-designed .trip-cover::after{background:linear-gradient(180deg,rgba(27,27,27,.55) 0%,rgba(27,27,27,0) 24%,rgba(27,27,27,0) 38%,rgba(27,27,27,.42) 60%,rgba(27,27,27,.66) 80%,rgba(27,27,27,.72) 100%)}
  body.tp.trip-designed .trip-essentials{padding:0 max(48px,calc((100% - 1180px)/2)) 30px}
  body.tp.trip-designed .cover-carousel-slide .trip-cover-image{object-position:50% 60%}
  body.tp.trip-designed .trip-layout{grid-template-columns:minmax(0,1fr) 300px;gap:44px}
@@ -2745,7 +2770,8 @@ body.tp.trip-designed .trip-coaches .coach-more svg{flex:none}
 body.tp.trip-designed .trip-coaches .coach-copy>p.coach-dates:not(.coach-role){margin:-4px 0 8px;font-weight:600}
 body.tp.trip-designed .trip-coaches .coach-empty{display:grid;place-items:center;aspect-ratio:16/10;border-radius:4px;background:var(--sea);font:400 110px/1 var(--tp-display);text-transform:uppercase;color:rgba(255,250,231,.3)}
 body.tp.trip-designed .trip-coaches .coach+.coach:not(.coaches-2 *){margin-top:28px}
-@media (min-width:900px){body.tp.trip-designed .trip-meta-crew a{flex-direction:row;align-items:center;gap:9px}}
+/* Las caras suben sobre el margen para que el nombre quede a la altura de los demás datos, no centrado más abajo. */
+@media (min-width:900px){body.tp.trip-designed .trip-meta-crew a{flex-direction:row;align-items:flex-start;gap:9px}body.tp.trip-designed .trip-meta-crew .tm-faces{margin-top:-8px}}
 /* Con el equipo son cuatro datos: hasta que caben en una línea, dos y dos. */
 @media (min-width:900px) and (max-width:1199px){
  body.tp.trip-designed .trip-essential-facts:has(.trip-meta-crew){grid-template-columns:repeat(2,minmax(0,1fr))}

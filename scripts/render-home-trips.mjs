@@ -123,7 +123,7 @@ export function renderHomeTicket(trip) {
   const dateTag = !dated || !shown ? 'Por anunciar'
     : offer && departures.length > 1 && shown.id !== first?.id ? `Tarifa del ${shortDate(shown.date)}`
     : departures.length > 1 ? `${departures.length} fechas · desde ${shortDate(shown.date)}` : shortDate(shown.date);
-  const status = availability === 'Últimas plazas' ? `<span class="hp-tag hp-tag-hot">Últimas plazas</span>`
+  const status = availability === 'Últimas plazas' ? `<span class="hp-tag hp-tag-hot hp-tag-last">Últimas plazas</span>`
     : availability === 'Completo' ? `<span class="hp-tag hp-tag-soft">Completo</span>`
     : offer ? `<span class="hp-tag hp-tag-hot"${earlyBirdOnly(fare)}>Early bird</span>` : '';
   const duration = shown?.duration && shown.duration !== 'Por confirmar' ? shown.duration : '';
@@ -162,8 +162,9 @@ export function renderHomeTrips(current, trips) {
 
   const nextCard = next ? (() => {
     const image = photo(next.trip, 200);
-    const availability = availabilityLabel(next.trip);
-    return `<a class="hp-next" href="/viajes/${escape(next.trip.slug)}/">${image ? `<img src="${escape(image.src)}" alt="" width="88" height="88" decoding="async">` : ''}<span class="hp-next-body"><span class="hp-next-k">Próxima salida</span><strong>${escape(next.trip.name)}</strong><span class="hp-next-row"><span>${escape(compactDate(next.departure.date))}${next.departure.price ? ` · <span class="hp-next-price">${escape(formatPrice(next.departure.price))}</span>` : ''}</span><span class="hp-next-go">${availability === 'Últimas plazas' ? 'Últimas plazas' : 'Ver viaje'}</span></span></span></a>`;
+    // The status of this very date: a trip can have last places on one departure and room on the next.
+    const last = availabilityLabel({...next.trip, availability: next.departure.availability, capacity: next.departure.capacity}) === 'Últimas plazas';
+    return `<a class="hp-next" href="/viajes/${escape(next.trip.slug)}/">${image ? `<img src="${escape(image.src)}" alt="" width="88" height="88" decoding="async">` : ''}<span class="hp-next-body"><span class="hp-next-k">Próxima salida${last ? ' <span class="lst-last">Últimas plazas</span>' : ''}</span><strong>${escape(next.trip.name)}</strong><span class="hp-next-row"><span>${escape(compactDate(next.departure.date))}${next.departure.price ? ` · <span class="hp-next-price">${escape(formatPrice(next.departure.price))}</span>` : ''}</span><span class="hp-next-go">Ver viaje</span></span></span></a>`;
   })() : '';
 
   const bar = next
