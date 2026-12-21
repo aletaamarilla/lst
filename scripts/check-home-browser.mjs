@@ -168,7 +168,7 @@ try{
   await context.close();
  }
 
- // Normal motion: the word rotates through the destinations without moving the layout, then stops on "surfear?".
+ // Normal motion: the word goes round the destinations and back to "surfear?" without moving the layout (it keeps looping after that).
  {
   const context=await browser.newContext({viewport:{width:1440,height:900}});const page=await context.newPage();watch(page,'motion');
   await page.goto(base+'/');await page.evaluate(()=>document.fonts.ready);
@@ -176,7 +176,7 @@ try{
   const words=JSON.parse(await page.locator('.hp-rot').getAttribute('data-words'));
   await page.waitForFunction(n=>window.__rot.seen.length>=n&&document.querySelector('.hp-rot').children.length===1,words.length+2,{timeout:40000});
   const rot=await page.evaluate(()=>({...window.__rot,final:document.querySelector('.hp-rot').textContent.trim()}));
-  check('headline rotates through the destinations and stops on "surfear?"',JSON.stringify(rot.seen)===JSON.stringify(['surfear?',...words,'surfear?'])&&rot.final==='surfear?',rot.seen);
+  check('headline goes round the destinations and back to "surfear?"',JSON.stringify(rot.seen)===JSON.stringify(['surfear?',...words,'surfear?'])&&rot.final==='surfear?',rot.seen);
   check('rotating word keeps the headline height',Math.max(...rot.heights)-Math.min(...rot.heights)<1,rot.heights);
   await context.close();
  }

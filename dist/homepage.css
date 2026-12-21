@@ -36,6 +36,14 @@ body.hp-page .hp-btn-line:hover{box-shadow:inset 0 0 0 2px currentColor,inset 0 
 .hp-hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 /* Sin esto, «body.home-modern img{height:auto}» deja la foto más baja que su caja y se ve el corte sobre la tinta. */
 .hp-page .hp-hero-bg img{height:100%}
+/* Portada: cada destino del titular trae su foto. Se cargan tras la página y se funden sobre la del grupo. */
+.hp-page .hp-hero-bg .hp-hero-slide img{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.hp-page .hp-hero-bg .hp-hero-slide.is-on img{opacity:1}
+/* Hasta 620 px la caja es casi cuadrada y va el recorte vertical; de 621 a 999 va la foto 3:2 y cada una se centra en su gente,
+   no en el medio. Desde 1000 px la caja ya es 3:2 y la regla de escritorio la centra. */
+.hp-page .hp-hero-bg .hp-hero-maldivas img{object-position:50% 45%}
+.hp-page .hp-hero-bg .hp-hero-marruecos img{object-position:65% 55%}
+.hp-page .hp-hero-bg .hp-hero-senegal img{object-position:45% 45%}
 .hp-hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,27,27,.45) 0%,rgba(27,27,27,0) 22%,rgba(27,27,27,0) 42%,rgba(27,27,27,.25) 56%,rgba(27,27,27,.55) 70%,rgba(27,27,27,.82) 85%,var(--hp-ink) 100%)}
 .hp-hero-in{padding-top:min(94vw,420px)}
 .hp-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0;font-family:var(--hp-mono);font-size:13px;letter-spacing:0;text-transform:none;background:rgba(255,250,231,.12);backdrop-filter:blur(6px);padding:6px 10px;border-radius:2px;font-weight:600}

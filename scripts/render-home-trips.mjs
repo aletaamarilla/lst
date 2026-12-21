@@ -150,6 +150,8 @@ const region = (current, name, content, required = false) => {
   return current.replace(markers, () => `<!-- ${name}:start -->${content}<!-- ${name}:end -->`);
 };
 
+const heroWord = name => String(name ?? '').replace(/\s+(?:nivel(?:es)?|avanzad[oa]s?|intermedi[oa]s?|iniciaci[oó]n|principiantes?|en|de|para|con|\d+)\b.*$/i, '').trim();
+
 export function renderHomeTrips(current, trips) {
   const dated = chronological(trips);
   const pending = trips.filter(t => t.state === 'upcoming');
@@ -171,8 +173,11 @@ export function renderHomeTrips(current, trips) {
     ? `<nav class="hp-bar" aria-label="Próxima salida"><a class="hp-bar-info" href="/viajes/${escape(next.trip.slug)}/"><span>Próxima salida</span><strong>${escape(next.trip.name)}${next.departure.price ? ` · ${escape(formatPrice(next.departure.price))}` : ''}</strong></a><span class="hp-bar-acts">${whatsappLink('<span class="hp-sr">WhatsApp</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M20.5 11.5a8.6 8.6 0 0 1-12.7 7.5L3 20.5l1.5-4.7A8.6 8.6 0 1 1 20.5 11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>', 'hp-bar-wa')}<a class="hp-btn" href="${escape(registrationUrl(next.trip, next.departure))}">Solicitar</a></span></nav>`
     : `<nav class="hp-bar" aria-label="Contacto"><a class="hp-bar-info" href="/viajes/"><span>Viajes de surf</span><strong>Ver todas las salidas</strong></a><span class="hp-bar-acts">${whatsappLink('WhatsApp', 'hp-btn')}</span></nav>`;
 
-  // Short destination names rotate in the hero after "¿Te vienes a…".
-  const words = [...new Set(dated.map(t => t.name).filter(name => name.length <= 10))];
+  // Short destination names rotate in the hero after "¿Te vienes a…". Trip names
+  // may carry a level or a season («Marruecos nivel 1-2», «Maldivas en Semana
+  // Santa»); the hero takes only the destination, or those trips would drop out
+  // and leave a single word, which reads as stopped.
+  const words = [...new Set(dated.map(t => heroWord(t.name)).filter(word => word && word.length <= 10))];
 
   let html = region(current, 'home-trips', `\n${tickets}\n`, true);
   html = region(html, 'home-next', nextCard);

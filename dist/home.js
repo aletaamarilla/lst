@@ -7,12 +7,39 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // and back to "surfear?". Until December 2026 it went round once and stopped,
 // which read as broken. It rests while the hero is off screen or the tab is
 // hidden. The word box has a fixed height, so nothing moves.
+// Each destination word brings its own photo (.hp-hero-slide[data-word]) and
+// caption; a word without one, or whose photo has not arrived, shows the group.
+// The photos load only after the page, and not at all with reduced motion or
+// Save-Data, so the first paint is still the group photo alone.
 const rot = document.querySelector('.hp-rot[data-words]');
 if (rot && !reduceMotion) {
   let words = [];
   try { words = JSON.parse(rot.dataset.words); } catch { words = []; }
   const original = rot.textContent.trim();
   const sequence = [original, ...words];
+  // Only photos whose destination is in the headline today are fetched.
+  const slides = [...document.querySelectorAll('.hp-hero-slide[data-word]')].filter(slide => sequence.includes(slide.dataset.word));
+  const caption = document.querySelector('.hp-hero-cap');
+  const groupCaption = caption?.textContent;
+  const showPhoto = word => {
+    const slide = slides.find(item => item.dataset.word === word && item.dataset.ready);
+    for (const item of slides) item.classList.toggle('is-on', item === slide);
+    if (caption) caption.textContent = slide ? slide.dataset.cap : groupCaption;
+  };
+  const loadPhotos = () => {
+    for (const slide of slides) {
+      for (const source of slide.querySelectorAll('source[data-srcset]')) source.srcset = source.dataset.srcset;
+      const img = slide.querySelector('img[data-src]');
+      if (!img) continue;
+      // «load», not img.decode(): decode() can stay pending in a background tab.
+      img.addEventListener('load', () => { slide.dataset.ready = '1'; }, {once: true});
+      img.src = img.dataset.src;
+    }
+  };
+  if (slides.length && !navigator.connection?.saveData) {
+    if (document.readyState === 'complete') setTimeout(loadPhotos, 400);
+    else addEventListener('load', () => setTimeout(loadPhotos, 400), {once: true});
+  }
   let index = 0;
   let inView = true;
   if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(rot);
@@ -27,7 +54,8 @@ if (rot && !reduceMotion) {
     next.getBoundingClientRect();
     setTimeout(() => { current.className = 'is-out'; next.className = ''; }, 20);
     setTimeout(() => current.remove(), 700);
-  }, 2400);
+    showPhoto(sequence[index]);
+  }, 3200);
 }
 
 // Mobile: the fixed bar repeats the hero buttons, so it appears only once the

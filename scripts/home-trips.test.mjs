@@ -94,6 +94,9 @@ test('the next departure, hero words and mobile bar come from requestable depart
   assert.doesNotMatch(html, /hp-stat|home-stats|salidas? abiertas?|desde, por persona/);
   // Long names would not fit the hero line, so only short ones rotate.
   assert.match(html, /data-words="\[&quot;Hossegor\?&quot;\]"/);
+  // Names that carry a level or a season still rotate as their destination, once each.
+  const named = renderHomeTrips(page, [trip('m12', {name: 'Marruecos nivel 1-2'}), trip('ma', {name: 'Marruecos avanzado'}), trip('md', {name: 'Maldivas en Semana Santa'}), trip('ep', {name: 'El Palmar'}), trip('fv', {name: 'Fuerteventura'})]);
+  assert.match(named, /data-words="\[&quot;Marruecos\?&quot;,&quot;Maldivas\?&quot;,&quot;El Palmar\?&quot;\]"/);
   const none = renderHomeTrips(page, [trip('unmapped')]);
   assert.match(none, /<!-- home-next:start --><!-- home-next:end -->/);
   assert.match(none, /<nav class="hp-bar" aria-label="Contacto">[\s\S]*data-whatsapp="orientacion"/);
