@@ -89,7 +89,7 @@ const closing = question => `<section class="hp-close ab-next" aria-labelledby="
 </div></section>`;
 
 // What the groups that have someone published are called in the title and in the search result.
-const SEARCH = {tecnica: ['coaches de surf', 'quién corrige la técnica'], camara: ['fotógrafos', 'quién saca las fotos'], cabeza: ['especialistas', 'quién trabaja el miedo y la respiración'], viaje: ['', 'quién monta los viajes']};
+const SEARCH = {tecnica: ['coaches de surf', 'quién corrige la técnica'], camara: ['fotógrafos', 'quién saca las fotos'], cabeza: ['especialistas', 'quién trabaja el miedo y la respiración'], viaje: ['', 'quién lleva la gestión']};
 
 export function renderTeam(people, trips) {
   const groups = Object.entries(PERSON_GROUPS).map(([id, {title}]) => ({id, title, members: people.filter(person => person.group === id)})).filter(({members}) => members.length);

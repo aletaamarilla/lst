@@ -42,7 +42,11 @@ test('the team page shows everyone once, in their group, as plain links', () => 
   assert.equal(count(html, '<h1'), 1);
   assert.deepEqual([...html.matchAll(/data-scene="([^"]+)"/g)].map(([, slug]) => slug), ['ada', 'bea']);
   assert.match(html, /Te corrigen la técnica[\s\S]*href="\/equipo\/ada\/"[\s\S]*Te sacan las fotos[\s\S]*href="\/equipo\/bea\/"/);
-  assert.doesNotMatch(html, /Montan los viajes|Trabajan el miedo/); // Nobody published in those groups.
+  assert.doesNotMatch(html, /más staff|Trabajan el miedo/); // Nobody published in those groups.
+  // The last group is everyone else who helps, not only who puts the trips together.
+  const staff = renderTeam(people(ada, record('Dani', {group: 'viaje'})), []);
+  assert.match(staff, /<h2 id="grupo-viaje">Gestión, marketing y más staff<\/h2>/);
+  assert.match(staff, /content="[^"]*quién lleva la gestión\."/);
   // Only the first cover downloads its photos with the page.
   assert.equal(count(renderTeam(people(ada, record('Carla')), []), 'class="tm-scene-photo" src='), 1);
   assert.match(html, /Van Ada y Bea/);

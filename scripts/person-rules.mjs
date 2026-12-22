@@ -6,7 +6,7 @@ export const PERSON_GROUPS = Object.freeze({
   tecnica: {title: 'Te corrigen la técnica', label: 'Corrige la técnica'},
   camara: {title: 'Te sacan las fotos', label: 'Saca las fotos'},
   cabeza: {title: 'Trabajan el miedo y la respiración', label: 'Trabaja el miedo y la respiración'},
-  viaje: {title: 'Montan los viajes', label: 'Monta los viajes'},
+  viaje: {title: 'Gestión, marketing y más staff', label: 'Gestión, marketing y más staff'},
 });
 
 export const PERSON_LIMITS = Object.freeze({name: 14, fullName: 60, role: 40, line: 160, help: 3, photos: 6, crew: 2, crewRole: 40, crewLine: 240, crewPoints: 3});
