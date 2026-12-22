@@ -100,7 +100,9 @@ function stage(root) {
   if (scenes.length < 2) return;
 
   // `wanted` es la última portada pedida; `current`, la que se ve. Con la foto aún en camino no coinciden.
-  let current = 0, wanted = 0, timer = null, visible = true, stopped = quiet;
+  let current = 0, wanted = 0, timer = null, visible = true, stopped = quiet, tapped = false;
+  // Lo que retiene el pase un momento: el ratón encima de un nombre o del botón, o el foco del teclado.
+  const held = new Set();
   async function show(i) {
     const scene = scenes[i];
     if (!scene || i === wanted) return;
@@ -117,7 +119,7 @@ function stage(root) {
   }
   const play = () => {
     clearInterval(timer);
-    if (!stopped && visible && !document.hidden) timer = setInterval(() => show((current + 1) % scenes.length), 2600);
+    if (!stopped && !held.size && visible && !document.hidden) timer = setInterval(() => show((current + 1) % scenes.length), 2600);
   };
   const pause = root.querySelector('.tm-pause');
   const mark = () => {
@@ -125,32 +127,50 @@ function stage(root) {
     pause.classList.toggle('is-stopped', stopped);
     pause.setAttribute('aria-label', stopped ? 'Seguir con el pase de fotos' : 'Parar el pase de fotos');
   };
-  const stop = () => { stopped = true; clearInterval(timer); mark(); };
+  const hold = why => { held.add(why); clearInterval(timer); };
+  const release = why => { if (held.delete(why)) play(); };
   if (pause && !quiet) {
     pause.hidden = false;
-    pause.addEventListener('click', () => { stopped = !stopped; mark(); play(); });
+    pause.addEventListener('click', () => { stopped = !stopped; tapped = false; mark(); play(); });
   }
 
   // La lista de nombres manda sobre la portada: con ratón, al pasar por encima; con el dedo, el
   // primer toque enseña a la persona y el segundo (o el botón de la portada) abre su ficha.
+  // Con ratón o teclado el pase solo espera mientras están ahí y luego sigue; del todo lo para el botón de
+  // pausa. Cuenta el ratón que se mueve (pointermove), no el que ya estaba al abrir o al desplazar la página.
   let pressed = null;
   for (const a of links) {
     const i = scenes.findIndex(s => s.dataset.slug === a.dataset.scene);
-    a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { stop(); show(i); } });
+    a.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { hold('ratón'); show(i); } });
+    a.addEventListener('pointerleave', () => release('ratón'));
     a.addEventListener('pointerdown', e => { pressed = e.pointerType === 'mouse' ? null : {a, shown: i === wanted}; });
     a.addEventListener('pointercancel', () => { pressed = null; }); // el dedo estaba desplazando la página
-    a.addEventListener('focus', () => { stop(); show(i); });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) { hold('foco'); show(i); } });
+    a.addEventListener('blur', () => release('foco'));
     a.addEventListener('click', e => {
-      stop();
-      if (pressed?.a === a && !pressed.shown) { e.preventDefault(); show(i); }
+      if (pressed?.a === a && !pressed.shown) {
+        e.preventDefault();
+        if (!stopped) { stopped = tapped = true; clearInterval(timer); mark(); }
+        show(i);
+      }
       pressed = null;
     });
   }
-  // Quien va a pulsar el botón de la portada necesita que no cambie debajo.
+  // Quien va a pulsar el botón de la portada necesita que no cambie debajo: tampoco por una foto que ya venía.
+  const keep = why => { hold(why); wanted = current; };
   for (const caption of root.querySelectorAll('.tm-scene-caption')) {
-    caption.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') stop(); });
-    caption.addEventListener('focusin', stop);
+    caption.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') keep('ratón'); });
+    caption.addEventListener('pointerleave', () => release('ratón'));
+    caption.addEventListener('focusin', () => keep('foco'));
+    caption.addEventListener('focusout', () => release('foco'));
   }
+  // Al volver con «atrás» desde una ficha la página sigue como se dejó: el pase empieza de nuevo.
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    held.clear();
+    if (tapped) { stopped = tapped = false; mark(); }
+    play();
+  });
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; play(); }, {threshold: .25}).observe(root);
   document.addEventListener('visibilitychange', play);
   load(scenes[1]);
