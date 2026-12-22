@@ -364,6 +364,14 @@ test('manual availability labels have no free-place counts and override obsolete
 });
 
 
+test('the bar at the bottom of a phone says «Últimas plazas» too, because the card that says it is only on desktop', () => {
+  const doc = published(0);
+  const bar = availability => renderTrip(adaptTrip({...doc, availability})).match(/<div class="trip-dock"[\s\S]*?<dialog/)[0];
+  assert.match(bar('last_places'), /<div class="dock-details"><span class="dock-last lst-last">Últimas plazas<\/span>/);
+  for (const availability of ['available', 'full', 'enquiry']) assert.doesNotMatch(bar(availability), /Últimas plazas/);
+});
+
+
 test('old documents without manual status retain enquiry when no availability was confirmed', () => {
   const doc = published(0);
   assert.equal(adaptTrip(doc).availability, 'enquiry');

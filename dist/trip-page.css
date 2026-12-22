@@ -269,6 +269,7 @@ body.tp.trip-designed .trip-dock .dock-price strong,body.tp.trip-designed .trip-
 body.tp.trip-designed .trip-dock .dock-price del{color:rgba(255,250,231,.55)}
 body.tp.trip-designed .trip-dock .dock-details>span{color:rgba(255,250,231,.92)}
 body.tp.trip-designed .trip-dock .dock-offer{color:var(--tp-orange)}
+body.tp.trip-designed .trip-dock .dock-details>.dock-last{justify-content:flex-start;margin-bottom:3px;color:var(--tp-paper);font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
 body.tp.trip-designed .trip-dock .dock-cta:hover{background:var(--tp-paper);color:var(--tp-ink)}
 body.tp.trip-designed .trip-dock .dock-whatsapp{background:transparent;color:var(--tp-paper);box-shadow:inset 0 0 0 1.5px rgba(255,250,231,.5)}
 /* ---------- BILLETE DE RESERVA (escritorio) ---------- */
