@@ -1,6 +1,6 @@
 import {sharedTripContentFields} from './trip-content-fields.mjs';
 import {validateRegistrationMappings} from './brevo.mjs';
-import {tripName, consolidateTrips, aggregateAvailability} from './trip-groups.mjs';
+import {tripName, consolidateTrips, replaceEndedTrips, aggregateAvailability} from './trip-groups.mjs';
 import {departurePricing, validateEarlyBird} from './trip-pricing.mjs';
 import {isSanityFileUrl} from './dossier-url.mjs';
 import {departureCrew} from './people.mjs';
@@ -70,6 +70,18 @@ function validateCapacity(value, slug) {
 // Calendar day in Spain, the reference for closing departures (YYYY-MM-DD).
 export const madridToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'}).format(now);
 
+// What was only true of the departure that left: an answer with a day of the calendar or a price.
+const DAY_OR_PRICE = /\b\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b|\d\s*(?:€|euros)/i;
+// The page of a trip that has left, until the next date: what the trip is like stays and what was for sale goes.
+const withoutDate = trip => {
+  const {seoTitle, ...rest} = trip;
+  return {...rest, state: 'upcoming', ended: trip.departures.map(d => d.start).sort().at(-1), departures: [], availability: 'enquiry',
+    capacity: {total: null, available: null}, dossier: '', priceNote: '', payment: {depositAmount: null, terms: ''}, notice: '',
+    faqs: trip.faqs.filter(([, answer]) => !DAY_OR_PRICE.test(answer)),
+    ...(seoTitle && !/\b20\d\d\b/.test(seoTitle) ? {seoTitle} : {}),
+    message: `¡Hola, LST! Me interesa ${trip.name}. ¿Me avisáis cuando haya fecha para la próxima salida?`};
+};
+
 // `today` closes departures that have already started; without it every date is kept.
 export function adaptTrip(doc, {today} = {}) {
   if (doc._type !== 'trip' || !doc._id || /^(drafts|versions)\./.test(doc._id)) throw Error('Documento no publicado');
@@ -99,13 +111,14 @@ export function adaptTrip(doc, {today} = {}) {
     return {...departure, ...departurePricing(departure, {today: today ?? madridToday(), state: doc.state, availability: doc.availability ?? (doc.capacity?.available === 0 ? 'full' : undefined), capacity: doc.capacity})};
   });
   if (doc.state === 'confirmed' && !departures.length) throw Error(`Faltan fechas: ${slug}`);
-  // Started departures close; a trip whose dates have all started is no longer published (null).
-  // Trips that never had dates stay as "próximamente".
+  // Started departures close; a trip whose dates have all started keeps its page without a date (`ended`).
+  // Trips that never had dates stay as "próximamente". To take a page down, unpublish the trip in Studio.
+  let ended = false;
   if (today) {
     if (!validDate(today)) throw Error('Fecha de referencia inválida');
     const future = departures.filter(d => d.start > today);
-    if (departures.length && !future.length) return null;
-    departures.splice(0, departures.length, ...future);
+    ended = departures.length > 0 && !future.length;
+    if (!ended) departures.splice(0, departures.length, ...future);
   }
   const capacity = {total: doc.capacity?.total ?? null, available: doc.capacity?.available ?? null};
   for (const key of ['total', 'available']) if (capacity[key] != null && (!Number.isInteger(capacity[key]) || capacity[key] < (key === 'total' ? 1 : 0))) throw Error(`Capacidad inválida: ${slug}`);
@@ -128,6 +141,8 @@ export function adaptTrip(doc, {today} = {}) {
     payment: {depositAmount, terms: text(doc.payment?.terms, 'payment.terms')}, capacity,
     message: `¡Hola, LST! Me interesa ${name}. ¿Podemos consultar las próximas salidas?`, cms: true,
   };
+  const seoTitle = text(doc.seoTitle, 'seoTitle').trim();
+  if (seoTitle) result.seoTitle = seoTitle;
   if (departures.some(d => d.availability != null)) {
     for (const d of departures) d.availability ??= result.availability;
     result.availability = aggregateAvailability(departures);
@@ -154,20 +169,20 @@ export function adaptTrip(doc, {today} = {}) {
       portrait: image(c.portrait, 'coach.portrait'), portraitAlt: text(c.portrait?.alt, 'coach.portrait.alt')}));
     for (const c of result.team.coaches) if (!c.photo) throw Error(`Coach sin foto: ${slug}`);
   }
-  return result;
+  return ended ? withoutDate(result) : result;
 }
 
 export function adaptTrips(documents, options = {}) {
-  const trips = documents.map(doc => {
+  const trips = replaceEndedTrips(documents.map(doc => {
     if (!doc.editorialSource) return adaptTrip(doc, options);
     const id = doc.editorialSource._ref;
     const source = documents.find(candidate => candidate._id === id);
     if (!source || source._type !== 'trip' || source === doc || source.editorialSource || /^(drafts|versions)\./.test(id ?? '')) throw Error('Referencia de contenido inválida: ' + doc._id);
     const shared = Object.fromEntries(sharedTripContentFields.map(field => [field, source[field]]));
     return adaptTrip({...doc, ...shared}, options);
-  }).filter(Boolean);
+  }));
   if (new Set(trips.map(t => t.slug)).size !== trips.length) throw Error('Slugs duplicados en Sanity');
   const consolidated = consolidateTrips(trips);
   validateRegistrationMappings(consolidated);
-  return consolidated;
+  return [...consolidated.filter(trip => !trip.ended), ...consolidated.filter(trip => trip.ended)]; // What is for sale goes first everywhere.
 }

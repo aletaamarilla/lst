@@ -10,7 +10,7 @@ function tripLine(trip, site) {
   const departures = trip.state === 'confirmed' ? departuresFor(trip) : [];
   const {departure, from} = tripPriceDetails(trip);
   const price = departures.length && !isFull(trip) && departure?.price != null ? `${from ? 'desde ' : ''}${formatPrice(departure.price)} por persona` : null;
-  const facts = [departures.length ? departures.map(d => d.date).join('; ') : 'Fechas por anunciar', levelLabel(trip), trip.place, price, crew].filter(Boolean);
+  const facts = [departures.length ? departures.map(d => d.date).join('; ') : trip.ended ? 'Sin próxima fecha por ahora' : 'Fechas por anunciar', levelLabel(trip), trip.place, price, crew].filter(Boolean);
   return `- [Viaje de surf a ${trip.name}](${site.origin}/viajes/${trip.slug}/): ${facts.join(' · ')}`;
 }
 

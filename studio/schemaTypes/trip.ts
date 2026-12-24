@@ -36,6 +36,7 @@ export const trip = defineType({
     }),
     defineField({name: 'place', title: 'Lugar / región', type: 'string', group: 'content'}),
     defineField({name: 'tagline', title: 'Frase de la tarjeta', type: 'string', group: 'content', description: 'Texto breve para la tarjeta de la home. Si queda vacío no se muestra una frase adicional.'}),
+    defineField({name: 'seoTitle', title: 'Título para Google (opcional)', type: 'string', group: 'content', description: 'La línea azul que se lee en los resultados de Google. No cambia el nombre del viaje en la web. Si queda vacío se usa «Viaje de surf a» y el nombre. Ejemplo: «Viaje de surf a Marruecos para principiantes (nivel 1-2)».', validation: r => r.max(60).error('Máximo 60 letras: Google corta el resto')}),
     defineField({name: 'destinationDescription', title: '¿Por qué este destino?', type: 'text', rows: 3, group: 'content', description: 'Presentación breve que aparece justo después de la portada.'}),
     defineField({name: 'destinationFacts', title: 'Datos breves bajo la portada', type: 'array', group: 'content', description: 'Por ejemplo «Costa atlántica» o «Surf y cultura». No repitas el lugar.', of: [defineArrayMember({type: 'string'})]}),
     defineField({name: 'audience', title: '¿Para quién es este viaje?', type: 'object', group: 'departures', description: 'Describe solo los niveles configurados para este viaje. El requisito de autonomía se conserva debajo.', fields: [

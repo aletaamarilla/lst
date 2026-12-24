@@ -81,7 +81,7 @@ export function tripPriceDetails(trip) {
 
 export function tripPrice(trip) {
   const {departure, from} = tripPriceDetails(trip);
-  if (!departure) return departuresFor(trip).length ? 'Precio por confirmar' : 'Fechas por anunciar';
+  if (!departure) return departuresFor(trip).length ? 'Precio por confirmar' : trip.ended ? 'Te avisamos' : 'Fechas por anunciar';
   return `${from ? 'Desde ' : ''}${formatPrice(departure.price)}`;
 }
 

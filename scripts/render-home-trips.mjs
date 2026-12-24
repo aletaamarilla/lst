@@ -154,10 +154,11 @@ const heroWord = name => String(name ?? '').replace(/\s+(?:nivel(?:es)?|avanzad[
 
 export function renderHomeTrips(current, trips) {
   const dated = chronological(trips);
-  const pending = trips.filter(t => t.state === 'upcoming');
+  // The home sells dates: a trip that has left waits for the next one in the catalogue.
+  const pending = trips.filter(t => t.state === 'upcoming' && !t.ended);
   const next = nextDeparture(trips);
 
-  const tickets = `${!trips.length ? '<p class="hp-empty" role="status">No hay viajes publicados en este momento. Puedes consultar las próximas salidas con el equipo.</p>' : ''}${dated.length ? `<div class="hp-chips" role="group" aria-label="¿Cómo surfeas? Filtra las salidas por nivel">${homeLevelFilters.map((filter, i) => filterButton(dated, filter, i)).join('')}</div>
+  const tickets = `${!dated.length && !pending.length ? '<p class="hp-empty" role="status">No hay viajes publicados en este momento. Puedes consultar las próximas salidas con el equipo.</p>' : ''}${dated.length ? `<div class="hp-chips" role="group" aria-label="¿Cómo surfeas? Filtra las salidas por nivel">${homeLevelFilters.map((filter, i) => filterButton(dated, filter, i)).join('')}</div>
 <div class="hp-rail" id="trip-content" tabindex="0" aria-label="Salidas">${dated.map(renderHomeTicket).join('\n')}</div>
 <p class="hp-filter-empty" hidden>No hay salidas para ese nivel ahora mismo. ${whatsappLink('Cuéntanos cómo surfeas', 'hp-inline')} y te orientamos.</p>
 <div class="hp-railnav" aria-hidden="true"><span class="hp-count"></span><span class="hp-dots"></span><span>Desliza →</span></div>` : ''}${pending.length ? `<div class="hp-pending"><h3>Próximamente</h3><ul>${pending.map(t => `<li><a href="/viajes/${escape(t.slug)}/">${escape(t.name)}</a></li>`).join('')}</ul><p>Estamos preparando las fechas.</p></div>` : ''}`;

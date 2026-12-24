@@ -381,7 +381,7 @@ test('old documents without manual status retain enquiry when no availability wa
   assert.equal(adaptTrip(doc).availability, 'full');
 });
 
-test('departures that have started are closed at build time; a trip whose dates have all passed is hidden', () => {
+test('departures that have started are closed at build time; a trip whose dates have all passed stays without a date', () => {
   const doc = published(0);
   const [first] = doc.departures;
   const later = {...structuredClone(first), _key: 'later', start: '2099-01-10', end: '2099-01-12'};
@@ -391,8 +391,11 @@ test('departures that have started are closed at build time; a trip whose dates 
   const open = adaptTrip(both, {today: first.start});
   assert.deepEqual(open.departures.map(d => d.id), ['later']);
   assert.equal(open.state, 'confirmed');
-  assert.equal(adaptTrip({...doc, departures: [first]}, {today: first.start}), null);
-  assert.equal(adaptTrips([{...doc, departures: [first]}], {today: first.start}).length, 0);
+  const ended = adaptTrip({...doc, departures: [first]}, {today: first.start});
+  assert.deepEqual([ended.state, ended.departures, ended.ended], ['upcoming', [], first.start]);
+  assert.equal(adaptTrips([{...doc, departures: [first]}], {today: first.start}).length, 1);
+  // A trip still on sale, or one that never had dates, is not marked as ended.
+  assert.equal('ended' in open, false);
   // A trip that never had dates is still "próximamente".
   const pending = adaptTrip({...doc, state: 'upcoming', departures: []}, {today: first.start});
   assert.equal(pending.state, 'upcoming');

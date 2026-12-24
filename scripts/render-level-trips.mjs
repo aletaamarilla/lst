@@ -12,7 +12,7 @@ function tripRow(trip){
  const dated=trip.state==='confirmed';
  const departures=dated?[...departuresFor(trip)].sort((a,b)=>(a.start||'9999').localeCompare(b.start||'9999')):[];
  const more=departures.length>1?` y ${departures.length-1} ${departures.length===2?'fecha más':'fechas más'}`:'';
- const when=departures.length?`${compactDate(departures[0].date)}${more}`:'Fechas por anunciar';
+ const when=departures.length?`${compactDate(departures[0].date)}${more}`:trip.ended?'Sin próxima fecha':'Fechas por anunciar';
  const {departure:fare,from}=tripPriceDetails(trip);
  const offer=liveEarlyBird(fare);
  const price=fare?`<span class="lv-trip-price">${from?'<small>desde</small>':''}${offer?earlyBirdWas(fare):''}<span${earlyBirdPriceAttrs(fare,formatPrice(fare.regularPrice))}>${escape(formatPrice(fare.price))}</span></span>`:`<span class="lv-trip-price lv-trip-price-tbc">${escape(tripPrice(trip))}</span>`;

@@ -133,7 +133,8 @@ const home=pages.get(path.join(root,'index.html')).html;
 if(!/<section class="people"[\s\S]*?href="\/conocenos\/"[\s\S]*?<\/section>/.test(home))errors.push('Home introduction must link to Conócenos');
 if(!home.includes('href="/niveles/"')||!home.includes('id="niveles"'))errors.push('Keep the home summary and link to the level guide');
 for(const t of trips){
- if(!home.includes(`href="/viajes/${t.slug}/"`))errors.push(`Home missing trip route ${t.slug}`);
+ // A trip that has left waits for its next date in the catalogue, not on the home.
+ if(!(t.ended?pages.get(path.join(root,'viajes/index.html')).html:home).includes(`href="/viajes/${t.slug}/"`))errors.push(`${t.ended?'Catalogue':'Home'} missing trip route ${t.slug}`);
  const page=pages.get(path.join(root,'viajes',t.slug,'index.html'));
  if(page){
   // Who goes: the people of this trip, each leading to their page, or the general text about the team.
@@ -154,7 +155,7 @@ for(const t of trips){
   }else if(page.html.includes('data-open-dates'))errors.push(`Unexpected multiple-date action ${t.slug}`);
  }
  if(!page)errors.push(`Missing trip page ${t.slug}`);
- else if(t.state==='upcoming'&&!page.html.includes('Por confirmar'))errors.push(`Pending state unclear ${t.slug}`);
+ else if(t.state==='upcoming'&&!page.html.includes(t.ended?'Aún no hay fecha para la próxima salida':'Por confirmar'))errors.push(`Pending state unclear ${t.slug}`);
 }
 for(const [file,{html}] of pages){
  // Not on the team's pages: «maqueta» may well be what someone does.

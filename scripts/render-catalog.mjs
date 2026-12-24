@@ -12,6 +12,7 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({
 // order under the month of its first departure.
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const PENDING = 'pendiente';
+const ENDED = 'sin-fecha'; // Trips that have left and have no next date yet.
 
 const photoWidths = [500, 800, 1200];
 const photoSizes = '(min-width: 900px) 280px, 120px';
@@ -63,7 +64,7 @@ function renderTicket(trip) {
 </article>`;
 }
 
-const monthTitle = key => key === PENDING ? 'Fechas por anunciar' : MONTHS[Number(key.slice(5, 7)) - 1];
+const monthTitle = key => key === ENDED ? 'Sin próxima fecha' : key === PENDING ? 'Fechas por anunciar' : MONTHS[Number(key.slice(5, 7)) - 1];
 
 function renderFilters(trips) {
   return `<div class="ct-filters" data-catalog-filters role="group" aria-label="Filtrar viajes por nivel" hidden><p class="ct-filters-q" aria-hidden="true">¿Cómo surfeas?</p><div class="ct-chips">${catalogLevels.map(([value, label, detail, wave]) => {
@@ -77,7 +78,7 @@ export function renderCatalog(current, trips) {
     .sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999') || a.order - b.order);
   const groups = [];
   for (const {trip, start} of ordered) {
-    const key = monthKey(start);
+    const key = trip.ended ? ENDED : monthKey(start);
     if (groups.at(-1)?.key !== key) groups.push({key, year: start?.slice(0, 4), trips: []});
     groups.at(-1).trips.push(trip);
   }
@@ -85,7 +86,7 @@ export function renderCatalog(current, trips) {
   const months = groups.map(({key, year, trips: list}) => {
     const showYear = year && year !== previousYear;
     if (year) previousYear = year;
-    return `<section class="ct-month${key === PENDING ? ' ct-month-later' : ''}" id="mes-${key}" data-catalog-month aria-labelledby="mes-${key}-title"><h2 class="ct-month-name" id="mes-${key}-title">${escape(monthTitle(key))}${showYear ? ` <span>${year}</span>` : ''}</h2><div class="ct-month-trips">${list.map(renderTicket).join('\n')}</div></section>`;
+    return `<section class="ct-month${key === PENDING || key === ENDED ? ' ct-month-later' : ''}" id="mes-${key}" data-catalog-month aria-labelledby="mes-${key}-title"><h2 class="ct-month-name" id="mes-${key}-title">${escape(monthTitle(key))}${showYear ? ` <span>${year}</span>` : ''}</h2><div class="ct-month-trips">${list.map(renderTicket).join('\n')}</div></section>`;
   }).join('\n');
 
   const markers = /<!-- catalog:start -->[\s\S]*?<!-- catalog:end -->/;

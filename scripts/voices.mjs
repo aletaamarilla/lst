@@ -77,11 +77,12 @@ export const renderHomeFilm = () => `
 
 // {group, reserve}: the two blocks of a trip page, empty when nobody has been filmed on that trip.
 export function renderTripVoices(trip) {
-  const chosen = trip.state === 'confirmed' ? TRIP_VOICES[trip.slug] : undefined;
+  // They stay when the group has left: they tell what the trip was like.
+  const chosen = trip.state === 'confirmed' || trip.ended ? TRIP_VOICES[trip.slug] : undefined;
   if (!chosen) return {group: '', reserve: ''};
   // With one open date the player goes straight to the form; otherwise to the booking block, which handles every case.
   const direct = !isFull(trip) && departuresFor(trip).length === 1 ? registrationUrl(trip) : '';
-  const cta = direct ? {label: 'Solicitar plaza', href: direct, registration: trip.id} : {label: 'Ver cómo reservar', href: '#reservar'};
+  const cta = direct ? {label: 'Solicitar plaza', href: direct, registration: trip.id} : {label: trip.ended ? 'Avísame de la próxima' : 'Ver cómo reservar', href: '#reservar'};
   return {
     group: `<div class="vz vz-grupo">${wall(chosen.group, 'trip', cta, () => '(max-width:699px) 48vw, 380px')}</div>`,
     reserve: `<div class="vz vz-una">${wall([chosen.reserve], 'reserve', cta, () => '(max-width:699px) 40vw, 240px')}</div>`,
