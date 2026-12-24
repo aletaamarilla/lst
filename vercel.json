@@ -179,6 +179,146 @@
       "source": "/finalizar-compra/(.*)",
       "destination": "/viajes/",
       "permanent": true
+    },
+    {
+      "source": "/asturias/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/astururias-2024/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/azores-sao-miguel-noviembre/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/azores-sold-out/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/cadiz-el-palmar/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/cadiz-el-palmar-2024/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/cadiz-el-palmar-diciembre/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/cadiz-el-palmar-junio/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/cantabria-oyambre-septiembre/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/costa-rica-santa-teresa-surftrip/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/euskadi-laga-2024/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/euskadi-sopelana-junio-2/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/francia-hossegor-2024/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/francia-hossegor-mayo/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/hossegor-francia-2/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/hossegor-halloween-sold-out/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/galicia-a-coruna-septiembre/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/indonesia-lombok-surftrip/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/lost-shore-experience/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/maldivas-himmafushi/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/maldivas-himmafushi-marzo/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/marruecos-2024-n1-n2/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/marruecos-10-17-enero-2026/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/marruecos-24-31-enero-2026/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/portugal-peniche-abril/",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/lst-surf-yoga-(.*)",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/inicio/(.*)",
+      "destination": "/viajes/",
+      "permanent": true
+    },
+    {
+      "source": "/nivel/",
+      "destination": "/niveles/#nivel-1",
+      "permanent": true
     }
   ]
 }
