@@ -139,6 +139,8 @@ try{
      await page.setViewportSize({width:width+10,height});await settledPhoto(page,1);await page.setViewportSize({width,height});await settledPhoto(page,1);
      await close.click();await page.waitForTimeout(80);check(tag+' photo click close restores second opener',await second.evaluate(e=>document.activeElement===e)&&Math.abs(await page.evaluate(()=>scrollY)-pos)<2);
      await page.locator('[data-open-gallery]').click();await settledPhoto(page,0);await close.click();await page.waitForTimeout(70);check(tag+' cover photo focus restored',await page.locator('[data-open-gallery]').evaluate(e=>document.activeElement===e));
+     // The title block climbs over the cover: outside its letters the photos under it still open the gallery.
+     if(width>=700)check(tag+' photos under the title can be pressed',await page.locator('.cover-carousel-slide').last().evaluate(e=>{const y=scrollY,box=e.getBoundingClientRect();scrollTo({top:y+box.bottom-50-innerHeight/2,behavior:'instant'});const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.right-24,r.bottom-50);scrollTo({top:y,behavior:'instant'});return Boolean(hit&&(e.contains(hit)||hit.closest('[data-open-gallery]')));}));
      // From 700 px up the cover is a mosaic: every photo is in view and there is nothing to swipe.
      if(width<700&&motion==='no-preference'){
       await page.locator('[data-photo="0"]').scrollIntoViewIfNeeded();

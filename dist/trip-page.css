@@ -621,6 +621,9 @@ body.tp.trip-designed .community-moment img{border-radius:0}
  body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-image-button{cursor:zoom-in}
  body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-image-button:hover .trip-cover-image{filter:brightness(1.08)}
  body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-gallery-bar .rail-controls button{display:none}
+ /* El bloque del título sube sobre las fotos: fuera de las letras y los enlaces, se pulsa la foto que hay debajo. */
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic]~.trip-essentials{pointer-events:none}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic]~.trip-essentials :is(a,button,h1){pointer-events:auto}
  /* La sombra va detrás del título, con su ancho, y deja ver el resto de las fotos. */
  body.tp.trip-designed .trip-opening-gallery[data-mosaic] .trip-cover::after{background:linear-gradient(180deg,rgba(27,27,27,.5),rgba(27,27,27,0) 22%),linear-gradient(180deg,rgba(27,27,27,0) 60%,rgba(27,27,27,.3))}
  body.tp.trip-designed .trip-opening-gallery[data-mosaic]~.trip-essentials .trip-heading-row{position:relative;width:fit-content;max-width:100%}
