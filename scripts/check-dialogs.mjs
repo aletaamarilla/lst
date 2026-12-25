@@ -139,7 +139,8 @@ try{
      await page.setViewportSize({width:width+10,height});await settledPhoto(page,1);await page.setViewportSize({width,height});await settledPhoto(page,1);
      await close.click();await page.waitForTimeout(80);check(tag+' photo click close restores second opener',await second.evaluate(e=>document.activeElement===e)&&Math.abs(await page.evaluate(()=>scrollY)-pos)<2);
      await page.locator('[data-open-gallery]').click();await settledPhoto(page,0);await close.click();await page.waitForTimeout(70);check(tag+' cover photo focus restored',await page.locator('[data-open-gallery]').evaluate(e=>document.activeElement===e));
-     if(width<1000&&motion==='no-preference'){
+     // From 700 px up the cover is a mosaic: every photo is in view and there is nothing to swipe.
+     if(width<700&&motion==='no-preference'){
       await page.locator('[data-photo="0"]').scrollIntoViewIfNeeded();
       await swipe(page,page.locator('.cover-carousel-track'));
       check(tag+' page gallery native horizontal swipe',await page.locator('.cover-carousel-track').evaluate(e=>e.scrollLeft>10)&&await page.locator('.photo-dialog').evaluate(e=>!e.open));

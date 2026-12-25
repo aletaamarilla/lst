@@ -47,3 +47,37 @@ test('cover controls sit outside the images and only the first photo is prioriti
  assert(!renderTrip({...palmar,hero:'',gallery:[]},trips).includes('class="cover-gallery-bar"'));
  assert.deepEqual(palmar,before);
 });
+
+const cdn=(name,width,height)=>`https://cdn.sanity.io/images/a/b/${name}-${width}x${height}.jpg`;
+const mixed={...palmar,hero:cdn('hero',3000,2000),gallery:[['wave',4096,3072],['palm',3213,5712],['men',2268,4032],['sunset',4032,2268],['boat',1038,1450]].map(([name,width,height])=>[cdn(name,width,height),name,''])};
+const slides=html=>[...html.matchAll(/<figure class="cover-carousel-slide"([^>]*)>[\s\S]*?<\/figure>/g)].map(m=>({attributes:m[1],html:m[0]}));
+
+test('the cover writes a place for each photo in every kind of window, with the shape of the photo',()=>{
+ const html=renderTrip(mixed,trips),cover=html.match(/<section class="trip-cover"[^>]*>/)[0];
+ assert(html.includes('<div class="trip-opening-gallery" data-carousel data-mosaic>'));
+ const all=slides(html);assert.equal(all.length,6);
+ for(const name of ['mid','wide','short']){
+  const share=Number(cover.match(new RegExp(`--${name}-share:([\\d.]+)`))[1]);
+  const placed=all.map((slide,i)=>({...slide,i})).filter(({attributes})=>new RegExp(`data-in="[^"]*\\b${name}\\b`).test(attributes));
+  assert(placed.length>=3);assert.equal(placed[0].i,0);
+  for(const {attributes,html} of placed){
+   const value=key=>Number(attributes.match(new RegExp(`--${name}-${key}:([\\d.]+)%`))[1]);
+   const [,width,height]=html.match(/width="(\d+)" height="(\d+)"/).map(Number);
+   assert(Math.abs(value('w')*share/value('h')/(width/height)-1)<.01);
+   assert(value('x')+value('w')<=100.01&&value('y')+value('h')<=100.01);
+  }
+ }
+});
+
+test('each photo asks for the width of its space, and phones keep asking for the full width',()=>{
+ const [hero,,,men]=slides(renderTrip(mixed,trips)).map(({html})=>html.match(/class="trip-cover-image"[^>]*sizes="([^"]*)"/)[1]);
+ for(const sizes of [hero,men])assert.match(sizes,/^\(max-width: 699px\) 100vw, \(max-width: 1099px\) \d+vw, \(min-aspect-ratio: 39\/20\) \d+vw, \d+vw$/);
+ assert(Number(men.match(/(\d+)vw$/)[1])<Number(hero.match(/(\d+)vw$/)[1]));
+});
+
+test('a trip with one photo keeps it filling the cover, and photos without known measures count as 3:2',()=>{
+ const one=renderTrip({...mixed,gallery:[]},trips);
+ assert(!one.includes('data-mosaic'));assert(!one.includes('data-in='));assert(!one.includes('-share:'));
+ const local=renderTrip({...mixed,hero:'/assets/a.jpg',gallery:[['/assets/b.jpg','b',''],['/assets/c.jpg','c','']]},trips);
+ assert(local.includes('data-mosaic'));assert(!/NaN|undefined%/.test(local));
+});

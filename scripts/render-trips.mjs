@@ -11,6 +11,7 @@ import {tripCrewBlock,tripCrewFact} from './render-team.mjs';
 import {compactDepartureDate, levelProfileTitle, surfRhythm} from './trip-decision.mjs';
 import {SURF_LEVELS, levelFigure, levelWave} from './surf-levels.mjs';
 import {TRIP_BUNDLE} from './trip-styles.mjs';
+import {COVER_LAYOUTS, coverMosaic} from './cover-mosaic.mjs';
 import {dossierHref} from './dossier-url.mjs';
 import {renderTripVoices} from './voices.mjs';
 
@@ -50,13 +51,30 @@ export function coverRatio(source='') {
  const dimensions=photoDimensions(source);
  return dimensions?`${dimensions[0]} / ${dimensions[1]}`:'3 / 2';
 }
+// Where each cover photo goes from 700 px up, per kind of window; the CSS picks one (see «PORTADA EN MOSAICO»).
+// Null with a single photo: it fills the cover on its own.
+export function coverLayouts(sources) {
+ const ratios=sources.map(source=>{const [width,height]=photoDimensions(source)??[3,2];return width/height;});
+ const layouts=Object.entries(COVER_LAYOUTS).map(([name,layout])=>[name,coverMosaic(ratios,layout)]);
+ return layouts.every(([,mosaic])=>mosaic)?layouts:null;
+}
+const percent=value=>`${+(value*100).toFixed(3)}%`;
+function coverPlace(layouts,photo) {
+ const places=(layouts??[]).flatMap(([name,{tiles}])=>tiles.filter(tile=>tile.photo===photo).map(tile=>[name,tile]));
+ return {
+  names:places.map(([name])=>name).join(' '),
+  style:places.map(([name,tile])=>['x','y','w','h'].map(key=>`;--${name}-${key}:${percent(tile[key])}`).join('')).join(''),
+  widths:Object.fromEntries(places.map(([name,tile])=>[name,Math.ceil(tile.w*100)])),
+ };
+}
 // Only the cover requests responsive variants; keep every original asset and caption.
-export function coverPhotoSources(source) {
+// `widths`: the share of the window the photo takes in each mosaic layout, in vw.
+export function coverPhotoSources(source,widths={}) {
  const dimensions=photoDimensions(source),[width,height]=dimensions??[1500,1000];
  const photo={src:source,width,height,ratio:coverRatio(source)};
  if(!source.startsWith('https://cdn.sanity.io/images/'))return photo;
  const ceiling=Math.min(dimensions?.[0]??3840,3840);
- const widths=[...new Set([...([640,960,1280,1600,1920,2560,3200].filter(value=>value<ceiling)),ceiling])];
+ const steps=[...new Set([...([640,960,1280,1600,1920,2560,3200].filter(value=>value<ceiling)),ceiling])];
  const variant=value=>{
   const url=new URL(source);
   const quality=Number(url.searchParams.get('q'));
@@ -64,7 +82,9 @@ export function coverPhotoSources(source) {
   url.searchParams.set('auto','format');url.searchParams.set('q',String(Number.isFinite(quality)&&quality>85?Math.min(100,quality):85));
   return url.href;
  };
- return {...photo,src:variant(Math.min(1920,ceiling)),srcset:widths.map(value=>`${variant(value)} ${value}w`).join(', '),sizes:`(max-width: 599px) 100vw, min(100vw, ${Math.min(width,Math.ceil(640*width/height))}px)`};
+ const {mid,wide,short}=widths,any=mid??wide??short;
+ return {...photo,src:variant(Math.min(1920,ceiling)),srcset:steps.map(value=>`${variant(value)} ${value}w`).join(', '),
+  sizes:any?`(max-width: 699px) 100vw, (max-width: 1099px) ${mid??any}vw, (min-aspect-ratio: 39/20) ${short??any}vw, ${wide??any}vw`:`(max-width: 599px) 100vw, min(100vw, ${Math.min(width,Math.ceil(640*width/height))}px)`};
 }
 const contact=(trip,label,classes='button',message)=>`<a class="${classes}" data-whatsapp="${trip.id}" href="${wa(trip,message)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(label)} · ${escape(trip.name)}, por WhatsApp">${escape(label)}</a>`;
 const facts=tripFacts;
@@ -216,6 +236,7 @@ const community=`<div class="trip-community${teamMoment?' has-moment':''}">${tea
 const genericNotice='La solicitud inicia una consulta; el equipo confirmará la reserva contigo.';
 const programmeNotice=ended?'<p class="trip-notice">Es lo que incluyó la última salida. En la próxima puede haber cambios.</p>':trip.notice&&trip.notice!==genericNotice?`<p class="trip-notice">${escape(isFull(trip)?'Esta salida está completa. Consulta otras opciones con el equipo.':trip.notice)}</p>`:'';
 const coverImages = [...(trip.hero ? [[trip.hero, trip.heroAlt, '']] : []), ...trip.gallery.filter(([img]) => img !== trip.hero)];
+const coverMosaics = coverLayouts(coverImages.map(([img]) => img));
 const priceSticker=real&&!isFull(trip)&&shownDeparture?.price!=null?`<p class="tp-sticker"><span>${pricing.from?'Desde':'Precio'}</span><strong>${escape(formatPrice(shownDeparture.price))}</strong><span>por persona</span></p>`:'';
 // Lo práctico: lo que el cliente necesita antes de pagar, sacado del programa y de las condiciones de pago.
 const practicalIcons={
@@ -269,7 +290,7 @@ const essentialOffer=offerMarkup(trip,shownDeparture,{date:multiple});
 const essentials=`<section class="trip-essentials trip-shell" aria-label="Datos de este viaje"><nav class="trip-crumbs" aria-label="Breadcrumb"><a href="/">Inicio</a><span aria-hidden="true">/</span><a href="/viajes/">Viajes</a><span aria-hidden="true">/</span><span aria-current="page">${escape(trip.name)}</span></nav><div class="trip-heading-row" style="--tp-len:${Math.max(...trip.name.split(/\s+/).map(w=>w.length))}"><div class="trip-identity"><h1 id="trip-title"${trip.name.length>11?' class="trip-title-long"':''}>${escape(trip.name)}</h1></div></div></section>`;
 // Los datos que deciden (fecha y noches, nivel, grupo, lugar) abren el contenido, en el mismo bloque que la entradilla.
 const essentialFacts=`<dl class="trip-essential-facts"><div><dt class="visually-hidden">${multiple?'Salidas':'Fecha'}</dt><dd>${calendarIcon}${multiple?`<button type="button" class="essential-dates" data-open-dates aria-haspopup="dialog" aria-controls="departure-dialog">Ver ${departures.length} fechas ${arrow('down')}</button>`:`<span>${escape(real&&firstDeparture?compactDepartureDate(firstDeparture):ended?'Sin próxima fecha':'Fechas por anunciar')}</span>`}${ended?'':`<span class="trip-meta-duration"><span class="visually-hidden">Duración: </span>${escape(durationLabel)}</span>`}</dd></div><div><dt class="visually-hidden">Surf</dt><dd>${surfIcon}<span>${escape(levelLabel(trip))}</span>${levelBar(trip)}</dd></div>${trip.place?`<div class="trip-meta-location"><dt class="visually-hidden">Destino</dt><dd>${pinIcon}<span>${escape(trip.place.split(/\s*·\s*/).join(', '))}</span></dd></div>`:''}${tripCrewFact(trip)}</dl>${essentialOffer?`<div class="essentials-footer">${essentialOffer}</div>`:''}`;
-const coverCarousel = `<div class="cover-carousel-track" id="trip-cover-track" data-carousel-track tabindex="0" role="region" aria-label="Fotos de ${escape(trip.name)}; desliza para ver más">${coverImages.map(([img,alt],i) => {const photo=coverPhotoSources(img),sources=`src="${escape(photo.src)}"${photo.srcset?` srcset="${escape(photo.srcset)}" sizes="${escape(photo.sizes)}"`:''} width="${photo.width}" height="${photo.height}"`;return `<figure class="cover-carousel-slide" id="cover-photo-${i}" style="--cover-photo-max-width:${photo.width}px;--cover-ph:url('${escape(photoSource(img,48))}')"><button class="cover-image-button" data-photo="${i}" type="button" aria-label="Ampliar foto ${i+1}: ${escape(alt)}"><img class="trip-cover-image" ${sources} alt="${escape(alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"><img class="cover-photo-backdrop" ${sources} alt="" aria-hidden="true" loading="lazy" fetchpriority="low" decoding="async"></button></figure>`;}).join('')}</div>`;
+const coverCarousel = `<div class="cover-carousel-track" id="trip-cover-track" data-carousel-track tabindex="0" role="region" aria-label="Fotos de ${escape(trip.name)}; desliza para ver más">${coverImages.map(([img,alt],i) => {const place=coverPlace(coverMosaics,i),photo=coverPhotoSources(img,place.widths),sources=`src="${escape(photo.src)}"${photo.srcset?` srcset="${escape(photo.srcset)}" sizes="${escape(photo.sizes)}"`:''} width="${photo.width}" height="${photo.height}"`;return `<figure class="cover-carousel-slide" id="cover-photo-${i}"${place.names?` data-in="${place.names}"`:''} style="--cover-photo-max-width:${photo.width}px;--cover-ph:url('${escape(photoSource(img,48))}')${place.style}"><button class="cover-image-button" data-photo="${i}" type="button" aria-label="Ampliar foto ${i+1}: ${escape(alt)}"><img class="trip-cover-image" ${sources} alt="${escape(alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"><img class="cover-photo-backdrop" ${sources} alt="" aria-hidden="true" loading="lazy" fetchpriority="low" decoding="async"></button></figure>`;}).join('')}</div>`;
 const photoSlides=coverImages.map(([img,alt,caption],i)=>`<figure class="photo-slide" aria-label="Foto ${i+1} de ${coverImages.length}"><img src="${escape(photoSource(img,1600))}" alt="${escape(alt)}" width="1000" height="600" loading="lazy" decoding="async"><figcaption>${escape(caption)}</figcaption></figure>`).join("\n");
 // El programa (cuando el viaje no tiene plan de surf detallado): una hoja de papel sobre la banda mar,
 // con cada bloque visible, su dibujo según de qué trata y sin números (no es una secuencia).
@@ -297,8 +318,8 @@ return withWhatsApp(`<!doctype html>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <header class="site-header trip-header trip-sales-header"><a class="brand" href="/" aria-label="Let’s Surf Together, inicio"><img class="brand-light" src="/assets/brand/logo-cream.svg" alt="Let’s Surf Together" width="774" height="126"><img class="brand-dark" src="/assets/brand/logo-black.svg" alt="" width="774" height="126" aria-hidden="true"></a><a class="lst-header-trip" href="/viajes/">Ver viajes</a><button class="menu-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span></button><nav id="main-nav" aria-label="Navegación principal">${tripsMenu()}<a href="/niveles/">Niveles</a><a href="/conocenos/">Conócenos</a><a href="/preguntas-frecuentes/">FAQs</a><a class="lst-nav-contact" data-whatsapp="${escape(trip.id)}" href="${wa(trip)}" target="_blank" rel="noopener noreferrer">Hablamos</a></nav>${bookingAction(trip,cta,'button trip-header-cta')}</header>
 <main id="contenido" tabindex="-1">
- <div class="trip-opening-gallery" data-carousel>
-  <section class="trip-cover"${coverImages.length?'':' data-cover-empty'} style="--trip-cover-ratio:${coverRatio(coverImages[0]?.[0])}" aria-labelledby="trip-title">${coverCarousel}</section>
+ <div class="trip-opening-gallery" data-carousel${coverMosaics?' data-mosaic':''}>
+  <section class="trip-cover"${coverImages.length?'':' data-cover-empty'} style="--trip-cover-ratio:${coverRatio(coverImages[0]?.[0])}${(coverMosaics??[]).map(([name,{share}])=>`;--${name}-share:${+share.toFixed(4)}`).join('')}" aria-labelledby="trip-title">${coverCarousel}</section>
   ${coverImages.length?`<div class="cover-gallery-bar"><div class="cover-carousel-controls">${coverImages.length>1?railControls('Fotos del viaje'):''}<span data-carousel-counter aria-live="polite">01 / ${String(coverImages.length).padStart(2,'0')}</span></div><button class="cover-gallery-open" type="button" data-open-gallery><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>${coverImages.length===1?'Ver la foto':`Ver las ${coverImages.length} fotos`}</button></div>`:''}
   ${coverImages.length>1?`<nav class="cover-thumbnails trip-shell" aria-label="Miniaturas del viaje" data-carousel-thumbnails>${coverImages.map(([img,alt],i)=>`<a href="#cover-photo-${i}" class="cover-thumbnail" data-carousel-thumb="${i}" aria-controls="trip-cover-track" aria-label="Mostrar foto ${i+1}: ${escape(alt)}"${i===0?' aria-current="true"':''}><img src="${escape(photoSource(img,240))}" alt="" width="120" height="80" loading="lazy" decoding="async"></a>`).join('')}</nav>`:''}
  </div>

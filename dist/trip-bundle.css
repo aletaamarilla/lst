@@ -2539,19 +2539,41 @@ body.tp.trip-designed a[data-whatsapp]:not(.button){border-radius:2px}
 body.tp.trip-designed .trip-community .group-fit-contact{border-radius:2px}
 body.tp.trip-designed .community-moment img{border-radius:0}
 
-/* ---------- PORTADA EN MOSAICO (desde 700 px, con cinco fotos o más) ----------
-   Una foto grande y cuatro pequeñas a la vez: se ve de un vistazo que hay más fotos. Cada una abre la galería
-   en esa foto y «Ver las N fotos» las enseña todas. Con menos fotos sigue el pase con flechas. */
+/* ---------- PORTADA EN MOSAICO (desde 700 px, con dos fotos o más) ----------
+   Cada hueco tiene la forma de su foto, para no cortarle la cabeza a nadie: las verticales van en columnas altas y
+   las horizontales, apiladas. scripts/cover-mosaic.mjs calcula tres repartos y aquí se elige uno según la ventana:
+   «mid» (tableta), «wide» (escritorio) y «short» (ventana baja y ancha). Las que no salen se ven en la galería,
+   que se abre al pulsar una foto o «Ver las N fotos». */
 @media (min-width:700px){
- body.tp.trip-designed .cover-carousel-track:has(> :nth-child(5)){display:grid;grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;
-  overflow:hidden;scroll-snap-type:none;animation:none;background:var(--tp-ink)}
- body.tp.trip-designed .cover-carousel-track:has(> :nth-child(5)){align-items:stretch;justify-items:stretch}
- body.tp.trip-designed .cover-carousel-track:has(> :nth-child(5)) .cover-carousel-slide{flex:none;width:auto;height:auto;max-width:none;max-height:none;aspect-ratio:auto;min-width:0;min-height:0;margin:0;align-self:stretch}
- body.tp.trip-designed .cover-carousel-track:has(> :nth-child(5)) .cover-carousel-slide:first-child{grid-row:1/3}
- body.tp.trip-designed .cover-carousel-track:has(> :nth-child(5)) .cover-carousel-slide:nth-child(n+6){display:none}
- body.tp.trip-designed .cover-carousel-track:has(> :nth-child(5)) .cover-image-button{cursor:zoom-in}
- body.tp.trip-designed .cover-carousel-track:has(> :nth-child(5)) .cover-image-button:hover .trip-cover-image{filter:brightness(1.08)}
- body.tp.trip-designed .trip-opening-gallery:has(.cover-carousel-track > :nth-child(5)) .cover-gallery-bar .rail-controls button{display:none}
+ /* Como en escritorio, las fotos llegan hasta la ola también en tableta. El botón va bajo, para no tapar caras. */
+ body.tp.trip-designed :is(.trip-opening-gallery[data-mosaic],.trip-opening-gallery[data-mosaic]~.trip-essentials){--cover-gap:4px;--tp-overlap:150px;--tp-gallery-open-bottom:38px}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .trip-cover{--share:var(--mid-share);--cover-height:clamp(340px,calc(100vw / var(--share)),min(64svh,900px))}
+ /* La pista sobresale lo que mide la separación: así la última columna llega al borde. */
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-track{display:block;inset:0 calc(var(--cover-gap) * -1) calc(var(--cover-gap) * -1) 0;overflow:hidden;scroll-snap-type:none;animation:none;background:var(--tp-ink)}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide{--x:var(--mid-x);--y:var(--mid-y);--w:var(--mid-w);--h:var(--mid-h);
+  position:absolute;left:var(--x);top:var(--y);width:calc(var(--w) - var(--cover-gap));height:calc(var(--h) - var(--cover-gap));margin:0}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide:not([data-in~="mid"]){display:none}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide .trip-cover-image{object-position:50% 40%}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-image-button{cursor:zoom-in}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-image-button:hover .trip-cover-image{filter:brightness(1.08)}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-gallery-bar .rail-controls button{display:none}
+ /* La sombra va detrás del título, con su ancho, y deja ver el resto de las fotos. */
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .trip-cover::after{background:linear-gradient(180deg,rgba(27,27,27,.5),rgba(27,27,27,0) 22%),linear-gradient(180deg,rgba(27,27,27,0) 60%,rgba(27,27,27,.3))}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic]~.trip-essentials .trip-heading-row{position:relative;width:fit-content;max-width:100%}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic]~.trip-essentials .trip-heading-row::before{content:"";position:absolute;z-index:-1;inset:-130px -150px -30px -50vw;pointer-events:none;
+  background:linear-gradient(180deg,rgba(27,27,27,0),rgba(27,27,27,.62) 62%,rgba(27,27,27,.7));-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 300px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 300px),transparent)}
+}
+@media (min-width:1100px){
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .trip-cover{--share:var(--wide-share)}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide{--x:var(--wide-x);--y:var(--wide-y);--w:var(--wide-w);--h:var(--wide-h)}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide[data-in~="wide"]{display:block}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide:not([data-in~="wide"]){display:none}
+}
+@media (min-width:1100px) and (min-aspect-ratio:39/20){
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .trip-cover{--share:var(--short-share)}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide{--x:var(--short-x);--y:var(--short-y);--w:var(--short-w);--h:var(--short-h)}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide[data-in~="short"]{display:block}
+ body.tp.trip-designed .trip-opening-gallery[data-mosaic] .cover-carousel-slide:not([data-in~="short"]){display:none}
 }
 
 /* ======================================================================================
