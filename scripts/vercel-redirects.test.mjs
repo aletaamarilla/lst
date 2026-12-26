@@ -29,6 +29,18 @@ test('the first level page of the previous site leads to level 1 of the guide', 
   assert.equal(target('/nivel/'), '/niveles/#nivel-1');
 });
 
+test('old addresses still being visited lead to the current page', () => {
+  assert.equal(target('/nivel-ii/'), '/niveles/#nivel-2');
+  assert.equal(target('/inicio-2/'), '/');
+  assert.equal(target('/descargas/marruecos-2027-01-17-v2.pdf'), '/dossier/marruecos-2027-01-17/');
+  assert.equal(target('/descargas/senegal-2027-02-28-v2.pdf'), '/dossier/senegal-2027-02-28/');
+});
+
+test('the current dossier files are not redirected', () => {
+  for (const route of ['/descargas/marruecos-2027-01-17.pdf', '/descargas/senegal-2027-02-28.pdf'])
+    assert.equal(target(route), undefined, route);
+});
+
 test('no redirect captures a page of the current site', () => {
   for (const route of ['/', '/viajes/', '/viajes/marruecos/', '/viajes/maldivas-pascua/', '/inscripciones/marruecos/', '/niveles/', '/conocenos/', '/equipo/', '/equipo/lucas/', '/grupos-y-empresas/', '/organiza-tu-viaje/', '/prepara-tu-viaje/', '/preguntas-frecuentes/', '/condiciones/', '/aviso-legal/', '/privacidad/', '/cookies/', '/dossier/marruecos/'])
     assert.equal(target(route), undefined, route);

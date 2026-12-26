@@ -319,6 +319,26 @@
       "source": "/nivel/",
       "destination": "/niveles/#nivel-1",
       "permanent": true
+    },
+    {
+      "source": "/nivel-ii/",
+      "destination": "/niveles/#nivel-2",
+      "permanent": true
+    },
+    {
+      "source": "/inicio-2/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/descargas/marruecos-2027-01-17-v2.pdf",
+      "destination": "/dossier/marruecos-2027-01-17/",
+      "permanent": true
+    },
+    {
+      "source": "/descargas/senegal-2027-02-28-v2.pdf",
+      "destination": "/dossier/senegal-2027-02-28/",
+      "permanent": true
     }
   ]
 }
